@@ -39,7 +39,7 @@ Motion capture senza marker con una sola camera per la riabilitazione a domicili
 
 ## Stringa di ricerca per PubMed (bozza)
 
-Da provare e affinare con il bibliotecario dell'ateneo prima della ricerca definitiva.
+Provata su PubMed il 19 dicembre 2026 (vedi il registro qui sotto). Da rivedere con il bibliotecario dell'ateneo prima della ricerca definitiva.
 
 ```
 (
@@ -59,11 +59,22 @@ AND
 (
   "Smartphone"[Mesh] OR webcam*[tiab] OR smartphone*[tiab] OR tablet*[tiab]
   OR "single camera"[tiab] OR monocular[tiab] OR "RGB camera"[tiab] OR "2D video"[tiab]
+  OR video*[tiab] OR "mobile app*"[tiab]
 )
 AND ("2017/01/01"[dp] : "3000"[dp])
 ```
 
 Le stringhe per gli altri database si ricavano da questa adattando la sintassi; vanno salvate con la data e il numero di risultati.
+
+## Registro delle ricerche
+
+| Data | Database | Versione della stringa | Risultati | Note |
+| --- | --- | --- | --- | --- |
+| 19/12/2026 | PubMed | Prima versione (camera senza "video" e "mobile app") | 138 | Troppo stretta: perde gli studi che parlano solo di "video" |
+| 19/12/2026 | PubMed | Senza il blocco sulla camera | 770 | Troppo larga: include sistemi multicamera e sensori |
+| 19/12/2026 | PubMed | **Versione adottata** (stringa sopra) | **301** | Elenco in `risultati-pubmed-2026-12-19.csv`, pronto per lo screening |
+
+Gli articoli crescono in fretta: 41 nel 2024, 62 nel 2025, 97 nel 2026. Il tema è attuale e la ricerca andrà ripetuta prima della consegna.
 
 ## Selezione degli studi
 
