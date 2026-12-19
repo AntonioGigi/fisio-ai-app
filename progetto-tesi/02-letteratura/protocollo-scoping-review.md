@@ -1,6 +1,6 @@
 # Protocollo della scoping review
 
-Versione 0.1 del 19 dicembre 2026, bozza da approvare con il prof. Salfi. Metodo: [JBI Manual for Evidence Synthesis](https://jbi-global-wiki.refined.site/space/MANUAL) per le scoping review, resoconto secondo PRISMA-ScR (Tricco et al., Ann Intern Med 2018). Il protocollo va registrato su OSF (Open Science Framework) prima di iniziare la selezione degli articoli, così la revisione è pubblicabile.
+Versione 0.1 del 19 dicembre 2026, bozza da approvare con il prof. Salfi. Metodo: JBI Manual for Evidence Synthesis per le scoping review, resoconto secondo PRISMA-ScR (Tricco et al., Ann Intern Med 2018). Il protocollo va registrato su OSF (Open Science Framework) prima di iniziare la selezione degli articoli, così la revisione è pubblicabile.
 
 ## Titolo provvisorio
 
@@ -67,7 +67,7 @@ Le stringhe per gli altri database si ricavano da questa adattando la sintassi; 
 
 ## Selezione degli studi
 
-1. Importazione in Zotero, rimozione dei duplicati, esportazione in [Rayyan](https://www.rayyan.ai) (gratuito) per lo screening.
+1. Importazione in Zotero, rimozione dei duplicati, esportazione in Rayyan (gratuito) per lo screening.
 2. **Due revisori indipendenti, Matteo e Antonio**, valutano titolo e abstract e poi il testo completo. Prima un test di calibrazione su 50 record. Le divergenze si risolvono discutendo, e se serve decide il relatore.
 3. Diagramma di flusso PRISMA-ScR con i numeri di ogni passaggio e i motivi di esclusione.
 
