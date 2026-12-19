@@ -1,0 +1,1 @@
+Metti qui i file yolo26x-pose.onnx e yolo26m-pose.onnx (vedi il README della versione A).

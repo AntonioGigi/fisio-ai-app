@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fisio AI - Motion capture (MediaPipe 3D)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>Fisio AI</strong> <span class="sub">motion capture 3D, versione alternativa</span>
+  <div class="controls">
+    <label>Camera <select id="camera"></select></label>
+    <label>Modello
+      <select id="model">
+        <option value="heavy">Massima precisione (PC)</option>
+        <option value="full" selected>Bilanciato</option>
+        <option value="lite">Veloce (telefono)</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="mirror" checked> Effetto specchio</label>
+    <label class="check"><input type="checkbox" id="showAngles" checked> Mostra angoli</label>
+    <button id="start">Avvia</button>
+    <span id="status">Pronto.</span>
+  </div>
+</header>
+<main>
+  <div class="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
+  <aside>
+    <h3>Angoli articolari (3D)</h3>
+    <table id="angles"><thead><tr><th>Articolazione</th><th>Angolo</th></tr></thead><tbody></tbody></table>
+    <p class="note">Gli angoli sono calcolati sulle coordinate 3D in metri stimate da MediaPipe, quindi dipendono meno dalla posizione della camera. Nessuna immagine lascia il dispositivo.</p>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

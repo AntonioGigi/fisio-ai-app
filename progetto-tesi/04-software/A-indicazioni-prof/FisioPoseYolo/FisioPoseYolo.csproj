@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Permette di compilare anche da Linux/macOS (per i controlli automatici); il programma gira su Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AssemblyTitle>Fisio AI - Motion capture (versione indicazioni prof)</AssemblyTitle>
+    <RootNamespace>FisioPoseYolo</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Inferenza YOLO in C# (MIT). -->
+    <PackageReference Include="YoloDotNet" Version="4.2.0" />
+    <!-- Accelerazione con la scheda grafica tramite DirectML: funziona con qualsiasi GPU DirectX 12 (NVIDIA, AMD, Intel) senza installare CUDA. -->
+    <PackageReference Include="YoloDotNet.ExecutionProvider.DirectML" Version="1.0.0" />
+    <!-- Webcam. -->
+    <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.Extensions" Version="4.14.0.20261127" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Models\*.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Su Windows DirectML.dll viene copiata dal pacchetto Microsoft.AI.DirectML; da Linux la copiamo a mano. -->
+    <None Include="$(NuGetPackageRoot)microsoft.ai.directml/1.15.4/bin/x64-win/DirectML.dll"
+          Condition="'$(OS)' != 'Windows_NT' And Exists('$(NuGetPackageRoot)microsoft.ai.directml/1.15.4/bin/x64-win/DirectML.dll')"
+          Link="DirectML.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

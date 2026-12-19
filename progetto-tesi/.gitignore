@@ -1,0 +1,21 @@
+# Compilazione
+bin/
+obj/
+*.user
+.vs/
+
+# Modelli YOLO: troppo grandi per GitHub (oltre 100 MB) e con licenza AGPL. Vedi 04-software/A-indicazioni-prof/README.md
+*.onnx
+*.pt
+
+# DATI DEI PAZIENTI: mai su GitHub, nemmeno se privato
+dati-pazienti/
+**/dati-pazienti/
+*.mp4
+*.avi
+*.mov
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
