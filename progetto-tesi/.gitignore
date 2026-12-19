@@ -19,3 +19,7 @@ dati-pazienti/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Programmi già compilati (si rigenerano dal codice)
+**/Programma pronto/
+_installazione/
