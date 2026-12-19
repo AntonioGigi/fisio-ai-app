@@ -8,6 +8,19 @@ Programma Windows che apre la webcam, riconosce la persona con **YOLO26 pose** (
 2. Doppio clic su `FisioPoseYolo.exe`.
 3. Scegli la webcam e il modello, poi **Avvia**.
 
+## Due modalità (v0.2)
+
+- **Misura libera:** scheletro e angoli, senza contare.
+- **Esercizio** (squat, abduzione di spalla, estensione di ginocchio da seduto, con le stesse soglie della beta di Antonio):
+  1. scegli esercizio, lato (automatico, sinistro o destro) e codice paziente (mai nome e cognome);
+  2. resta fermo circa un secondo: il programma calibra la posizione di partenza;
+  3. il programma conta le ripetizioni, mostra gli errori a schermo e li dice a voce (sintesi vocale di Windows, offline, italiana se installata);
+  4. a **Ferma** mostra il riepilogo (ripetizioni, corrette, qualità media 0-100, escursione, errori) e lo salva in `dati-pazienti\sedute\` accanto al programma, in formato JSON.
+
+La cartella `dati-pazienti` non va mai su GitHub (è esclusa da `.gitignore`).
+
+Per la voce italiana: Impostazioni di Windows > Ora e lingua > Voce > Aggiungi voci > Italiano.
+
 Modelli inclusi nella cartella `Models`:
 
 - `yolo26x-pose.onnx`: il più preciso, consigliato con una scheda grafica (es. RTX 3060 Ti).
@@ -20,6 +33,15 @@ Apri la cartella `FisioPoseYolo` con Visual Studio Code (o Visual Studio Communi
 ```
 dotnet run --project FisioPoseYolo
 ```
+
+## Struttura del codice
+
+- `MainForm.cs`: finestra, webcam, disegno di scheletro e riquadro esercizio.
+- `Core/Pose2D.cs`: angoli 2D dai 17 punti COCO e filtro One Euro contro il tremolio.
+- `Core/Exercises.cs`: definizione degli esercizi (misura principale, soglie, regole d'errore).
+- `Core/Session.cs`: calibrazione, conteggio delle ripetizioni con isteresi, punteggio di qualità, riepilogo.
+- `Voice.cs`: assistente vocale.
+- `../FisioPoseYolo.Tests`: test automatici della logica (`dotnet run --project FisioPoseYolo.Tests`).
 
 ## Componenti
 
@@ -45,4 +67,5 @@ yolo export model=yolo26m-pose.pt format=onnx opset=18 imgsz=640 end2end=True
 
 - 17 punti del corpo (formato COCO): mancano talloni e piedi, quindi niente angoli di caviglia.
 - Angoli 2D: sono corretti solo se il segmento è parallelo al piano della camera (paziente di lato o di fronte, come indicato dall'esercizio).
-- Non ancora provato con una webcam reale: compilato e verificato su un'immagine di prova (3 persone riconosciute, ginocchio con confidenza 0,99).
+- Non ancora provato con una webcam reale: compilato e verificato su un'immagine di prova (3 persone riconosciute, ginocchio con confidenza 0,99). La logica degli esercizi è verificata con test su scheletri simulati (ripetizioni contate, errori di profondità, velocità e busto riconosciuti).
+- Le soglie degli errori vengono dalla beta di Antonio e vanno validate clinicamente.

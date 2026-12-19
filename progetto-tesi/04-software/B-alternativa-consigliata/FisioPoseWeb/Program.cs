@@ -26,6 +26,23 @@ app.UseStaticFiles(new StaticFileOptions
     FileProvider = new PhysicalFileProvider(app.Environment.WebRootPath),
 });
 
+// Salvataggio delle sedute sul PC (usato dal pulsante "Salva sul PC" della web app).
+// Le sedute contengono dati del paziente: restano solo su questo PC, nella cartella dati-pazienti (esclusa da GitHub).
+var sessionsDir = Path.Combine(AppContext.BaseDirectory, "dati-pazienti", "sedute");
+app.MapGet("/api/ping", () => Results.Ok(new { ok = true }));
+app.MapPost("/api/session", async (HttpRequest request) =>
+{
+    using var doc = await System.Text.Json.JsonDocument.ParseAsync(request.Body);
+    if (!doc.RootElement.TryGetProperty("name", out var nameEl) || !doc.RootElement.TryGetProperty("data", out var data))
+        return Results.BadRequest("Servono 'name' e 'data'.");
+    var name = Path.GetFileName(nameEl.GetString() ?? "");
+    if (name.Length == 0 || !name.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        return Results.BadRequest("Nome file non valido.");
+    Directory.CreateDirectory(sessionsDir);
+    await File.WriteAllTextAsync(Path.Combine(sessionsDir, name), data.GetRawText());
+    return Results.Ok(new { saved = name });
+});
+
 app.Lifetime.ApplicationStarted.Register(() =>
 {
     Console.WriteLine($"Fisio AI è aperta nel browser: {url}");

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { angle3d, computeAngles, LM } from "../wwwroot/angles.js";
+import { angle3d, computeAngles, LM } from "../wwwroot/misura/angles.js";
 
 const p = (x, y, z = 0) => ({ x, y, z, visibility: 1 });
 assert.equal(Math.round(angle3d(p(0, 1), p(0, 0), p(1, 0))), 90);

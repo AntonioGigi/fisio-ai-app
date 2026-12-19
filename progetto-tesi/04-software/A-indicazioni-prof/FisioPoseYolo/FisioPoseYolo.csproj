@@ -23,6 +23,8 @@
     <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
     <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
     <PackageReference Include="OpenCvSharp4.Extensions" Version="4.14.0.20261127" />
+    <!-- Voce offline di Windows. -->
+    <PackageReference Include="System.Speech" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

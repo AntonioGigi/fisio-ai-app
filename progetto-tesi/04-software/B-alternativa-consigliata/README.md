@@ -14,14 +14,18 @@ Stessa funzione della versione A (webcam, scheletro, angoli) ma con **MediaPipe 
 
 1. Estrai `FisioPoseWeb-Windows.zip` (nella cartella locale del progetto).
 2. Doppio clic su `AvviaFisioWeb.exe`: si apre il browser su `http://localhost:8765`.
-3. Consenti l'uso della webcam, scegli il modello e premi **Avvia**.
+3. Consenti l'uso della webcam.
+
+La pagina iniziale è l'**app di Antonio** completa (esercizi guidati con conteggio, errori, voce, qualità, storico). In fondo c'è il link **Misura libera 3D**, il visualizzatore di angoli 3D fatto da Claude.
+
+Le sedute si possono salvare anche sul PC: l'avviatore accetta `POST /api/session` e scrive il file in `dati-pazienti\sedute\` accanto al programma (cartella esclusa da GitHub).
 
 Modelli: `heavy` (massima precisione, per PC), `full` (bilanciato), `lite` (telefono).
 
 ## Struttura
 
-- `FisioPoseWeb/wwwroot/`: la web app (HTML, JavaScript, modelli e motore MediaPipe in locale).
-- `FisioPoseWeb/wwwroot/angles.js`: calcolo degli angoli 3D, testabile con `node tests/angles.test.mjs`.
+- `FisioPoseWeb/wwwroot/`: app di Antonio (copiata dal suo ramo main), con motore e modelli in locale.
+- `FisioPoseWeb/wwwroot/misura/`: misura libera 3D; `angles.js` è testabile con `node tests/angles.test.mjs`.
 - `FisioPoseWeb/Program.cs`: piccolo avviatore C# che serve la cartella sul PC e apre il browser.
 
 Per l'uso su telefono la cartella `wwwroot` va pubblicata su un sito HTTPS (per esempio GitHub Pages): lo faremo quando servirà.
@@ -29,4 +33,6 @@ Per l'uso su telefono la cartella `wwwroot` va pubblicata su un sito HTTPS (per 
 ## Verifiche fatte
 
 - Test automatici del calcolo degli angoli superati.
+- App di Antonio servita dall'avviatore: modalità squat avviata, scheletro e calibrazione visibili.
+- Salvataggio seduta via API verificato, anche con nomi di file malevoli.
 - Prova completa nel browser con una camera simulata: persona riconosciuta, 10 angoli calcolati (ginocchia 167° e 169° in una persona in piedi).
