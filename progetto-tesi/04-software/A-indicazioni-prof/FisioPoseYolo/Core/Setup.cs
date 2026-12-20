@@ -20,6 +20,10 @@ public static class Setup
         ["squat"] = new("front", Full, 0.55, 0.85, false),
         ["shoulder_abduction"] = new("front", [0, 5, 6, 7, 8, 9, 10, 11, 12], 0.35, 0.6, true),
         ["knee_extension"] = new("side", [5, 6, 11, 12, 13, 14, 15, 16], 0.45, 0.8, true),
+        ["sit_to_stand"] = new("side", [0, 5, 6, 11, 12, 13, 14, 15, 16], 0.45, 0.85, false),
+        ["shoulder_flexion"] = new("side", [0, 5, 6, 7, 8, 9, 10, 11, 12], 0.3, 0.6, false),
+        ["hip_abduction"] = new("front", Full, 0.55, 0.85, false),
+        ["marching"] = new("side", Full, 0.5, 0.85, false),
         ["default"] = new("front", Full, 0.55, 0.85, false),
     };
     private static readonly Dictionary<int, string> Names = new()

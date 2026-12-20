@@ -394,7 +394,7 @@ Rinforzare il deltoide e recuperare l'elevazione laterale. Il programma lo conta
 - **Riferimenti:** [Escamilla2009](#rif-Escamilla2009), [Hopewell2021](#rif-Hopewell2021)
 
 <a id="flessione_anteriore"></a>
-### Flessione anteriore di spalla
+### Flessione anteriore di spalla (webcam)
 
 ![Flessione anteriore di spalla](figure/flessione_anteriore.png)
 
@@ -1189,7 +1189,7 @@ Rinforzare il medio gluteo, uno degli esercizi con maggiore attivazione.
 - **Riferimenti:** [Distefano2009](#rif-Distefano2009)
 
 <a id="abduzione_anca_in_piedi"></a>
-### Abduzione dell'anca in piedi
+### Abduzione dell'anca in piedi (webcam)
 
 ![Abduzione dell'anca in piedi](figure/abduzione_anca_in_piedi.png)
 
@@ -1431,7 +1431,7 @@ Rinforzare il quadricipite nell'estensione completa in carico.
 - **Riferimenti:** [Willy2019](#rif-Willy2019)
 
 <a id="alzarsi_sedia"></a>
-### Alzarsi e sedersi dalla sedia
+### Alzarsi e sedersi dalla sedia (webcam)
 
 ![Alzarsi e sedersi dalla sedia](figure/alzarsi_sedia.png)
 
@@ -1870,7 +1870,7 @@ Allenare l'equilibrio laterale e il medio gluteo.
 - **Riferimenti:** [Campbell1997](#rif-Campbell1997), [Distefano2009](#rif-Distefano2009)
 
 <a id="marcia_sul_posto"></a>
-### Marcia sul posto
+### Marcia sul posto (webcam)
 
 ![Marcia sul posto](figure/marcia_sul_posto.png)
 

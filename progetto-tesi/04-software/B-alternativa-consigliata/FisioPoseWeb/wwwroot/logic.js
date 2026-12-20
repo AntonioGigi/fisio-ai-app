@@ -68,7 +68,7 @@ export class OneEuro {
 export const ERROR_IT = { ok: "Corretta", shallow: "Poco profondo", partial: "ROM incompleto", trunk_lean: "Compenso con il tronco",
   valgus: "Ginocchia in valgo", asymmetry: "Asimmetria", shoulder_hike: "Spalla elevata", elbow_flexed: "Gomito flesso",
   trunk_back: "Tronco all'indietro", hip_lift: "Coscia sollevata", too_fast: "Troppo veloce", no_hold: "Senza tenuta",
-  heel_lift: "Talloni sollevati" };
+  heel_lift: "Talloni sollevati", trunk_side: "Busto inclinato di lato", back_arch: "Schiena inarcata", lean_back: "Busto instabile" };
 
 const bget = (b, k, d) => (b && k in b ? b[k] : d);
 export const EXERCISES = {
@@ -95,7 +95,7 @@ export const EXERCISES = {
     primary: (f, s) => f["shoulder_abd_" + s],
     channels: s => ["shoulder_abd_" + s, "elbow_flex_" + s, "trunk_lateral", "shoulder_hike_" + s],
     frameRules: [
-      { key: "trunk_lean", msg: "Non inclinare il busto di lato", check: (f, b) => Math.abs(f.trunk_lateral - bget(b, "trunk_lateral", 0)) > 8, joints: () => "trunk" },
+      { key: "trunk_side", msg: "Non inclinare il busto di lato", check: (f, b) => Math.abs(f.trunk_lateral - bget(b, "trunk_lateral", 0)) > 8, joints: () => "trunk" },
       { key: "shoulder_hike", msg: "Abbassa la spalla, non portarla verso l'orecchio", check: (f, b, s) => bget(b, "shoulder_hike_" + s, f["shoulder_hike_" + s]) - f["shoulder_hike_" + s] > 0.08, joints: s => s + "_shoulder" },
       { key: "elbow_flexed", msg: "Tieni il gomito disteso", check: (f, b, s) => f["elbow_flex_" + s] > 30, joints: s => s + "_elbow" },
     ],
@@ -120,6 +120,65 @@ export const EXERCISES = {
       { key: "too_fast", msg: "Più lentamente, controlla il movimento", check: r => r.duration_s < 1.4 },
     ],
     intro: "Seduto con la schiena appoggiata. Distendi il ginocchio fino a tenere la gamba dritta, tieni un secondo, e torna giù.",
+  },
+  // ---------------------------------------------------------------- esercizi aggiunti (v0.5)
+  // Soglie iniziali dalla letteratura clinica e dai protocolli di esercizio a casa; da validare nello studio pilota.
+  sit_to_stand: {
+    name: "sit_to_stand", label: "Alzarsi dalla sedia", view: "Sedia senza ruote contro il muro. Telefono di lato a 2-3 metri: devi vederti dalla testa ai piedi anche in piedi.",
+    unilateral: false, target: 85, start: 20, end: 12, minDur: 0.8, hold: 0,
+    primary: (f) => 90 - (f.knee_flex_L + f.knee_flex_R) / 2,
+    channels: () => ["knee_flex_L", "knee_flex_R", "hip_flex_L", "hip_flex_R", "trunk_flex"],
+    frameRules: [
+      { key: "trunk_lean", msg: "Non piegarti troppo in avanti", check: f => f.trunk_flex > 65, joints: () => "trunk" },
+    ],
+    repRules: [
+      { key: "partial", msg: "Alzati del tutto, con ginocchia e anche distese", check: (r, e) => r.peak < 0.85 * e.target },
+      { key: "too_fast", msg: "Siediti piano, non lasciarti cadere", check: r => r.duration_s < 1.8 },
+    ],
+    intro: "Seduto sul bordo della sedia, piedi appoggiati un po' indietro. Porta il busto in avanti, alzati fino a stare dritto, poi siediti piano.",
+  },
+  shoulder_flexion: {
+    name: "shoulder_flexion", label: "Flessione di spalla", view: "In piedi, telefono di lato a 2 metri, con il braccio che lavora verso il telefono.",
+    unilateral: true, target: 150, start: 25, end: 18, minDur: 0.6, hold: 0,
+    primary: (f, s) => f["shoulder_abd_" + s],
+    channels: s => ["shoulder_abd_" + s, "elbow_flex_" + s, "trunk_flex"],
+    frameRules: [
+      { key: "back_arch", msg: "Non inarcare la schiena", check: (f, b, s) => Math.abs(f.trunk_flex - bget(b, "trunk_flex", 0)) > 10 && f["shoulder_abd_" + s] > 90, joints: () => "trunk" },
+      { key: "elbow_flexed", msg: "Tieni il gomito disteso", check: (f, b, s) => f["elbow_flex_" + s] > 30, joints: s => s + "_elbow" },
+    ],
+    repRules: [
+      { key: "partial", msg: "Alza di più il braccio", check: (r, e) => r.peak < 0.85 * e.target },
+      { key: "too_fast", msg: "Più lentamente, controlla il movimento", check: r => r.duration_s < 1.4 },
+    ],
+    intro: "Braccio lungo il fianco, pollice in alto. Alzalo in avanti e in alto fin dove riesci senza dolore, poi riabbassalo piano.",
+  },
+  hip_abduction: {
+    name: "hip_abduction", label: "Abduzione d'anca in piedi", view: "Di fronte al telefono a 2-3 metri, vicino a una sedia o a un muro per appoggiarti con una mano.",
+    unilateral: true, target: 35, start: 12, end: 7, minDur: 0.5, hold: 0,
+    primary: (f, s) => f["hip_flex_" + s],
+    channels: s => ["hip_flex_" + s, "trunk_lateral"],
+    frameRules: [
+      { key: "trunk_side", msg: "Non inclinare il busto di lato", check: (f, b) => Math.abs(f.trunk_lateral - bget(b, "trunk_lateral", 0)) > 10, joints: () => "trunk" },
+    ],
+    repRules: [
+      { key: "partial", msg: "Porta la gamba un po' più in fuori", check: (r, e) => r.peak < 0.8 * e.target },
+      { key: "too_fast", msg: "Più lentamente, controlla il movimento", check: r => r.duration_s < 1.4 },
+    ],
+    intro: "In piedi dritto, appoggiato con una mano. Porta la gamba tesa di lato, con la punta in avanti, e riportala giù piano.",
+  },
+  marching: {
+    name: "marching", label: "Marcia sul posto", view: "Telefono di lato a 2-3 metri, vicino a un muro o a una sedia per sicurezza.",
+    unilateral: true, target: 70, start: 25, end: 15, minDur: 0.3, hold: 0,
+    primary: (f, s) => f["hip_flex_" + s],
+    channels: s => ["hip_flex_" + s, "knee_flex_" + s, "trunk_flex"],
+    frameRules: [
+      { key: "lean_back", msg: "Non andare indietro con il busto", check: (f, b) => bget(b, "trunk_flex", 0) - f.trunk_flex > 12 || f.trunk_flex - bget(b, "trunk_flex", 0) > 20, joints: () => "trunk" },
+    ],
+    repRules: [
+      { key: "partial", msg: "Alza di più il ginocchio", check: (r, e) => r.peak < 0.8 * e.target },
+      { key: "too_fast", msg: "Più lentamente, controlla il movimento", check: r => r.duration_s < 0.8 },
+    ],
+    intro: "In piedi dritto. Alza un ginocchio verso il petto, appoggia il piede e alterna le gambe, con calma.",
   },
 };
 

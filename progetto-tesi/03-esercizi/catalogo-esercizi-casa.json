@@ -1527,7 +1527,7 @@
     "Escamilla2009",
     "Hopewell2021"
    ],
-   "tracciamento": null,
+   "tracciamento": "shoulder_flexion",
    "figura": {
     "v": "lato",
     "base": "terra",
@@ -4188,7 +4188,7 @@
     "Cibulka2017",
     "Campbell1997"
    ],
-   "tracciamento": null,
+   "tracciamento": "hip_abduction",
    "figura": {
     "v": "fronte",
     "base": "terra",
@@ -4939,7 +4939,7 @@
     "Sherrington2019",
     "Bannuru2019"
    ],
-   "tracciamento": null,
+   "tracciamento": "sit_to_stand",
    "figura": {
     "v": "lato",
     "base": "sedia",
@@ -6365,7 +6365,7 @@
    "riferimenti": [
     "Campbell1997"
    ],
-   "tracciamento": null,
+   "tracciamento": "marching",
    "figura": {
     "v": "lato",
     "base": "terra",

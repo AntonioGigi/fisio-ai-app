@@ -55,6 +55,14 @@ Modelli facoltativi nella cartella `Models` (senza, le opzioni restano disattiva
 
 **Licenza corpo 3D:** i pesi nano e medium sono rilasciati solo per ricerca non commerciale (licenza SAM): vanno bene per la tesi e lo studio pilota; per un prodotto serve il modello "medium-commercial" o un accordo con gli autori.
 
+## Esercizi e avatar (v0.5)
+
+Esercizi riconosciuti dalla camera: squat, abduzione di spalla, estensione del ginocchio da seduto e, nuovi, **alzarsi dalla sedia**, **flessione di spalla**, **abduzione d'anca in piedi** e **marcia sul posto** (conta entrambe le gambe). Le soglie dei nuovi esercizi sono un punto di partenza da validare nello studio pilota.
+
+**Avatar che guida:** in preparazione la sagoma 3D mostra l'esercizio in continuazione nel punto della stanza dove il paziente deve stare; quando il paziente ci entra si ferma nella posizione di partenza. Durante l'esercizio la sagoma esegue il movimento al ritmo giusto e il paziente la segue sovrapponendosi (diventa verde quando è sovrapposto; se per 3 secondi non la segue, compare "Segui la sagoma"). Togliendo l'opzione "Avatar guida il ritmo" si torna al vecchio comportamento (l'avatar segue il paziente).
+
+I movimenti dei nuovi esercizi sono generati dal programma (`FisioPoseWeb/tools/genera-riferimenti.mjs`, scheletro in piedi con segmenti ruotati); squat, abduzione ed estensione vengono da una registrazione. Si possono sostituire con registrazioni di Matteo o Antonio.
+
 ## Come modificarlo
 
 Apri la cartella `FisioPoseYolo` con Visual Studio Code (o Visual Studio Community). Serve il .NET 10 SDK. Da terminale:

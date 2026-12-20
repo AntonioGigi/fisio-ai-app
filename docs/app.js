@@ -11,17 +11,25 @@ const ICONS = {
   squat: '<svg viewBox="0 0 64 64" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round"><circle cx="30" cy="10" r="6"/><path d="M30 17l-4 16 14 4 0 18M26 33l-8 10 6 12M28 22l18 2"/></svg>',
   shoulder_abduction: '<svg viewBox="0 0 64 64" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round"><circle cx="32" cy="10" r="6"/><path d="M32 17v22M32 39l-6 18M32 39l6 18M32 21l20-10M32 21l-10 16"/></svg>',
   knee_extension: '<svg viewBox="0 0 64 64" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round"><circle cx="18" cy="10" r="6"/><path d="M18 17v20h20l18-6M12 37v20M38 37v8"/></svg>',
+  sit_to_stand: '<svg viewBox="0 0 64 64" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round"><circle cx="30" cy="9" r="6"/><path d="M30 16l-2 20M28 36l4 20M28 22l12 6M10 34h16M14 34v22M10 34V18"/></svg>',
+  shoulder_flexion: '<svg viewBox="0 0 64 64" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round"><circle cx="28" cy="10" r="6"/><path d="M28 17v22M28 39l-4 18M28 39l4 18M28 21l12-16"/></svg>',
+  hip_abduction: '<svg viewBox="0 0 64 64" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round"><circle cx="30" cy="9" r="6"/><path d="M30 16v22M30 38l-2 19M30 38l16 14M30 21l-10 14M30 21l10 14"/></svg>',
+  marching: '<svg viewBox="0 0 64 64" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round"><circle cx="30" cy="9" r="6"/><path d="M30 16v22M30 38l-2 19M30 38l14 0 0 12M30 21l-8 14M30 21l8 14"/></svg>',
   gait: '<svg viewBox="0 0 64 64" fill="none" stroke="#ff7a4d" stroke-width="4" stroke-linecap="round"><circle cx="34" cy="9" r="6"/><path d="M34 16l-4 20-10 20M30 36l10 8 0 13M33 22l-12 8M33 22l12 6"/></svg>',
 };
 const CARDS = [
   { id: "squat", t: "Squat", d: "Gambe e controllo del tronco" },
   { id: "shoulder_abduction", t: "Abduzione di spalla", d: "Alzare il braccio di lato" },
   { id: "knee_extension", t: "Estensione del ginocchio", d: "Da seduto, con tenuta" },
+  { id: "sit_to_stand", t: "Alzarsi dalla sedia", d: "Forza delle gambe ed equilibrio" },
+  { id: "shoulder_flexion", t: "Flessione di spalla", d: "Alzare il braccio in avanti" },
+  { id: "hip_abduction", t: "Abduzione d'anca", d: "Gamba di lato, in piedi" },
+  { id: "marching", t: "Marcia sul posto", d: "Ginocchia alternate in alto" },
   { id: "gait", t: "Analisi del cammino", d: "Cadenza, passo e simmetria" },
 ];
 
 // ------------------------------------------------------------------ impostazioni ricordate
-const SETTINGS = ["patient", "side", "target", "camera", "wide", "model", "voice", "commands", "ghost", "silhouette", "countreps"];
+const SETTINGS = ["patient", "side", "target", "camera", "wide", "model", "voice", "commands", "ghost", "lead", "silhouette", "countreps"];
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const saved = store.get("fisio_settings", {});
@@ -182,7 +190,7 @@ let refs = null;
 fetch("references.json").then(r => r.json()).then(j => (refs = j)).catch(() => (refs = {}));
 let mode = null, sess = null, ghost = null, running = false, paused = false, raf = 0, lastT = -1, fpsEst = 0, gaitFrames = [];
 let exName = null, phase = "idle", countdownEnd = 0, fpsSamples = [], coach = null, setupVoice = null, okSince = 0, lastLight = 0;
-let avatarPl = null, facingSign = -1;
+let avatarPl = null, facingSign = -1, setupFit = 0, avatarPosesAlt = null, demoT0 = 0, syncFit = 0, lowSyncSince = 0;
 
 function drawSkeleton(pts, highlight, color = "#3ddc84", width = 5) {
   ctx.lineCap = "round";
@@ -243,9 +251,19 @@ function frame() {
       coach.rep(r, t, extra);
     }
   }
-  drawAvatar("follow", img, now, st);
+  let syncHint = "";
+  if (cfg().lead) {
+    // l'avatar fa l'esercizio al ritmo giusto, fermo dove il paziente è entrato: il paziente lo segue sovrapponendosi
+    const ap = drawAvatar("lead", img, now, st);
+    if (ap && img) {
+      syncFit = 0.85 * syncFit + 0.15 * overlap(ap, img);
+      avatar?.setColor(syncFit > 0.5 ? "#5dff9f" : "#7fe7ff");
+      if (syncFit < 0.35) { lowSyncSince ||= now; if (now - lowSyncSince > 3000) syncHint = "Segui la sagoma: muoviti insieme a lei"; }
+      else lowSyncSince = 0;
+    }
+  } else drawAvatar("follow", img, now, st);
   if (img) drawSkeleton(img, st.highlight, "#3ddc84", thin());
-  $("hint").textContent = !st.person ? "Non ti vedo per intero: allontanati o sposta il telefono" : !st.calibrated ? "Resta fermo un attimo..." : "";
+  $("hint").textContent = !st.person ? "Non ti vedo per intero: allontanati o sposta il telefono" : !st.calibrated ? "Resta fermo un attimo..." : syncHint;
   if (st.person) updateHud(st);
 }
 
@@ -258,14 +276,16 @@ function setupFrame(now, lm, wl, img) {
   const a = analyzeSetup({ lm: lm || null, world, exercise: exName, aspect, tilt, light });
   const issue = a.issues[0] || null;
   let fit = 0;
-  const ap = drawAvatar("target", img, now, null);
+  // l'avatar mostra l'esercizio in continuazione; quando il paziente ci entra si ferma nella posizione di partenza
+  const ap = drawAvatar(setupFit > 0.45 ? "target" : "demo", img, now, null);
   if (ap && img) fit = overlap(ap, img);
+  setupFit = fit;
   const ready = a.ok && (!ap || fit > 0.45);
   if (ready) okSince ||= now; else okSince = 0;
   avatar?.setColor(ready ? "#5dff9f" : "#7fe7ff");
   if (img) drawSkeleton(img, null, ready ? "#5dff9f" : "#4db3ff", thin());
   $("hint").textContent = issue ? issue.msg : ready ? "Perfetto: resta fermo" : "Entra nella sagoma";
-  setupVoice.update(issue || (ready ? null : { key: "enter", msg: "Mettiti dentro la sagoma" }), now / 1000);
+  setupVoice.update(issue || (ready ? null : { key: "enter", msg: avatarPoses ? "Guarda la sagoma: ti mostra l'esercizio. Poi mettiti dentro di lei" : "Mettiti in posizione" }), now / 1000);
   $("setupBar").style.width = Math.round(100 * Math.min(1, (okSince ? (now - okSince) / 1500 : 0))) + "%";
   if (okSince && now - okSince > 1500) startCountdown();
 }
@@ -274,16 +294,38 @@ function startCountdown() {
   speak("Perfetto. Si parte tra tre secondi", "ok", true);
 }
 
-// Disegna l'avatar 3D. "target": fermo nella posizione di partenza al centro della stanza; "follow": sopra il paziente.
+// Quale fotogramma del movimento di riferimento mostrare al tempo `now`: l'esercizio intero, poi una pausa
+// nella posizione di partenza (DEMO_PAUSE_S), e da capo. Restituisce anche il numero del giro (per alternare le gambe).
+const DEMO_PAUSE_S = 1.2;
+function demoFrame(now) {
+  const ref = refs[exName], n = ref.poses.length, fps = ref.fps || 30;
+  const cycle = n / fps + DEMO_PAUSE_S, t = Math.max(0, (now - demoT0) / 1000), k = Math.floor(t / cycle), u = t - k * cycle;
+  return { i: u < DEMO_PAUSE_S ? 0 : Math.min(n - 1, Math.floor((u - DEMO_PAUSE_S) * fps)), lap: k };
+}
+// le pose dell'avatar per il lato che lavora (e per l'altro, negli esercizi a gambe alternate come la marcia)
+function prepareAvatar(yaw) {
+  const ref = refs[exName], side = sessSide();
+  avatarPoses = preparePoses(ref, { side, yaw });
+  avatarPosesAlt = exName === "marching" && cfg().side === "auto" ? preparePoses(ref, { side: side === "L" ? "R" : "L", yaw }) : null;
+}
+
+// Disegna l'avatar 3D, sempre nel punto della stanza dove il paziente deve stare, tranne in "follow".
+// "target": fermo nella posizione di partenza; "demo": mostra l'esercizio in continuazione (preparazione);
+// "lead": fa l'esercizio al ritmo giusto e il paziente lo segue; "follow": si muove con il paziente, sopra di lui.
+// Restituisce la proiezione sullo schermo della posa da confrontare con il paziente
+// (in "demo" la posizione di partenza, in cui il paziente deve entrare).
 function drawAvatar(kind, img, now, st) {
   if (!avatar || !avatarPoses) return null;
   const W = canvas.width, H = canvas.height, req = SETUP[exName] || SETUP.default;
-  let pose = avatarPoses[0];
   if (req.view === "side" && img) {
     // di profilo: l'avatar guarda dalla stessa parte del paziente (naso davanti alle spalle)
     const s = (img[0][0] - (img[11][0] + img[12][0]) / 2) < 0 ? -1 : 1;
-    if (s !== facingSign) { facingSign = s; avatarPoses = preparePoses(refs[exName], { side: sessSide(), yaw: 90 * facingSign }); }
-    pose = avatarPoses[0];
+    if (s !== facingSign) { facingSign = s; prepareAvatar(90 * facingSign); }
+  }
+  let pose = avatarPoses[0];
+  if (kind === "demo" || kind === "lead") {
+    const { i, lap } = demoFrame(now);
+    pose = (avatarPosesAlt && lap % 2 ? avatarPosesAlt : avatarPoses)[i];
   }
   if (kind === "follow" && ghost && st?.person) {
     const g = ghost.poseFor(st.primary), i = Math.max(0, refs[exName].poses.indexOf(g));
@@ -297,11 +339,12 @@ function drawAvatar(kind, img, now, st) {
     // movimento morbido per non far tremare l'avatar
     pl = avatarPl ? Object.fromEntries(Object.keys(target).map(k => [k, avatarPl[k] + 0.25 * (target[k] - avatarPl[k])])) : target;
   } else {
-    pl = placement({ mode: "target", pose, vfovDeg: vfov, imgW: W, imgH: H, fill: (req.height[0] + req.height[1]) / 2 });
+    // la posizione nella stanza si calcola sempre sulla posa di partenza, così l'avatar non "salta" mentre si muove
+    pl = placement({ mode: "target", pose: avatarPoses[0], vfovDeg: vfov, imgW: W, imgH: H, fill: (req.height[0] + req.height[1]) / 2 });
   }
   avatarPl = pl;
   avatar.draw(pose, pl);
-  return projectPose(pose, pl, vfov, W, H);
+  return projectPose(kind === "demo" ? avatarPoses[0] : pose, pl, vfov, W, H);
 }
 const sessSide = () => { const c = cfg(); return c.side === "auto" ? (refs?.[exName]?.side || "L") : c.side; };
 
@@ -367,7 +410,8 @@ async function startRun() {
   paused = false; running = true; gaitFrames = []; okSince = 0; avatarPl = null; facingSign = 0;
   const ref = refs?.[exName];
   const req = SETUP[exName] || SETUP.default;
-  avatarPoses = avatar && c.ghost && ref?.poses ? preparePoses(ref, { side: sessSide(), yaw: req.view === "side" ? -90 : 0 }) : null;
+  avatarPoses = avatarPosesAlt = null; demoT0 = performance.now(); syncFit = 0; setupFit = 0; lowSyncSince = 0;
+  if (avatar && c.ghost && ref?.poses) prepareAvatar(req.view === "side" ? -90 : 0);
   if (avatar) avatar.visible = !!avatarPoses;
   setupVoice = new SetupVoice({ say: (t, k) => speak(t, k, true) });
   phase = "setup"; $("skipBtn").hidden = false; $("setupBar").style.width = "0"; $("setupBar").parentElement.hidden = false;
@@ -388,7 +432,8 @@ function beginExercise() {
     say: (t, k) => k === "fatigue" && speak(t, "fatigue", true) });
   coach = new Coach({ say: (t, k) => speak(t, k, true), countReps: c.countreps });
   ghost = c.ghost && ref?.poses ? new Ghost(ref, exName) : null;
-  speak("Via", "info", true);
+  demoT0 = performance.now(); syncFit = 0; lowSyncSince = 0;   // l'avatar riparte dall'inizio insieme al paziente
+  speak(c.ghost && c.lead && ref?.poses ? "Via: muoviti insieme alla sagoma" : "Via", "info", true);
 }
 let gaitFps = 30;
 

@@ -39,6 +39,7 @@ public sealed class MainForm : Form
     private readonly CheckBox _voiceBox = new() { Text = "Voce", Checked = true, AutoSize = true };
     private readonly CheckBox _avatarBox = new() { Text = "Avatar 3D", Checked = true, AutoSize = true };
     private readonly CheckBox _silhouetteBox = new() { Text = "Sagoma", Checked = true, AutoSize = true };
+    private readonly CheckBox _leadBox = new() { Text = "Avatar guida il ritmo", Checked = true, AutoSize = true };
     private readonly CheckBox _meshBox = new() { Text = "Corpo 3D", Checked = true, AutoSize = true };
     private readonly CheckBox _guideBox = new() { Text = "Guida posizione", Checked = true, AutoSize = true };
     private readonly Button _skipButton = new() { Text = "Inizia subito", AutoSize = true, Enabled = false };
@@ -87,7 +88,7 @@ public sealed class MainForm : Form
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(6, 4, 6, 0), WrapContents = false };
         bar.Controls.AddRange([L("Camera:"), _cameraBox, L("Modello:"), _modelBox, _mirrorBox, _anglesBox, _startButton, _status]);
         var bar2 = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, Padding = new Padding(6, 0, 6, 0), WrapContents = false };
-        bar2.Controls.AddRange([L("Esercizio:"), _exerciseBox, L("Lato:"), _sideBox, L("Paziente:"), _patientBox, _voiceBox, _guideBox, _avatarBox, _meshBox, _silhouetteBox, _skipButton, _hint]);
+        bar2.Controls.AddRange([L("Esercizio:"), _exerciseBox, L("Lato:"), _sideBox, L("Paziente:"), _patientBox, _voiceBox, _guideBox, _avatarBox, _leadBox, _meshBox, _silhouetteBox, _skipButton, _hint]);
         foreach (Control c in bar.Controls) c.Margin = new Padding(4, 2, 4, 2);
         foreach (Control c in bar2.Controls) c.Margin = new Padding(4, 2, 4, 2);
 
@@ -229,7 +230,7 @@ public sealed class MainForm : Form
     private void SetSettingsEnabled(bool on)
     {
         _cameraBox.Enabled = _modelBox.Enabled = _exerciseBox.Enabled = _patientBox.Enabled = on;
-        _guideBox.Enabled = _avatarBox.Enabled = on;
+        _guideBox.Enabled = _avatarBox.Enabled = _leadBox.Enabled = on;
         _meshBox.Enabled = on && MeshModelPaths() is not null;
         _silhouetteBox.Enabled = on && SegModelPath() is not null;
         _skipButton.Enabled = !on && SelectedExercise is not null;
@@ -307,7 +308,7 @@ public sealed class MainForm : Form
         double fps = 0;
         var session = _session;
         var guide = session is not null ? new ExerciseGuide(session.Exercise, session.Side, _guideBox.Checked, _avatarBox.Checked ? References.Value : null,
-            (t, k) => _voice.Say(t, k)) : null;
+            (t, k) => _voice.Say(t, k), lead: _leadBox.Checked) : null;
         double lastLight = -1;
 
         while (!token.IsCancellationRequested)
@@ -364,6 +365,7 @@ public sealed class MainForm : Form
             if (session is not null && guide is not null)
             {
                 if (res is not null) DrawHud(image, session, res);
+                if (guide.OutOfSync(now)) DrawBanner(image, "Segui la sagoma: muoviti insieme a lei");
                 else DrawGuide(image, guide);
             }
 
@@ -476,6 +478,20 @@ public sealed class MainForm : Form
         overlay.UnlockBits(data);
         using var g = Graphics.FromImage(image);
         g.DrawImage(overlay, bb.Left, bb.Top, w, h);
+    }
+
+    /// <summary>Avviso in basso al centro dell'immagine.</summary>
+    private static void DrawBanner(Bitmap image, string text)
+    {
+        using var g = Graphics.FromImage(image);
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+        float scale = Math.Max(1f, image.Width / 640f);
+        using var font = new Font("Segoe UI", 15 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var panel = new SolidBrush(Color.FromArgb(170, 0, 0, 0));
+        var size = g.MeasureString(text, font);
+        float x = (image.Width - size.Width) / 2, y = image.Height * 0.86f;
+        g.FillRectangle(panel, x - 10, y - 6, size.Width + 20, size.Height + 12);
+        g.DrawString(text, font, Brushes.White, x, y);
     }
 
     /// <summary>Riquadro della fase di preparazione: cosa sistemare e barra di avanzamento.</summary>

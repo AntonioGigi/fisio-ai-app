@@ -11,6 +11,10 @@ export const SETUP = {
   squat: { view: "front", need: FULL, height: [0.55, 0.85], landscape: false },
   shoulder_abduction: { view: "front", need: [0, 11, 12, 13, 14, 15, 16, 23, 24], height: [0.35, 0.6], landscape: true },
   knee_extension: { view: "side", need: [11, 12, 23, 24, 25, 26, 27, 28], height: [0.45, 0.8], landscape: true },
+  sit_to_stand: { view: "side", need: [0, 11, 12, 23, 24, 25, 26, 27, 28], height: [0.45, 0.85], landscape: false },
+  shoulder_flexion: { view: "side", need: [0, 11, 12, 13, 14, 15, 16, 23, 24], height: [0.3, 0.6], landscape: false },
+  hip_abduction: { view: "front", need: FULL, height: [0.55, 0.85], landscape: false },
+  marching: { view: "side", need: FULL, height: [0.5, 0.85], landscape: false },
   gait: { view: "side", need: FULL, height: [0.35, 0.6], landscape: true },
   default: { view: "front", need: FULL, height: [0.55, 0.85], landscape: false },
 };

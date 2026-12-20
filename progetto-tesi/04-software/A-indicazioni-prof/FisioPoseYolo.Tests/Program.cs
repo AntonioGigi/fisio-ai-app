@@ -117,7 +117,7 @@ Check(said.Take(4).All(s => s.StartsWith("rep")), "errori brevi: nessuna correzi
 {
     var refPath = Path.Combine(AppContext.BaseDirectory, "Data", "references.json");
     var refs = AvatarMath.LoadReferences(refPath);
-    Check(refs.Count == 3 && refs["squat"].Poses[0].Length == 33, "pose di riferimento caricate");
+    Check(Exercises.All.All(e => refs.ContainsKey(e.Id)) && refs["squat"].Poses[0].Length == 33, "pose di riferimento caricate");
     var p0 = refs["squat"].Poses[0]; double W = 1280, H = 720, v = AvatarMath.VFov(W / H);
     var pr = AvatarMath.Project(p0, AvatarMath.Place(p0, v, W, H, 0.7), v, W, H);
     double frac = (pr.Max(q => q.Y) - pr.Min(q => q.Y)) / H;
