@@ -45,6 +45,14 @@ Check(Math.Abs(Features2D.Compute(Body(0, 0, 90))["shoulder_abd_L"] - 90) < 1, "
 var low = Body(90); low[13] = low[13] with { Confidence = 0.1 };
 Check(double.IsNaN(Features2D.Compute(low)["knee_flex_L"]), "punto poco affidabile: angolo non calcolato");
 
+// 1b. Con il corpo 3D gli angoli articolari vengono dal 3D (lo scheletro 2D di lato inganna)
+{
+    var s3 = new ExerciseSession(Exercises.Squat);
+    var r2 = s3.Process(Body(40), 0);
+    var r3 = s3.Process(Body(40), 0.03, new Dictionary<string, double> { ["knee_flex_L"] = 80, ["knee_flex_R"] = 80, ["hip_flex_L"] = double.NaN });
+    Check(Math.Abs(r2.Primary - 40) < 2 && r3.Primary > 60, $"angolo 3D usato al posto del 2D (2D {r2.Primary:F0}°, con 3D {r3.Primary:F0}°)");
+}
+
 // 2. Seduta di squat simulata a 30 fps
 var said = new List<string>();
 var sess = new ExerciseSession(Exercises.Squat) { Say = (m, k) => said.Add($"{k}:{m}") };
@@ -67,8 +75,61 @@ Check(sess.Reps[0].Errors.Length == 0 && sess.Reps[0].Quality > 85, $"rip. 1 cor
 Check(sess.Reps[2].Errors.Contains("shallow"), "rip. 3 segnalata poco profonda");
 Check(sess.Reps[3].Errors.Contains("too_fast"), "rip. 4 segnalata troppo veloce");
 Check(sess.Reps[4].Errors.Contains("trunk_lean"), "rip. 5 segnalata per il busto");
-Check(said.Any(s => s == "error:Tieni il busto più dritto"), "correzione vocale del busto pronunciata");
-Check(said.Count(s => s.StartsWith("rep:")) == 5, "numero della ripetizione detto a voce ogni volta");
+Check(said.Count(s => Coach.Cues["trunk_lean"].Say.Any(c => s.EndsWith(c))) == 1, "correzione del busto detta una volta sola");
+Check(said.Count(s => s.StartsWith("rep")) == 5, "numero della ripetizione detto a voce ogni volta");
+Check(said.Take(4).All(s => s.StartsWith("rep")), "errori brevi: nessuna correzione a metà ripetizione");
+
+// ---------------------------------------------------------------- allenatore vocale
+{
+    var c = new Coach();
+    for (double tt = 0; tt < 7; tt += 0.033) c.Frame(["trunk_lean"], tt);
+    Check(c.Log.Count(x => x.Kind == "error") == 1, "errore lungo detto una volta sola in 7 s");
+    var c2 = new Coach(); var tails = Enumerable.Range(1, 5).Select(i => c2.Rep(i, ["trunk_lean"])).ToList();
+    Check(tails[0] != tails[1] && tails[2] == Coach.Cues["trunk_lean"].Explain && tails.Count(x => x == Coach.Cues["trunk_lean"].Explain) == 1,
+        "stesso errore: frasi diverse, spiegazione alla terza");
+    var c3 = new Coach(); c3.Rep(1, ["shallow"]);
+    Check(c3.Rep(2, []).Length > 0, "errore corretto: lo dice");
+    var c4 = new Coach(); var pr = Enumerable.Range(1, 6).Select(i => c4.Rep(i, []).Length > 0).ToArray();
+    Check(pr.SequenceEqual([false, false, true, false, false, true]), "complimenti a sfumare (uno ogni 3)");
+    Check(new Coach().Rep(1, ["too_fast", "valgus"]) == Coach.Cues["valgus"].Say[0], "prima la correzione più importante");
+}
+
+// ---------------------------------------------------------------- guida al posizionamento (COCO)
+{
+    // persona in piedi al centro, alta `hh` (frazione dell'immagine), immagine 16:9
+    Point2[] Stand(double cx, double hh) {
+        double[] ys = [0.08, 0.05, 0.05, 0.06, 0.06, 0.2, 0.2, 0.35, 0.35, 0.48, 0.48, 0.52, 0.52, 0.74, 0.74, 0.97, 0.97];
+        double[] xs = [0, -0.01, 0.01, -0.02, 0.02, -0.13, 0.13, -0.12, 0.12, -0.12, 0.12, -0.06, 0.06, -0.06, 0.06, -0.06, 0.06];
+        return ys.Select((y, i) => new Point2(cx + xs[i] * hh / (16.0 / 9), 0.5 + (y - 0.52) * hh, 0.95)).ToArray();
+    }
+    Check(Setup.Analyze(Stand(0.5, 0.7), "squat", 16.0 / 9, 120, 120, 120).Ok, "posizionamento corretto");
+    Check(Setup.Analyze(Stand(0.5, 0.35), "squat", 16.0 / 9).Issues[0].Key == "too_far", "troppo lontano");
+    Check(Setup.Analyze(Stand(0.5, 1.05), "squat", 16.0 / 9).Issues[0].Key == "too_close", "troppo vicino");
+    var off = Setup.Analyze(Stand(0.25, 0.7), "squat", 16.0 / 9);
+    Check(off.Issues[0].Key == "off_center" && off.Issues[0].Message.Contains("sinistra"), "spostato: direzione del paziente");
+    Check(Setup.Analyze(null, "squat", 16.0 / 9).Issues[0].Key == "nobody", "nessuno davanti alla camera");
+    Check(Setup.Analyze(Stand(0.5, 0.7), "squat", 16.0 / 9, 20, 20, 20).Issues[0].Key == "dark", "poca luce");
+    var sv = new SetupVoice(); for (double tt = 0; tt < 4.9; tt += 0.1) sv.Update(new("too_far", "avanti"), tt);
+    Check(sv.Log.Count == 1, "voce del posizionamento: non ripete prima di 5 s");
+}
+
+// ---------------------------------------------------------------- avatar
+{
+    var refPath = Path.Combine(AppContext.BaseDirectory, "Data", "references.json");
+    var refs = AvatarMath.LoadReferences(refPath);
+    Check(refs.Count == 3 && refs["squat"].Poses[0].Length == 33, "pose di riferimento caricate");
+    var p0 = refs["squat"].Poses[0]; double W = 1280, H = 720, v = AvatarMath.VFov(W / H);
+    var pr = AvatarMath.Project(p0, AvatarMath.Place(p0, v, W, H, 0.7), v, W, H);
+    double frac = (pr.Max(q => q.Y) - pr.Min(q => q.Y)) / H;
+    Check(frac > 0.55 && frac < 0.75, $"avatar al centro alla distanza giusta ({frac:F2})");
+    var pf = AvatarMath.Project(p0, AvatarMath.Place(p0, v, W, H, hipPx: (500, 400), torsoPx: 150), v, W, H);
+    Check(Math.Abs((pf[23].X + pf[24].X) / 2 - 500) < 3 && Math.Abs((pf[23].Y + pf[24].Y) / 2 - 400) < 3, "avatar sopra il bacino del paziente");
+    var m = AvatarMath.Mirror(p0);
+    Check(Math.Abs(m[23][0] + p0[24][0]) < 1e-9, "specchio destra/sinistra");
+    var gt = new GhostTimer(refs["squat"], Exercises.Squat);
+    int i0 = gt.Index(5), i1 = gt.Index(40);
+    Check(i1 > i0, "sagoma fantasma: avanza con il paziente");
+}
 var json = sess.SummaryJson();
 Check(json.Contains("\"n_reps\": 5"), "riepilogo JSON con 5 ripetizioni");
 
@@ -121,6 +182,47 @@ Check(store.Sessions("P002").Count == 1 && store.Sessions("P001").Count == 0, "s
 var html = ProgramSheet.Html(pat, cat);
 Check(html.Contains("Rotazione esterna con elastico") && html.Contains("3 serie x 12 ripetizioni") && html.Contains("data:image/png;base64"), "scheda HTML stampabile con figure");
 Directory.Delete(root, true);
+
+// ---------------------------------------------------------------- corpo 3D completo (InstantHMR), solo se i modelli ci sono
+{
+    var dir = Environment.GetEnvironmentVariable("FISIO_HMR_DIR") ?? "/tmp/hmr";
+    var img = Environment.GetEnvironmentVariable("FISIO_TEST_IMAGE") ?? "/tmp/yexp/venv/lib/python3.13/site-packages/ultralytics/assets/bus.jpg";
+    var model = Path.Combine(dir, "instanthmr-nano-fit1.onnx");
+    if (File.Exists(model) && File.Exists(img))
+    {
+        using var bmp = SkiaSharp.SKBitmap.Decode(img);
+        int W = bmp.Width, H = bmp.Height;
+        var rgb = new byte[W * H * 3];
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { var c = bmp.GetPixel(x, y); int o = (y * W + x) * 3; rgb[o] = c.Red; rgb[o + 1] = c.Green; rgb[o + 2] = c.Blue; }
+        using var hmr = new BodyMesh(model, Path.Combine(dir, "mhr-body.onnx"));
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var b = hmr.Predict(rgb, W, H, W * 3, (48, 401, 246, 902));
+        Console.WriteLine($"     corpo 3D in {sw.ElapsedMilliseconds} ms (processore)");
+        var refj = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "ref.json"))).RootElement;
+        double[] R(string k) => refj.GetProperty(k).EnumerateArray().Select(v => v.GetDouble()).ToArray();
+        var tr = R("cam_trans"); var v0 = R("v0"); var k2 = R("j2d_knee_l");
+        Check(b.Vertices.Length == 18439 * 3 && hmr.Faces.Length == 36874 * 3, "corpo 3D: 18.439 vertici e 36.874 triangoli");
+        Check(Math.Abs(b.Vertices[0] - (v0[0] + tr[0])) < 0.02 && Math.Abs(b.Vertices[2] - (v0[2] + tr[2])) < 0.05, "corpo 3D uguale al codice originale (vertice)");
+        Check(Math.Abs(b.Joints2D[22] - k2[0]) < 3 && Math.Abs(b.Joints2D[23] - k2[1]) < 3, "ginocchio sinistro nell'immagine uguale al codice originale");
+        var f3 = BodyMesh.Features(b);
+        Check(f3["knee_flex_L"] is > 0 and < 60 && f3["trunk_flex"] < 30, $"angoli 3D plausibili (ginocchio {f3["knee_flex_L"]:F0}°, busto {f3["trunk_flex"]:F0}°)");
+        sw.Restart();
+        var px = MeshRaster.Render(b.Vertices, hmr.Faces, b.Focal, W, H, (127, 231, 255), 0.6, 2);
+        Console.WriteLine($"     disegno della sagoma in {sw.ElapsedMilliseconds} ms");
+        Check(px.Count(p => p != 0) > 5000, "sagoma 3D disegnata");
+        // immagine di controllo
+        using var outBmp = bmp.Copy();
+        using (var canvas = new SkiaSharp.SKCanvas(outBmp))
+        using (var ov = new SkiaSharp.SKBitmap(W / 2, H / 2, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Unpremul))
+        {
+            System.Runtime.InteropServices.Marshal.Copy(px, 0, ov.GetPixels(), px.Length);
+            canvas.DrawBitmap(ov, new SkiaSharp.SKRect(0, 0, W, H));
+        }
+        using var fs = File.Create(Path.Combine(Path.GetTempPath(), "fisio-corpo3d.png"));
+        outBmp.Encode(fs, SkiaSharp.SKEncodedImageFormat.Png, 90);
+    }
+    else Console.WriteLine("     (modelli InstantHMR non trovati: test del corpo 3D saltati)");
+}
 
 Console.WriteLine(failed == 0 ? "\nTutti i test superati." : $"\n{failed} test falliti.");
 return failed == 0 ? 0 : 1;

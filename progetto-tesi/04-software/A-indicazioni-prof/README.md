@@ -40,6 +40,21 @@ Modelli inclusi nella cartella `Models`:
 - `yolo26x-pose.onnx`: il più preciso, consigliato con una scheda grafica (es. RTX 3060 Ti).
 - `yolo26m-pose.onnx`: più veloce, per PC meno potenti.
 
+## Guida, voce, avatar e corpo 3D (v0.4)
+
+- **Guida al posizionamento:** prima di iniziare il programma controlla luce, distanza, inquadratura (testa e piedi dentro), orientamento (di fronte o di lato secondo l'esercizio) e dice una cosa alla volta, ogni 5 secondi al massimo ("Fai un passo indietro", "Girati di lato"). Quando il paziente è dentro l'avatar per 1,5 secondi parte il conto alla rovescia. **Inizia subito** salta la guida.
+- **Voce che non si ripete:** una sola correzione alla volta in ordine di importanza (ginocchia verso l'interno prima del busto, poi profondità, poi velocità), detta a fine ripetizione con frasi diverse; alla terza volta di fila spiega il perché; dice "meglio" quando l'errore sparisce e loda ogni tanto, non sempre (regole dell'apprendimento motorio).
+- **Avatar 3D trasparente:** un manichino di vetro fa il movimento corretto; prima indica dove mettersi, poi si muove con il paziente (opzione **Avatar 3D**).
+- **Corpo 3D (opzione Corpo 3D):** al posto dei 17 punti il programma ricostruisce tutta la superficie del corpo (18.439 punti, 36.874 triangoli) con InstantHMR e la disegna sopra il video. Gli angoli di ginocchio, anca, spalla, gomito e busto vengono presi dal 3D: restano giusti anche se il paziente non è perfettamente di fronte o di lato. Nella lista degli angoli compaiono con la scritta "3D".
+- **Sagoma (opzione Sagoma):** in alternativa più leggera, colora la sagoma piatta del paziente con YOLO26 segmentazione.
+
+Modelli facoltativi nella cartella `Models` (senza, le opzioni restano disattivate):
+
+- `yolo26s-seg.onnx`: sagoma piatta.
+- `instanthmr-medium-fit1.onnx` (o `instanthmr-nano-fit1.onnx`, più veloce) + `mhr-body.onnx`: corpo 3D. Scaricati da [Hugging Face momolesang/InstantHMR](https://huggingface.co/momolesang/InstantHMR); codice originale [InstantHMR](https://github.com/Naturalpad-studio/InstantHMR) (Apache-2.0).
+
+**Licenza corpo 3D:** i pesi nano e medium sono rilasciati solo per ricerca non commerciale (licenza SAM): vanno bene per la tesi e lo studio pilota; per un prodotto serve il modello "medium-commercial" o un accordo con gli autori.
+
 ## Come modificarlo
 
 Apri la cartella `FisioPoseYolo` con Visual Studio Code (o Visual Studio Community). Serve il .NET 10 SDK. Da terminale:
@@ -54,7 +69,11 @@ dotnet run --project FisioPoseYolo
 - `Ui/CatalogForm.cs`: catalogo degli esercizi con filtri e figura animata; `Ui/AssignDialog.cs`: dosaggio personalizzato.
 - `Core/Patients.cs`: scheda paziente, test clinici, archivio locale; `Core/Catalog.cs`: lettura del catalogo; `Core/ProgramSheet.cs`: scheda HTML stampabile.
 - `Core/Figure.cs`, `Core/Pictogram.cs`: omino animato degli esercizi (SkiaSharp).
-- `MainForm.cs`: finestra della webcam, disegno di scheletro e riquadro esercizio.
+- `MainForm.cs`: finestra della webcam, disegno di scheletro, sagoma, corpo 3D e riquadro esercizio.
+- `Core/Setup.cs`, `Ui/ExerciseGuide.cs`: guida al posizionamento e conto alla rovescia.
+- `Core/Coach.cs`: regole della voce (priorità, varietà, spiegazioni, lodi).
+- `Core/AvatarMath.cs`, `Ui/AvatarRenderer.cs`: movimento di riferimento e manichino di vetro.
+- `Core/BodyMesh.cs`, `Core/MeshRaster.cs`: corpo 3D (InstantHMR) e suo disegno.
 - `Core/Pose2D.cs`: angoli 2D dai 17 punti COCO e filtro One Euro contro il tremolio.
 - `Core/Exercises.cs`: definizione degli esercizi (misura principale, soglie, regole d'errore).
 - `Core/Session.cs`: calibrazione, conteggio delle ripetizioni con isteresi, punteggio di qualità, riepilogo.
@@ -86,7 +105,8 @@ yolo export model=yolo26m-pose.pt format=onnx opset=18 imgsz=640 end2end=True
 - Le finestre nuove (pazienti, catalogo) sono compilate e la loro logica è provata dai test, ma non sono ancora state aperte su un vero Windows: segnalate cosa non va (testi tagliati, dimensioni).
 - Catalogo e dosaggi sono una bozza da validare clinicamente; le figure sono schematiche (alcuni movimenti, come le rotazioni, si capiscono meglio dal testo o dal video).
 
-- 17 punti del corpo (formato COCO): mancano talloni e piedi, quindi niente angoli di caviglia.
+- Senza corpo 3D: 17 punti del corpo (formato COCO), mancano talloni e piedi, quindi niente angoli di caviglia.
+- Corpo 3D: verificato su foto (uguale al codice originale), circa 120 ms a persona sul processore; sulla scheda grafica deve ancora essere misurato sul PC.
 - Angoli 2D: sono corretti solo se il segmento è parallelo al piano della camera (paziente di lato o di fronte, come indicato dall'esercizio).
 - Non ancora provato con una webcam reale: compilato e verificato su un'immagine di prova (3 persone riconosciute, ginocchio con confidenza 0,99). La logica degli esercizi è verificata con test su scheletri simulati (ripetizioni contate, errori di profondità, velocità e busto riconosciuti).
 - Le soglie degli errori vengono dalla beta di Antonio e vanno validate clinicamente.

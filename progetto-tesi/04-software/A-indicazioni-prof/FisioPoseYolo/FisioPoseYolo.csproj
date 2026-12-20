@@ -29,6 +29,8 @@
 
   <ItemGroup>
     <None Include="Models\*.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Movimenti di riferimento per l'avatar 3D (gli stessi della versione B). -->
+    <None Include="..\..\B-alternativa-consigliata\FisioPoseWeb\wwwroot\references.json" Link="Data\references.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Catalogo degli esercizi a casa: la versione da modificare è in 03-esercizi. -->
     <None Include="..\..\..\03-esercizi\catalogo-esercizi-casa.json" Link="Data\catalogo-esercizi-casa.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Su Windows DirectML.dll viene copiata dal pacchetto Microsoft.AI.DirectML; da Linux la copiamo a mano. -->

@@ -7,6 +7,9 @@ using YoloDotNet;
 using YoloDotNet.ExecutionProvider.DirectML;
 using YoloDotNet.Models;
 using FisioPoseYolo.Core;
+using FisioPoseYolo.Ui;
+using YoloDotNet.Extensions;
+using Microsoft.ML.OnnxRuntime;
 using KeyPoint = YoloDotNet.Models.KeyPoint;
 using Size = System.Drawing.Size;
 using Point = System.Drawing.Point;
@@ -34,6 +37,12 @@ public sealed class MainForm : Form
     private readonly ComboBox _sideBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 90 };
     private readonly TextBox _patientBox = new() { Width = 140, PlaceholderText = "codice paziente" };
     private readonly CheckBox _voiceBox = new() { Text = "Voce", Checked = true, AutoSize = true };
+    private readonly CheckBox _avatarBox = new() { Text = "Avatar 3D", Checked = true, AutoSize = true };
+    private readonly CheckBox _silhouetteBox = new() { Text = "Sagoma", Checked = true, AutoSize = true };
+    private readonly CheckBox _meshBox = new() { Text = "Corpo 3D", Checked = true, AutoSize = true };
+    private readonly CheckBox _guideBox = new() { Text = "Guida posizione", Checked = true, AutoSize = true };
+    private readonly Button _skipButton = new() { Text = "Inizia subito", AutoSize = true, Enabled = false };
+    private volatile bool _skipRequested;
     private readonly Label _hint = new() { AutoSize = true, ForeColor = Color.DimGray };
     private readonly Button _startButton = new() { Text = "Avvia", Width = 90 };
     private readonly Label _status = new() { AutoSize = true, Text = "Pronto." };
@@ -78,7 +87,7 @@ public sealed class MainForm : Form
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, Padding = new Padding(6, 4, 6, 0), WrapContents = false };
         bar.Controls.AddRange([L("Camera:"), _cameraBox, L("Modello:"), _modelBox, _mirrorBox, _anglesBox, _startButton, _status]);
         var bar2 = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, Padding = new Padding(6, 0, 6, 0), WrapContents = false };
-        bar2.Controls.AddRange([L("Esercizio:"), _exerciseBox, L("Lato:"), _sideBox, L("Paziente:"), _patientBox, _voiceBox, _hint]);
+        bar2.Controls.AddRange([L("Esercizio:"), _exerciseBox, L("Lato:"), _sideBox, L("Paziente:"), _patientBox, _voiceBox, _guideBox, _avatarBox, _meshBox, _silhouetteBox, _skipButton, _hint]);
         foreach (Control c in bar.Controls) c.Margin = new Padding(4, 2, 4, 2);
         foreach (Control c in bar2.Controls) c.Margin = new Padding(4, 2, 4, 2);
 
@@ -94,6 +103,7 @@ public sealed class MainForm : Form
         UpdateHint();
 
         _startButton.Click += async (_, _) => await ToggleAsync();
+        _skipButton.Click += (_, _) => _skipRequested = true;
         FormClosing += async (_, _) => { await StopAsync(); _voice.Dispose(); };
     }
 
@@ -110,8 +120,13 @@ public sealed class MainForm : Form
     {
         var dir = Path.Combine(AppContext.BaseDirectory, "Models");
         var models = Directory.Exists(dir)
-            ? Directory.GetFiles(dir, "*.onnx").Select(Path.GetFileName).OrderByDescending(n => n).ToArray()
+            ? Directory.GetFiles(dir, "*-pose*.onnx").Select(Path.GetFileName).OrderByDescending(n => n).ToArray()
             : [];
+        _meshBox.Enabled = MeshModelPaths() is not null;
+        if (!_meshBox.Enabled) _meshBox.Checked = false;
+        _silhouetteBox.Enabled = SegModelPath() is not null;
+        // con il corpo 3D la sagoma piatta è superflua: resta disponibile ma spenta
+        if (!_silhouetteBox.Enabled || _meshBox.Checked) _silhouetteBox.Checked = false;
         _modelBox.Items.AddRange(models!);
         if (models.Length > 0)
         {
@@ -125,6 +140,44 @@ public sealed class MainForm : Form
             _startButton.Enabled = false;
         }
     }
+
+    /// <summary>Modello di segmentazione per la sagoma del corpo (yolo26*-seg.onnx in Models), se presente.</summary>
+    private static string? SegModelPath()
+    {
+        var dir = Path.Combine(AppContext.BaseDirectory, "Models");
+        return Directory.Exists(dir) ? Directory.GetFiles(dir, "*-seg*.onnx").OrderBy(n => n).FirstOrDefault() : null;
+    }
+
+    /// <summary>
+    /// Corpo 3D completo (InstantHMR): Models\instanthmr-*-fit1.onnx + Models\mhr-body.onnx, se presenti.
+    /// Preferisce il modello medium (più preciso) al nano.
+    /// </summary>
+    private static (string Model, string Body)? MeshModelPaths()
+    {
+        var dir = Path.Combine(AppContext.BaseDirectory, "Models");
+        if (!Directory.Exists(dir)) return null;
+        var body = Path.Combine(dir, "mhr-body.onnx");
+        var model = Directory.GetFiles(dir, "instanthmr-*-fit1.onnx").OrderBy(n => n.Contains("nano") ? 1 : 0).FirstOrDefault();
+        return model is not null && File.Exists(body) ? (model, body) : null;
+    }
+
+    /// <summary>Apre il corpo 3D sulla scheda grafica (DirectML); se non riesce, sul processore.</summary>
+    private static BodyMesh OpenBodyMesh((string Model, string Body) paths)
+    {
+        try
+        {
+            var options = new SessionOptions();
+            options.AppendExecutionProvider_DML(0);
+            return new BodyMesh(paths.Model, paths.Body, options);
+        }
+        catch (Exception e) when (e is OnnxRuntimeException or EntryPointNotFoundException or DllNotFoundException)
+        {
+            return new BodyMesh(paths.Model, paths.Body);
+        }
+    }
+
+    private static readonly Lazy<Dictionary<string, RefMotion>> References =
+        new(() => AvatarMath.LoadReferences(Path.Combine(AppContext.BaseDirectory, "Data", "references.json")));
 
     private async Task ToggleAsync()
     {
@@ -145,7 +198,7 @@ public sealed class MainForm : Form
             char side = _sideBox.SelectedIndex switch { 1 => 'L', 2 => 'R', _ => 'A' };
             var patient = string.IsNullOrWhiteSpace(_patientBox.Text) ? "paziente" : _patientBox.Text.Trim();
             _session = new ExerciseSession(ex, side, patient) { Say = _voice.Say };
-            _voice.Say(ex.Intro + " Resta fermo un attimo per la calibrazione.", "info");
+            _voice.Say(_guideBox.Checked ? "Mettiti davanti alla camera, ti guido io a posizionarti." : ex.Intro + " Resta fermo un attimo per la calibrazione.", "info");
         }
 
         _cts = new CancellationTokenSource();
@@ -176,6 +229,11 @@ public sealed class MainForm : Form
     private void SetSettingsEnabled(bool on)
     {
         _cameraBox.Enabled = _modelBox.Enabled = _exerciseBox.Enabled = _patientBox.Enabled = on;
+        _guideBox.Enabled = _avatarBox.Enabled = on;
+        _meshBox.Enabled = on && MeshModelPaths() is not null;
+        _silhouetteBox.Enabled = on && SegModelPath() is not null;
+        _skipButton.Enabled = !on && SelectedExercise is not null;
+        _skipRequested = false;
         _sideBox.Enabled = on && (SelectedExercise?.Unilateral ?? false);
     }
 
@@ -227,6 +285,14 @@ public sealed class MainForm : Form
     {
         // GPU 0 tramite DirectML (sulla RTX 3060 Ti di Matteo il modello x gira in tempo reale).
         using var yolo = new Yolo(new YoloOptions { ExecutionProvider = new DirectMLExecutionProvider(modelPath, 0) });
+        // Sagoma del corpo: secondo modello YOLO (segmentazione), facoltativo.
+        var segPath = _silhouetteBox.Checked ? SegModelPath() : null;
+        using var seg = segPath is null ? null : new Yolo(new YoloOptions { ExecutionProvider = new DirectMLExecutionProvider(segPath, 0) });
+        // Corpo 3D completo (18.439 punti di superficie), facoltativo.
+        var meshPaths = _meshBox.Checked ? MeshModelPaths() : null;
+        using var mesh = meshPaths is null ? null : OpenBodyMesh(meshPaths.Value);
+        byte[]? pixels = null;
+        int[]? meshPixels = null;
 
         using var capture = new VideoCapture(cameraIndex, VideoCaptureAPIs.DSHOW);
         if (!capture.IsOpened())
@@ -240,6 +306,9 @@ public sealed class MainForm : Form
         var sessionClock = Stopwatch.StartNew();
         double fps = 0;
         var session = _session;
+        var guide = session is not null ? new ExerciseGuide(session.Exercise, session.Side, _guideBox.Checked, _avatarBox.Checked ? References.Value : null,
+            (t, k) => _voice.Say(t, k)) : null;
+        double lastLight = -1;
 
         while (!token.IsCancellationRequested)
         {
@@ -248,6 +317,7 @@ public sealed class MainForm : Form
             // Inferenza sull'immagine originale (non specchiata), così destra e sinistra restano anatomiche.
             Cv2.CvtColor(frame, bgra, ColorConversionCodes.BGR2BGRA);
             PoseEstimation? person;
+            Segmentation? body = null;
             using (var sk = new SKBitmap())
             {
                 var info = new SKImageInfo(bgra.Width, bgra.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
@@ -255,18 +325,46 @@ public sealed class MainForm : Form
                 person = yolo.RunPoseEstimation(sk, PersonConfidence, Iou, null)
                     .OrderByDescending(p => p.BoundingBox.Width * p.BoundingBox.Height)  // il paziente è la persona più grande
                     .FirstOrDefault();
+                if (seg is not null)
+                    body = seg.RunSegmentation(sk, PersonConfidence, 0.5, Iou, null)
+                        .Where(x => x.Label.Name == "person").OrderByDescending(x => x.BoundingBox.Width * x.BoundingBox.Height).FirstOrDefault();
             }
 
             bool mirror = _mirrorBox.Checked;
-            if (mirror) Cv2.Flip(frame, frame, FlipMode.Y);
+            double now = sessionClock.Elapsed.TotalSeconds;
+            if (guide is not null && now - lastLight > 0.5) { lastLight = now; guide.MeasureLight(frame); }
             var image = frame.ToBitmap();
-            var angles = person is null ? [] : ComputeAngles(person.KeyPoints);
-            Draw(image, person, mirror, angles);
-            if (session is not null)
+            // sagoma e avatar si disegnano sull'immagine originale, poi la si specchia; scheletro e scritte dopo
+            if (body is not null) DrawSilhouette(image, body);
+            Dictionary<string, double>? body3D = null;
+            if (mesh is not null && person is not null)
             {
-                var pts = person?.KeyPoints.Select(k => new Point2(k.X, k.Y, k.Confidence)).ToArray();
-                var res = session.Process(pts, sessionClock.Elapsed.TotalSeconds);
-                DrawHud(image, session, res);
+                var bb = person.BoundingBox;
+                int stride = (int)frame.Step(), size = stride * frame.Height;
+                if (pixels is null || pixels.Length != size) pixels = new byte[size];
+                System.Runtime.InteropServices.Marshal.Copy(frame.Data, pixels, 0, size);
+                var b3 = mesh.Predict(pixels, frame.Width, frame.Height, stride, (bb.Left, bb.Top, bb.Right, bb.Bottom), bgr: true);
+                body3D = BodyMesh.Features(b3);
+                meshPixels = MeshRaster.Render(b3.Vertices, mesh.Faces, b3.Focal, frame.Width, frame.Height, (60, 200, 255), 0.5, 2, meshPixels);
+                DrawMesh(image, meshPixels, 2);
+            }
+            var pts = person?.KeyPoints.Select(k => new Point2(k.X, k.Y, k.Confidence)).ToArray();
+            FrameResult? res = null;
+            if (session is not null && guide is not null)
+            {
+                if (_skipRequested) { _skipRequested = false; guide.StartCountdown(now); }
+                if (guide.Phase == GuidePhase.Exercise) res = session.Process(pts, now, body3D);
+                using var g = Graphics.FromImage(image);
+                guide.Update(g, image.Width, image.Height, pts, res, now);
+            }
+            if (mirror) image.RotateFlip(RotateFlipType.RotateNoneFlipX);
+            var angles = person is null ? [] : ComputeAngles(person.KeyPoints);
+            if (body3D is not null) angles.AddRange(Angles3D(body3D));
+            Draw(image, person, mirror, angles);
+            if (session is not null && guide is not null)
+            {
+                if (res is not null) DrawHud(image, session, res);
+                else DrawGuide(image, guide);
             }
 
             double dt = clock.Elapsed.TotalSeconds;
@@ -293,6 +391,31 @@ public sealed class MainForm : Form
             if (value is not null) list.Add((name, value.Value));
         }
         return list;
+    }
+
+    private static readonly (string Key, string Name)[] Names3D =
+    [
+        ("knee_flex_L", "Ginocchio sx 3D"), ("knee_flex_R", "Ginocchio dx 3D"), ("hip_flex_L", "Anca sx 3D"), ("hip_flex_R", "Anca dx 3D"),
+        ("shoulder_abd_L", "Spalla sx 3D"), ("shoulder_abd_R", "Spalla dx 3D"), ("elbow_flex_L", "Gomito sx 3D"), ("elbow_flex_R", "Gomito dx 3D"),
+        ("trunk_flex", "Busto 3D"),
+    ];
+
+    /// <summary>Angoli dal corpo 3D, con nomi leggibili, da affiancare a quelli 2D.</summary>
+    private static IEnumerable<(string Name, double Value)> Angles3D(Dictionary<string, double> f) =>
+        Names3D.Where(n => f.TryGetValue(n.Key, out var v) && !double.IsNaN(v)).Select(n => (n.Name, f[n.Key]));
+
+    /// <summary>Sovrappone il corpo 3D (pixel ARGB a risoluzione ridotta di `scale`) all'immagine.</summary>
+    private static void DrawMesh(Bitmap image, int[] argb, int scale)
+    {
+        int w = image.Width / scale, h = image.Height / scale;
+        using var overlay = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        var data = overlay.LockBits(new Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.WriteOnly, overlay.PixelFormat);
+        for (int y = 0; y < h; y++)
+            System.Runtime.InteropServices.Marshal.Copy(argb, y * w, data.Scan0 + y * data.Stride, w);
+        overlay.UnlockBits(data);
+        using var g = Graphics.FromImage(image);
+        g.InterpolationMode = InterpolationMode.Bilinear;
+        g.DrawImage(overlay, new Rectangle(0, 0, image.Width, image.Height));
     }
 
     private void Draw(Bitmap image, PoseEstimation? person, bool mirror, List<(string Name, double Value)> angles)
@@ -333,6 +456,57 @@ public sealed class MainForm : Form
     }
 
     private RepResult? _lastRep;
+
+    /// <summary>Colora la sagoma del paziente (maschera della segmentazione YOLO) sull'immagine.</summary>
+    private static void DrawSilhouette(Bitmap image, Segmentation body)
+    {
+        var bb = body.BoundingBox;
+        int w = bb.Width, h = bb.Height;
+        if (w < 2 || h < 2) return;
+        var mask = body.BitPackedPixelMask.UnpackPixelMaskToByteArray(w, h);
+        using var overlay = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        var data = overlay.LockBits(new Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.WriteOnly, overlay.PixelFormat);
+        var row = new int[w];
+        int fill = Color.FromArgb(110, 40, 220, 150).ToArgb();
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++) row[x] = mask[y * w + x] > 0 ? fill : 0;
+            System.Runtime.InteropServices.Marshal.Copy(row, 0, data.Scan0 + y * data.Stride, w);
+        }
+        overlay.UnlockBits(data);
+        using var g = Graphics.FromImage(image);
+        g.DrawImage(overlay, bb.Left, bb.Top, w, h);
+    }
+
+    /// <summary>Riquadro della fase di preparazione: cosa sistemare e barra di avanzamento.</summary>
+    private static void DrawGuide(Bitmap image, ExerciseGuide guide)
+    {
+        using var g = Graphics.FromImage(image);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        float scale = Math.Max(1f, image.Width / 640f);
+        using var font = new Font("Segoe UI", 16 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var big = new Font("Segoe UI", 70 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var panel = new SolidBrush(Color.FromArgb(170, 0, 0, 0));
+        using var white = new SolidBrush(Color.White);
+        var text = guide.Phase == GuidePhase.Countdown ? "Si parte..." : guide.Message;
+        var size = g.MeasureString(text, font, (int)(image.Width * 0.8));
+        float x = (image.Width - size.Width) / 2, y = image.Height * 0.08f;
+        g.FillRectangle(panel, x - 10, y - 6, size.Width + 20, size.Height + 12);
+        g.DrawString(text, font, white, new RectangleF(x, y, size.Width + 2, size.Height + 2));
+        if (guide.Phase == GuidePhase.Setup && guide.Progress > 0)
+        {
+            float bw = image.Width * 0.4f, bx = (image.Width - bw) / 2, by = y + size.Height + 16;
+            g.FillRectangle(panel, bx, by, bw, 8 * scale);
+            using var green = new SolidBrush(Color.FromArgb(255, 93, 255, 159));
+            g.FillRectangle(green, bx, by, (float)(bw * guide.Progress), 8 * scale);
+        }
+        if (guide.Phase == GuidePhase.Countdown)
+        {
+            var n = guide.CountdownLeft.ToString();
+            var s = g.MeasureString(n, big);
+            g.DrawString(n, big, white, (image.Width - s.Width) / 2, (image.Height - s.Height) / 2);
+        }
+    }
 
     /// <summary>Riquadro con esercizio, ripetizioni, stato e messaggi di correzione.</summary>
     private void DrawHud(Bitmap image, ExerciseSession s, FrameResult r)

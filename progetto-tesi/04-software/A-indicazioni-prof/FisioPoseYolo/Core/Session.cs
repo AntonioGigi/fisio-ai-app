@@ -58,13 +58,16 @@ public sealed class ExerciseSession
     public string Patient { get; }
     public char Side { get; private set; }
     public List<RepResult> Reps { get; } = [];
+    /// <summary>Funzione che parla (testo, tipo). Cosa dire e quando lo decide l'allenatore vocale (Coach).</summary>
     public Action<string, string> Say { get; set; } = (_, _) => { };
+    public Coach Coach { get; }
     public ExerciseDef Exercise => _ex;
 
     public ExerciseSession(ExerciseDef ex, char side = 'A', string patient = "paziente")
     {
         _ex = ex;
         Patient = patient;
+        Coach = new Coach((text, kind) => Say(text, kind));
         _autoSide = ex.Unilateral && side == 'A';
         Side = ex.Unilateral ? (side == 'A' ? 'L' : side) : 'B';
         _counter = new RepCounter(ex.Start, ex.End, 0.35 * ex.Target, ex.MinDurationS);
@@ -72,7 +75,13 @@ public sealed class ExerciseSession
 
     private char S => Side == 'B' ? 'L' : Side;
 
-    public FrameResult Process(IReadOnlyList<Point2>? points, double t)
+    /// <summary>Angoli che, se c'è il corpo 3D (InstantHMR), si prendono dal 3D: non dipendono da come il paziente è girato.</summary>
+    public static readonly string[] Angles3D =
+        ["knee_flex_L", "knee_flex_R", "hip_flex_L", "hip_flex_R", "shoulder_abd_L", "shoulder_abd_R", "elbow_flex_L", "elbow_flex_R", "trunk_flex"];
+    private readonly Dictionary<string, double> _smooth3D = new();
+
+    /// <param name="body3D">angoli dal corpo 3D completo (BodyMesh.Features), facoltativi</param>
+    public FrameResult Process(IReadOnlyList<Point2>? points, double t, IReadOnlyDictionary<string, double>? body3D = null)
     {
         if (points is null)
         {
@@ -83,6 +92,17 @@ public sealed class ExerciseSession
         var flat = _filter.Filter(points.SelectMany(p => new[] { p.X, p.Y }).ToArray());
         var pts = points.Select((p, i) => new Point2(flat[2 * i], flat[2 * i + 1], p.Confidence)).ToArray();
         var f = Features2D.Compute(pts);
+        if (body3D is not null)
+        {
+            foreach (var k in Angles3D)
+            {
+                if (!body3D.TryGetValue(k, out var v) || double.IsNaN(v)) continue;
+                // media mobile leggera: il corpo 3D è stimato fotogramma per fotogramma
+                _smooth3D[k] = _smooth3D.TryGetValue(k, out var old) ? 0.6 * old + 0.4 * v : v;
+                f[k] = _smooth3D[k];
+            }
+        }
+        else _smooth3D.Clear();
 
         if (_autoSide && !_counter.Active)
         {
@@ -111,12 +131,13 @@ public sealed class ExerciseSession
                 if (r.Check(f, _baseline, S))
                 {
                     _persistSince.TryAdd(r.Key, t);
-                    if (t - _persistSince[r.Key] >= 0.25) { hits.Add(r.Key); Say(r.Message, "error"); }
+                    if (t - _persistSince[r.Key] >= 0.25) hits.Add(r.Key);
                 }
                 else _persistSince.Remove(r.Key);
             }
         }
         _trace.Add((t, prim, hits.ToArray()));
+        if (_baseline is not null) Coach.Frame(hits, t);
 
         RepResult? rep = null;
         var w = _counter.Update(prim, t);
@@ -141,10 +162,7 @@ public sealed class ExerciseSession
         var rep = new RepResult(Reps.Count + 1, S, m.Peak, m.Rom, m.DurationS, m.HoldS, quality, errors);
         Reps.Add(rep);
 
-        var msgs = _ex.FrameRules.Select(r => (r.Key, r.Message)).Concat(_ex.RepRules.Select(r => (r.Key, r.Message)))
-            .ToDictionary(x => x.Key, x => x.Message);
-        string tail = repErr.Count > 0 ? msgs[repErr.Order().First()] : quality >= 85 && frameErr.Count == 0 ? "Ottimo!" : "";
-        Say($"{rep.Index}. {tail}".Trim(), "rep");
+        Coach.Rep(rep.Index, errors, t1);
         return rep;
     }
 
