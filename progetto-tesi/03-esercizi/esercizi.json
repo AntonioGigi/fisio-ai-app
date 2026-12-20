@@ -1,0 +1,1037 @@
+{
+ "versione": "0.1",
+ "aggiornato": "2026-12-19",
+ "stato": "bozza da validare clinicamente (Matteo e Antonio)",
+ "grandezze": {
+  "knee_flex_S": {
+   "nome": "Flessione di ginocchio",
+   "unita": "gradi",
+   "definizione": "180 - angolo anca-ginocchio-caviglia (0 = gamba tesa)",
+   "disponibile_in_A": true
+  },
+  "hip_flex_S": {
+   "nome": "Flessione d'anca",
+   "unita": "gradi",
+   "definizione": "180 - angolo spalla-anca-ginocchio (0 = in piedi dritto)",
+   "disponibile_in_A": true
+  },
+  "hip_abd_S": {
+   "nome": "Abduzione d'anca",
+   "unita": "gradi",
+   "definizione": "angolo tra la verticale del tronco e la coscia sul piano frontale",
+   "disponibile_in_A": true
+  },
+  "ankle_dorsi_S": {
+   "nome": "Dorsiflessione di caviglia",
+   "unita": "gradi",
+   "definizione": "90 - angolo ginocchio-caviglia-punta del piede (richiede i punti del piede: solo versione B)",
+   "disponibile_in_A": false
+  },
+  "shoulder_abd_S": {
+   "nome": "Abduzione di spalla",
+   "unita": "gradi",
+   "definizione": "angolo tra braccio (spalla-gomito) e tronco (spalla-anca), vista frontale",
+   "disponibile_in_A": true
+  },
+  "shoulder_flex_S": {
+   "nome": "Flessione di spalla",
+   "unita": "gradi",
+   "definizione": "angolo tra braccio e tronco, vista laterale",
+   "disponibile_in_A": true
+  },
+  "elbow_flex_S": {
+   "nome": "Flessione di gomito",
+   "unita": "gradi",
+   "definizione": "180 - angolo spalla-gomito-polso (0 = braccio teso)",
+   "disponibile_in_A": true
+  },
+  "trunk_flex": {
+   "nome": "Flessione del tronco",
+   "unita": "gradi",
+   "definizione": "angolo tra il segmento metà anche-metà spalle e la verticale",
+   "disponibile_in_A": true
+  },
+  "trunk_lateral": {
+   "nome": "Inclinazione laterale del tronco",
+   "unita": "gradi",
+   "definizione": "inclinazione del tronco sul piano frontale (segno = lato)",
+   "disponibile_in_A": true
+  },
+  "pelvic_drop": {
+   "nome": "Caduta del bacino",
+   "unita": "gradi",
+   "definizione": "inclinazione della linea tra le anche rispetto all'orizzontale",
+   "disponibile_in_A": true
+  },
+  "knee_valgus": {
+   "nome": "Indice di valgo",
+   "unita": "rapporto",
+   "definizione": "distanza tra le ginocchia / distanza tra le caviglie (sotto 0,75 = valgo)",
+   "disponibile_in_A": true
+  },
+  "shoulder_hike_S": {
+   "nome": "Elevazione della spalla",
+   "unita": "rapporto",
+   "definizione": "distanza orecchio-spalla / larghezza spalle (cala se la spalla sale)",
+   "disponibile_in_A": true
+  },
+  "heel_lift_S": {
+   "nome": "Sollevamento del tallone",
+   "unita": "metri",
+   "definizione": "punta del piede - tallone in verticale (solo versione B)",
+   "disponibile_in_A": false
+  },
+  "hip_height": {
+   "nome": "Altezza del bacino",
+   "unita": "metri",
+   "definizione": "altezza della metà delle anche rispetto alle caviglie",
+   "disponibile_in_A": true
+  }
+ },
+ "esercizi": [
+  {
+   "id": "sit_to_stand",
+   "nome": "Alzarsi e sedersi dalla sedia",
+   "distretto": [
+    "ginocchio",
+    "anca"
+   ],
+   "obiettivi": [
+    "forza quadricipite e glutei",
+    "autonomia nei trasferimenti"
+   ],
+   "posizione": "Seduto su una sedia senza braccioli, piedi alla larghezza delle anche, braccia incrociate sul petto se possibile.",
+   "vista": "laterale",
+   "unilaterale": false,
+   "primaria": "hip_height",
+   "direzione": "sale",
+   "soglie": {
+    "inizio_pct": 0.25,
+    "fine_pct": 0.15
+   },
+   "target": {
+    "descrizione": "in piedi completamente, anche e ginocchia distese",
+    "knee_flex_max": 15
+   },
+   "errori": [
+    {
+     "id": "trunk_lean",
+     "condizione": "trunk_flex > 55",
+     "messaggio": "Porta il busto in avanti ma senza piegarti troppo",
+     "articolazioni": "tronco"
+    },
+    {
+     "id": "valgus",
+     "condizione": "knee_valgus < 0.75",
+     "messaggio": "Tieni le ginocchia in linea con i piedi",
+     "articolazioni": "ginocchia"
+    },
+    {
+     "id": "asymmetry",
+     "condizione": "abs(knee_flex_L - knee_flex_R) > 15",
+     "messaggio": "Spingi con entrambe le gambe",
+     "articolazioni": "ginocchia"
+    },
+    {
+     "id": "incomplete",
+     "condizione": "fine ripetizione: knee_flex_max > 15",
+     "messaggio": "Arriva in piedi del tutto"
+    },
+    {
+     "id": "too_fast",
+     "condizione": "durata ripetizione < 1,5 s",
+     "messaggio": "Siediti piano, controlla la discesa"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "riposo_s": 60
+   },
+   "regressione": "Sedia più alta o aiuto delle mani sui braccioli",
+   "progressione": "Sedia più bassa, discesa in 3 secondi, un solo arto prevalente",
+   "precauzioni": [
+    "Rischio di caduta: sedia stabile contro il muro",
+    "Dopo protesi d'anca rispettare i limiti di flessione indicati dal chirurgo"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "squat",
+   "nome": "Squat (anche parziale)",
+   "distretto": [
+    "ginocchio",
+    "anca"
+   ],
+   "obiettivi": [
+    "forza arti inferiori",
+    "controllo del ginocchio"
+   ],
+   "posizione": "In piedi, piedi alla larghezza delle spalle, eventualmente mani appoggiate a uno schienale.",
+   "vista": "frontale o tre quarti",
+   "unilaterale": false,
+   "primaria": "media(knee_flex_L, knee_flex_R)",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 20,
+    "fine": 12
+   },
+   "target": {
+    "descrizione": "flessione di ginocchio prescritta (standard 90°, mini-squat 45°)",
+    "knee_flex": 90
+   },
+   "errori": [
+    {
+     "id": "trunk_lean",
+     "condizione": "trunk_flex > 45",
+     "messaggio": "Tieni il busto più dritto",
+     "articolazioni": "tronco"
+    },
+    {
+     "id": "valgus",
+     "condizione": "knee_valgus < 0.75 e knee_flex > 35",
+     "messaggio": "Spingi le ginocchia verso l'esterno",
+     "articolazioni": "ginocchia"
+    },
+    {
+     "id": "asymmetry",
+     "condizione": "abs(knee_flex_L - knee_flex_R) > 15",
+     "messaggio": "Distribuisci il peso su entrambe le gambe",
+     "articolazioni": "ginocchia"
+    },
+    {
+     "id": "heel_lift",
+     "condizione": "heel_lift > 0,035 m rispetto alla calibrazione (solo B)",
+     "messaggio": "Tieni i talloni a terra",
+     "articolazioni": "caviglie"
+    },
+    {
+     "id": "shallow",
+     "condizione": "fine ripetizione: picco < 85% del target",
+     "messaggio": "Scendi di più"
+    },
+    {
+     "id": "too_fast",
+     "condizione": "durata ripetizione < 1,4 s",
+     "messaggio": "Più lentamente, controlla il movimento"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "riposo_s": 60
+   },
+   "regressione": "Mini-squat (45°) con appoggio delle mani",
+   "progressione": "Squat a 90°, poi con carico o su un arto",
+   "precauzioni": [
+    "Dolore anteriore di ginocchio: ridurre la profondità",
+    "Protesi d'anca: rispettare i limiti di flessione"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ],
+   "fonte_beta": "squat"
+  },
+  {
+   "id": "knee_extension_seated",
+   "nome": "Estensione del ginocchio da seduto",
+   "distretto": [
+    "ginocchio"
+   ],
+   "obiettivi": [
+    "forza quadricipite",
+    "estensione completa"
+   ],
+   "posizione": "Seduto con la schiena appoggiata, coscia sulla sedia.",
+   "vista": "laterale, lato che lavora verso la camera",
+   "unilaterale": true,
+   "primaria": "90 - knee_flex_S",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 18,
+    "fine": 10
+   },
+   "target": {
+    "descrizione": "ginocchio disteso",
+    "estensione": 80
+   },
+   "errori": [
+    {
+     "id": "trunk_back",
+     "condizione": "trunk_flex aumenta di oltre 12° dalla calibrazione",
+     "messaggio": "Resta seduto con la schiena dritta",
+     "articolazioni": "tronco"
+    },
+    {
+     "id": "hip_lift",
+     "condizione": "hip_flex_S cambia di oltre 12° dalla calibrazione",
+     "messaggio": "Non sollevare la coscia dalla sedia",
+     "articolazioni": "anca"
+    },
+    {
+     "id": "partial",
+     "condizione": "fine ripetizione: picco < 85% del target",
+     "messaggio": "Distendi completamente il ginocchio"
+    },
+    {
+     "id": "no_hold",
+     "condizione": "tenuta < 80% di quella prescritta",
+     "messaggio": "Mantieni la gamba tesa"
+    },
+    {
+     "id": "too_fast",
+     "condizione": "durata ripetizione < 1,4 s",
+     "messaggio": "Più lentamente"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 2,
+    "riposo_s": 45
+   },
+   "regressione": "Arco di movimento ridotto",
+   "progressione": "Cavigliera con peso, tenuta 5 s",
+   "precauzioni": [
+    "Deficit di estensione attiva (lag): segnalarlo al terapista"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ],
+   "fonte_beta": "knee_extension"
+  },
+  {
+   "id": "heel_slide",
+   "nome": "Scivolamento del tallone da supino",
+   "distretto": [
+    "ginocchio",
+    "anca"
+   ],
+   "obiettivi": [
+    "recupero della flessione di ginocchio"
+   ],
+   "posizione": "Supino sul letto, gamba tesa; far scivolare il tallone verso il gluteo.",
+   "vista": "laterale",
+   "unilaterale": true,
+   "primaria": "knee_flex_S",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 15,
+    "fine": 10
+   },
+   "target": {
+    "descrizione": "flessione prescritta dal terapista",
+    "knee_flex": 90
+   },
+   "errori": [
+    {
+     "id": "hip_rotation",
+     "condizione": "la caviglia si sposta lateralmente oltre il ginocchio (vista dall'alto non disponibile: da validare)",
+     "messaggio": "Tieni il ginocchio allineato"
+    },
+    {
+     "id": "partial",
+     "condizione": "fine ripetizione: picco < 85% del target",
+     "messaggio": "Piega un po' di più se non fa male"
+    },
+    {
+     "id": "too_fast",
+     "condizione": "durata ripetizione < 2 s",
+     "messaggio": "Più lentamente"
+    }
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 15,
+    "tenuta_s": 3,
+    "riposo_s": 30
+   },
+   "regressione": "Con un telo sotto il tallone",
+   "progressione": "Con autoassistenza della cinghia",
+   "precauzioni": [
+    "Paziente sdraiato: la camera va posta di lato all'altezza del letto"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "straight_leg_raise",
+   "nome": "Sollevamento dell'arto inferiore teso",
+   "distretto": [
+    "ginocchio",
+    "anca"
+   ],
+   "obiettivi": [
+    "attivazione del quadricipite",
+    "flessori d'anca"
+   ],
+   "posizione": "Supino, l'altra gamba piegata con il piede appoggiato.",
+   "vista": "laterale",
+   "unilaterale": true,
+   "primaria": "hip_flex_S",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 10,
+    "fine": 5
+   },
+   "target": {
+    "descrizione": "arto sollevato all'altezza del ginocchio controlaterale",
+    "hip_flex": 40
+   },
+   "errori": [
+    {
+     "id": "knee_bent",
+     "condizione": "knee_flex_S > 10",
+     "messaggio": "Tieni il ginocchio ben disteso",
+     "articolazioni": "ginocchio"
+    },
+    {
+     "id": "too_high",
+     "condizione": "hip_flex_S > 60",
+     "messaggio": "Non salire troppo"
+    },
+    {
+     "id": "too_fast",
+     "condizione": "durata < 2 s",
+     "messaggio": "Più lentamente"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 2,
+    "riposo_s": 45
+   },
+   "regressione": "Arco ridotto",
+   "progressione": "Cavigliera con peso",
+   "precauzioni": [
+    "Lombalgia: mantenere l'altra gamba piegata"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "hip_abduction_standing",
+   "nome": "Abduzione d'anca in piedi",
+   "distretto": [
+    "anca"
+   ],
+   "obiettivi": [
+    "forza del medio gluteo",
+    "stabilità del bacino"
+   ],
+   "posizione": "In piedi, mani su uno schienale; portare la gamba di lato con il piede in avanti.",
+   "vista": "frontale",
+   "unilaterale": true,
+   "primaria": "hip_abd_S",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 8,
+    "fine": 4
+   },
+   "target": {
+    "descrizione": "abduzione circa 25-30°",
+    "hip_abd": 25
+   },
+   "errori": [
+    {
+     "id": "trunk_lean",
+     "condizione": "abs(trunk_lateral) > 10",
+     "messaggio": "Non inclinare il busto di lato",
+     "articolazioni": "tronco"
+    },
+    {
+     "id": "hip_flexion",
+     "condizione": "hip_flex_S > 20",
+     "messaggio": "Porta la gamba di lato, non in avanti",
+     "articolazioni": "anca"
+    },
+    {
+     "id": "partial",
+     "condizione": "fine ripetizione: picco < 85% del target",
+     "messaggio": "Apri un po' di più la gamba"
+    },
+    {
+     "id": "too_fast",
+     "condizione": "durata < 1,4 s",
+     "messaggio": "Più lentamente"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 1,
+    "riposo_s": 45
+   },
+   "regressione": "Arco ridotto",
+   "progressione": "Elastico alle caviglie",
+   "precauzioni": [
+    "Protesi d'anca: evitare adduzione oltre la linea mediana"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "glute_bridge",
+   "nome": "Ponte per i glutei",
+   "distretto": [
+    "anca",
+    "colonna lombare"
+   ],
+   "obiettivi": [
+    "forza dei glutei",
+    "controllo lombo-pelvico"
+   ],
+   "posizione": "Supino, ginocchia piegate, piedi appoggiati; sollevare il bacino.",
+   "vista": "laterale",
+   "unilaterale": false,
+   "primaria": "180 - angolo spalla-anca-ginocchio (estensione d'anca)",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 10,
+    "fine": 5
+   },
+   "target": {
+    "descrizione": "spalle, anche e ginocchia allineate",
+    "hip_extension": 0
+   },
+   "errori": [
+    {
+     "id": "partial",
+     "condizione": "angolo spalla-anca-ginocchio < 160° al picco",
+     "messaggio": "Solleva di più il bacino"
+    },
+    {
+     "id": "hyperextension",
+     "condizione": "angolo spalla-anca-ginocchio > 190°",
+     "messaggio": "Non inarcare la schiena"
+    },
+    {
+     "id": "pelvic_drop",
+     "condizione": "abs(pelvic_drop) > 8 (vista frontale)",
+     "messaggio": "Tieni il bacino in orizzontale"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 3,
+    "riposo_s": 45
+   },
+   "regressione": "Arco ridotto",
+   "progressione": "Ponte su una gamba",
+   "precauzioni": [],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "step_up",
+   "nome": "Salita sul gradino",
+   "distretto": [
+    "ginocchio",
+    "anca"
+   ],
+   "obiettivi": [
+    "forza funzionale",
+    "salire le scale"
+   ],
+   "posizione": "Di fronte a un gradino basso (10-20 cm), con un appoggio per le mani.",
+   "vista": "frontale (valgo) o laterale (tronco)",
+   "unilaterale": true,
+   "primaria": "hip_height",
+   "direzione": "sale",
+   "soglie": {
+    "inizio_pct": 0.3,
+    "fine_pct": 0.15
+   },
+   "target": {
+    "descrizione": "in piedi sul gradino, ginocchio disteso"
+   },
+   "errori": [
+    {
+     "id": "valgus",
+     "condizione": "knee_valgus < 0.75",
+     "messaggio": "Il ginocchio resta in linea con il piede",
+     "articolazioni": "ginocchia"
+    },
+    {
+     "id": "pelvic_drop",
+     "condizione": "abs(pelvic_drop) > 8",
+     "messaggio": "Tieni il bacino dritto",
+     "articolazioni": "anche"
+    },
+    {
+     "id": "trunk_lean",
+     "condizione": "trunk_flex > 30",
+     "messaggio": "Busto più dritto",
+     "articolazioni": "tronco"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "riposo_s": 60
+   },
+   "regressione": "Gradino più basso",
+   "progressione": "Gradino più alto, discesa lenta",
+   "precauzioni": [
+    "Rischio di caduta: sempre un appoggio vicino"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "calf_raise",
+   "nome": "Elevazione sulle punte",
+   "distretto": [
+    "caviglia"
+   ],
+   "obiettivi": [
+    "forza del tricipite surale",
+    "equilibrio"
+   ],
+   "posizione": "In piedi, mani su uno schienale.",
+   "vista": "laterale",
+   "unilaterale": false,
+   "primaria": "heel_lift (media L e R)",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 0.02,
+    "fine": 0.01
+   },
+   "target": {
+    "descrizione": "sollevamento massimo dei talloni"
+   },
+   "errori": [
+    {
+     "id": "knee_bent",
+     "condizione": "knee_flex > 15",
+     "messaggio": "Tieni le ginocchia distese"
+    },
+    {
+     "id": "trunk_lean",
+     "condizione": "trunk_flex > 15",
+     "messaggio": "Resta dritto"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 1,
+    "riposo_s": 45
+   },
+   "regressione": "Da seduto",
+   "progressione": "Su una gamba sola",
+   "precauzioni": [],
+   "versioni": [
+    "B"
+   ],
+   "nota": "Non disponibile nella versione A: YOLO non riconosce talloni e piedi."
+  },
+  {
+   "id": "single_leg_stance",
+   "nome": "Equilibrio su una gamba",
+   "distretto": [
+    "anca",
+    "caviglia"
+   ],
+   "obiettivi": [
+    "equilibrio",
+    "stabilità del bacino"
+   ],
+   "posizione": "In piedi vicino a un appoggio; sollevare un piede.",
+   "vista": "frontale",
+   "unilaterale": true,
+   "primaria": "tempo in appoggio monopodalico (s)",
+   "direzione": "tempo",
+   "soglie": {},
+   "target": {
+    "descrizione": "30 secondi",
+    "tempo_s": 30
+   },
+   "errori": [
+    {
+     "id": "pelvic_drop",
+     "condizione": "abs(pelvic_drop) > 8",
+     "messaggio": "Tieni il bacino dritto"
+    },
+    {
+     "id": "trunk_lean",
+     "condizione": "abs(trunk_lateral) > 10",
+     "messaggio": "Non inclinarti di lato"
+    },
+    {
+     "id": "touch_down",
+     "condizione": "il piede sollevato torna a terra",
+     "messaggio": "Riprova, resisti un po' di più"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "riposo_s": 30
+   },
+   "regressione": "Con appoggio di una mano",
+   "progressione": "Occhi chiusi o su cuscino",
+   "precauzioni": [
+    "Rischio di caduta: sempre un appoggio a portata di mano"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "marching",
+   "nome": "Marcia sul posto",
+   "distretto": [
+    "anca",
+    "ginocchio"
+   ],
+   "obiettivi": [
+    "resistenza",
+    "coordinazione"
+   ],
+   "posizione": "In piedi, sollevare alternativamente le ginocchia.",
+   "vista": "frontale o laterale",
+   "unilaterale": false,
+   "primaria": "hip_flex_L e hip_flex_R alternati",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 25,
+    "fine": 10
+   },
+   "target": {
+    "descrizione": "coscia vicina all'orizzontale",
+    "hip_flex": 70
+   },
+   "errori": [
+    {
+     "id": "trunk_back",
+     "condizione": "trunk_flex > 15 all'indietro",
+     "messaggio": "Non portare il busto indietro"
+    },
+    {
+     "id": "partial",
+     "condizione": "picco < 85% del target",
+     "messaggio": "Solleva di più le ginocchia"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 20,
+    "tenuta_s": 0,
+    "riposo_s": 45
+   },
+   "regressione": "Da seduto",
+   "progressione": "Più veloce o più a lungo",
+   "precauzioni": [
+    "Rischio di caduta"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "lunge",
+   "nome": "Affondo frontale",
+   "distretto": [
+    "ginocchio",
+    "anca"
+   ],
+   "obiettivi": [
+    "forza",
+    "controllo dinamico"
+   ],
+   "posizione": "In piedi, un passo avanti e scendere con il ginocchio posteriore verso terra.",
+   "vista": "laterale",
+   "unilaterale": true,
+   "primaria": "knee_flex del ginocchio anteriore",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 20,
+    "fine": 12
+   },
+   "target": {
+    "descrizione": "ginocchio anteriore a 90°",
+    "knee_flex": 90
+   },
+   "errori": [
+    {
+     "id": "trunk_lean",
+     "condizione": "trunk_flex > 25",
+     "messaggio": "Busto dritto"
+    },
+    {
+     "id": "valgus",
+     "condizione": "knee_valgus < 0.75 (vista frontale)",
+     "messaggio": "Ginocchio in linea con il piede"
+    },
+    {
+     "id": "shallow",
+     "condizione": "picco < 85% del target",
+     "messaggio": "Scendi di più"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 8,
+    "tenuta_s": 0,
+    "riposo_s": 60
+   },
+   "regressione": "Affondo parziale con appoggio",
+   "progressione": "Affondo camminato",
+   "precauzioni": [
+    "Fase avanzata del recupero"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "shoulder_abduction",
+   "nome": "Abduzione di spalla",
+   "distretto": [
+    "spalla"
+   ],
+   "obiettivi": [
+    "mobilità e forza della spalla"
+   ],
+   "posizione": "In piedi o seduto, braccio lungo il fianco, gomito disteso.",
+   "vista": "frontale",
+   "unilaterale": true,
+   "primaria": "shoulder_abd_S",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 25,
+    "fine": 18
+   },
+   "target": {
+    "descrizione": "braccio all'altezza della spalla",
+    "shoulder_abd": 90
+   },
+   "errori": [
+    {
+     "id": "trunk_lean",
+     "condizione": "abs(trunk_lateral - calibrazione) > 8",
+     "messaggio": "Non inclinare il busto di lato"
+    },
+    {
+     "id": "shoulder_hike",
+     "condizione": "shoulder_hike_S cala di oltre 0,08 dalla calibrazione",
+     "messaggio": "Abbassa la spalla, non portarla verso l'orecchio"
+    },
+    {
+     "id": "elbow_flexed",
+     "condizione": "elbow_flex_S > 30",
+     "messaggio": "Tieni il gomito disteso"
+    },
+    {
+     "id": "partial",
+     "condizione": "picco < 85% del target",
+     "messaggio": "Alza di più il braccio"
+    },
+    {
+     "id": "too_fast",
+     "condizione": "durata < 1,4 s",
+     "messaggio": "Più lentamente"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "riposo_s": 45
+   },
+   "regressione": "Arco ridotto o con bastone",
+   "progressione": "Peso leggero o elastico",
+   "precauzioni": [
+    "Dolore sopra i 90°: fermarsi all'arco indolore"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ],
+   "fonte_beta": "shoulder_abduction"
+  },
+  {
+   "id": "shoulder_flexion",
+   "nome": "Flessione di spalla",
+   "distretto": [
+    "spalla"
+   ],
+   "obiettivi": [
+    "mobilità della spalla"
+   ],
+   "posizione": "In piedi o seduto, portare il braccio teso in avanti e in alto.",
+   "vista": "laterale",
+   "unilaterale": true,
+   "primaria": "shoulder_flex_S",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 25,
+    "fine": 18
+   },
+   "target": {
+    "descrizione": "braccio verso l'alto",
+    "shoulder_flex": 150
+   },
+   "errori": [
+    {
+     "id": "trunk_back",
+     "condizione": "trunk_flex all'indietro > 10",
+     "messaggio": "Non inarcare la schiena"
+    },
+    {
+     "id": "shoulder_hike",
+     "condizione": "come abduzione",
+     "messaggio": "Abbassa la spalla"
+    },
+    {
+     "id": "elbow_flexed",
+     "condizione": "elbow_flex_S > 30",
+     "messaggio": "Gomito disteso"
+    },
+    {
+     "id": "partial",
+     "condizione": "picco < 85% del target",
+     "messaggio": "Alza di più il braccio"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "riposo_s": 45
+   },
+   "regressione": "Da supino con bastone",
+   "progressione": "Peso leggero",
+   "precauzioni": [
+    "Rispettare l'arco indolore"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "elbow_flexion",
+   "nome": "Flessione di gomito",
+   "distretto": [
+    "gomito"
+   ],
+   "obiettivi": [
+    "forza dei flessori del gomito"
+   ],
+   "posizione": "In piedi o seduto, braccio lungo il fianco.",
+   "vista": "laterale",
+   "unilaterale": true,
+   "primaria": "elbow_flex_S",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 25,
+    "fine": 15
+   },
+   "target": {
+    "descrizione": "flessione completa",
+    "elbow_flex": 130
+   },
+   "errori": [
+    {
+     "id": "shoulder_swing",
+     "condizione": "shoulder_flex_S > 20",
+     "messaggio": "Tieni il gomito vicino al fianco"
+    },
+    {
+     "id": "trunk_swing",
+     "condizione": "trunk_flex varia di oltre 10°",
+     "messaggio": "Non dondolare con il busto"
+    }
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "riposo_s": 45
+   },
+   "regressione": "Senza peso",
+   "progressione": "Manubrio leggero",
+   "precauzioni": [],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "trunk_lateral_flexion",
+   "nome": "Inclinazione laterale del tronco",
+   "distretto": [
+    "colonna"
+   ],
+   "obiettivi": [
+    "mobilità del tronco"
+   ],
+   "posizione": "In piedi, piedi alla larghezza delle anche; scivolare con la mano lungo la coscia.",
+   "vista": "frontale",
+   "unilaterale": true,
+   "primaria": "abs(trunk_lateral)",
+   "direzione": "sale",
+   "soglie": {
+    "inizio": 8,
+    "fine": 4
+   },
+   "target": {
+    "descrizione": "inclinazione indolore",
+    "trunk_lateral": 25
+   },
+   "errori": [
+    {
+     "id": "trunk_flex",
+     "condizione": "trunk_flex > 15",
+     "messaggio": "Non piegarti in avanti"
+    },
+    {
+     "id": "pelvic_shift",
+     "condizione": "il bacino si sposta oltre 5 cm",
+     "messaggio": "Tieni fermo il bacino"
+    }
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 2,
+    "riposo_s": 30
+   },
+   "regressione": "Arco ridotto",
+   "progressione": "Braccio sopra la testa",
+   "precauzioni": [
+    "Lombalgia acuta: arco indolore"
+   ],
+   "versioni": [
+    "A",
+    "B"
+   ]
+  }
+ ]
+}
