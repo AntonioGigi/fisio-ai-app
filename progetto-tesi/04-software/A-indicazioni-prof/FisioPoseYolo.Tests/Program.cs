@@ -179,6 +179,66 @@ Check(store.Exists("P002") && !store.Exists("P001"), "cambio di codice: il vecch
 Directory.CreateDirectory(store.SessionsDir);
 File.WriteAllText(Path.Combine(store.SessionsDir, "s.json"), new ExerciseSession(Exercises.ShoulderAbduction, 'R', "P002").SummaryJson());
 Check(store.Sessions("P002").Count == 1 && store.Sessions("P001").Count == 0, "sedute della webcam collegate al codice paziente");
+// archivio cifrato
+{
+    var pf = Directory.GetFiles(store.PatientsDir, "*.json").Single();
+    var raw = File.ReadAllBytes(pf);
+    Check(DataCipher.IsEncrypted(raw) && !System.Text.Encoding.UTF8.GetString(raw).Contains("Mario"), "scheda del paziente cifrata sul disco (il nome non si legge)");
+    Check(DataCipher.IsEncrypted(File.ReadAllBytes(Path.Combine(store.SessionsDir, "s.json"))) == false, "seduta vecchia ancora in chiaro prima della conversione");
+    Check(store.EncryptPlainFiles() == 1 && DataCipher.IsEncrypted(File.ReadAllBytes(Path.Combine(store.SessionsDir, "s.json"))) && store.Sessions("P002").Count == 1,
+        "le sedute in chiaro vengono cifrate e restano leggibili");
+    var other = DataCipher.Open(Path.Combine(root, "altro"));
+    bool refused = false;
+    try { other.Decrypt(raw); } catch (System.Security.Cryptography.CryptographicException) { refused = true; }
+    Check(refused, "con un'altra chiave i dati non si aprono");
+    var saved = store.SaveSession("P002", "squat", new ExerciseSession(Exercises.Squat, 'B', "P002").SummaryJson());
+    Check(DataCipher.IsEncrypted(File.ReadAllBytes(saved)) && store.Sessions("P002").Count == 2, "nuova seduta salvata cifrata");
+}
+// archivio comune: la cartella dati-pazienti del progetto, trovata salendo dalla cartella del programma
+{
+    var proj = Path.Combine(root, "Progetto");
+    var prog = Path.Combine(proj, "04-software", "A-indicazioni-prof", "Programma pronto");
+    Directory.CreateDirectory(prog);
+    Check(DataRoot.Resolve(prog) == Path.Combine(proj, "dati-pazienti"), "A e B usano la stessa cartella dati-pazienti del progetto");
+    var old = Path.Combine(prog, "dati-pazienti", "sedute");
+    Directory.CreateDirectory(old);
+    File.WriteAllText(Path.Combine(old, "vecchia.json"), "{}");
+    Check(DataRoot.MigrateFrom(Path.Combine(prog, "dati-pazienti"), Path.Combine(proj, "dati-pazienti")) == 1 &&
+          File.Exists(Path.Combine(proj, "dati-pazienti", "sedute", "vecchia.json")) && !File.Exists(Path.Combine(old, "vecchia.json")),
+          "i dati delle versioni precedenti passano nell'archivio comune");
+}
+// report settimanale
+{
+    var monday = new DateTime(2026, 12, 14);
+    Check(WeeklyReport.MondayOf(new DateTime(2026, 12, 20)) == monday && WeeklyReport.MondayOf(monday) == monday, "lunedì della settimana");
+    SessionSummary S(DateTime d, string id, string name, int reps, int ok, double q, Dictionary<string, int>? e = null) =>
+        new(d, name, "B", reps, ok, q, 85, "") { ExerciseId = id, Errors = e ?? [], Target = 90 };
+    var ss = new List<SessionSummary>
+    {
+        S(monday.AddDays(-6), "squat", "Squat", 10, 5, 60),                                                  // settimana prima
+        S(monday.AddHours(9), "squat", "Squat", 10, 6, 70, new() { ["valgus"] = 4 }),
+        S(monday.AddDays(2).AddHours(9), "squat", "Squat", 10, 7, 74, new() { ["valgus"] = 3, ["too_fast"] = 1 }),
+        S(monday.AddDays(3).AddHours(18), "sit_to_stand", "Alzarsi dalla sedia", 8, 8, 90),
+        S(monday.AddDays(8), "squat", "Squat", 10, 10, 95),                                                  // settimana dopo
+    };
+    var prog = new List<Assignment> { new() { ExerciseId = "squat_sedia", TimesPerWeek = 3 }, new() { ExerciseId = "marcia_sul_posto", TimesPerWeek = 2 } };
+    var map = new Dictionary<string, string> { ["squat_sedia"] = "squat", ["marcia_sul_posto"] = "marching" };
+    var d = WeeklyReport.Build(ss, monday, prog, id => map.GetValueOrDefault(id));
+    var sq = d.Rows.Single(r => r.ExerciseId == "squat");
+    Check(d.Sessions == 3 && d.Planned == 5 && sq.Sessions == 2 && sq.Planned == 3 && sq.Reps == 20 && sq.Correct == 13,
+        $"report: sedute e ripetizioni della settimana ({d.Sessions} sedute, {sq.Reps} ripetizioni di squat)");
+    Check(sq.Trend is > 11 and < 13, $"report: miglioramento rispetto alla settimana prima (+{sq.Trend:0})");
+    Check(d.Rows.Any(r => r.ExerciseId == "marching" && r.Sessions == 0 && r.Planned == 2), "report: esercizio previsto ma non fatto");
+    Check(d.Improve.Count > 0 && d.Improve[0].Title.Contains("ginocchia") && d.Improve[0].Text.Contains("7 ripetizioni su 20"),
+        $"report: da migliorare l'errore più importante ({d.Improve.FirstOrDefault().Title})");
+    Check(d.Good.Any(g => g.Contains("Alzarsi dalla sedia")) && d.Good.Any(g => g.Contains("migliorata")), "report: cosa è andato bene");
+    var rh = WeeklyReport.Html(pat, d);
+    Check(rh.Contains("Il tuo report della settimana") && rh.Contains("Cosa migliorare") && rh.Contains("<svg") && rh.Contains("lunedì 14 dicembre"),
+        "report HTML stampabile con grafico dei giorni");
+    var empty = WeeklyReport.Build([], monday);
+    Check(empty.Sessions == 0 && empty.NextWeek.Contains("non risultano sedute"), "report di una settimana senza sedute");
+    File.WriteAllText(Path.Combine(Path.GetTempPath(), "fisio-report-prova.html"), rh);
+}
 var html = ProgramSheet.Html(pat, cat);
 Check(html.Contains("Rotazione esterna con elastico") && html.Contains("3 serie x 12 ripetizioni") && html.Contains("data:image/png;base64"), "scheda HTML stampabile con figure");
 Directory.Delete(root, true);

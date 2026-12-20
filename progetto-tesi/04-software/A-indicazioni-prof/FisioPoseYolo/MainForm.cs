@@ -20,7 +20,7 @@ namespace FisioPoseYolo;
 /// Finestra principale: apre la webcam, stima la posa con YOLO26 pose e disegna lo scheletro
 /// della persona inquadrata con gli angoli articolari principali.
 /// In modalità esercizio conta le ripetizioni, segnala gli errori (a schermo e a voce)
-/// e alla fine salva il riepilogo della seduta in dati-pazienti\sedute accanto al programma.
+/// e alla fine salva il riepilogo della seduta (cifrato) nell'archivio comune dati-pazienti\sedute.
 /// Tutto avviene sul PC, offline: nessuna immagine viene inviata in rete.
 /// </summary>
 public sealed class MainForm : Form
@@ -247,11 +247,7 @@ public sealed class MainForm : Form
         string saved;
         try
         {
-            var dir = Path.Combine(AppContext.BaseDirectory, "dati-pazienti", "sedute");
-            Directory.CreateDirectory(dir);
-            var safe = string.Concat(s.Patient.Select(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_' ? ch : '_'));
-            var file = Path.Combine(dir, $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{safe}_{s.Exercise.Id}.json");
-            File.WriteAllText(file, s.SummaryJson());
+            var file = PatientStore.Default().SaveSession(s.Patient, s.Exercise.Id, s.SummaryJson());
             saved = "Seduta salvata in:\n" + file;
         }
         catch (Exception e) { saved = "Non sono riuscito a salvare la seduta: " + e.Message; }

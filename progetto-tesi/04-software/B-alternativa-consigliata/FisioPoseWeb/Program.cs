@@ -27,8 +27,12 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 // Salvataggio delle sedute sul PC (usato dal pulsante "Salva sul PC" della web app).
-// Le sedute contengono dati del paziente: restano solo su questo PC, nella cartella dati-pazienti (esclusa da GitHub).
-var sessionsDir = Path.Combine(AppContext.BaseDirectory, "dati-pazienti", "sedute");
+// Le sedute contengono dati del paziente: restano solo su questo PC, cifrate, nell'archivio comune con la versione A
+// (cartella dati-pazienti del progetto, esclusa da GitHub; vedi DataStore.cs). Così il report settimanale le vede tutte.
+var dataRoot = FisioPoseYolo.Core.DataRoot.Resolve();
+FisioPoseYolo.Core.DataRoot.MigrateFrom(Path.Combine(AppContext.BaseDirectory, FisioPoseYolo.Core.DataRoot.FolderName), dataRoot);
+var sessionsDir = Path.Combine(dataRoot, "sedute");
+var cipher = FisioPoseYolo.Core.DataCipher.Open(dataRoot);
 app.MapGet("/api/ping", () => Results.Ok(new { ok = true }));
 app.MapPost("/api/session", async (HttpRequest request) =>
 {
@@ -38,8 +42,7 @@ app.MapPost("/api/session", async (HttpRequest request) =>
     var name = Path.GetFileName(nameEl.GetString() ?? "");
     if (name.Length == 0 || !name.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         return Results.BadRequest("Nome file non valido.");
-    Directory.CreateDirectory(sessionsDir);
-    await File.WriteAllTextAsync(Path.Combine(sessionsDir, name), data.GetRawText());
+    cipher.WriteText(Path.Combine(sessionsDir, name), data.GetRawText());
     return Results.Ok(new { saved = name });
 });
 

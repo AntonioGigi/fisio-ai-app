@@ -126,7 +126,7 @@ internal sealed class HomeForm : Form
         row.Controls.Add(Card("Catalogo esercizi", $"{_cat.Exercises.Count} esercizi da fare a casa, con figure animate", OpenCatalog));
         row.Controls.Add(Card("Motion capture", "Webcam e angoli, senza paziente", () => OpenCamera(null, null, 'A')));
         box.Controls.Add(row);
-        var privacy = UiKit.Label("I dati restano su questo PC, nella cartella dati-pazienti accanto al programma (esclusa da GitHub). " +
+        var privacy = UiKit.Label($"I dati restano su questo PC, cifrati, nella cartella {_store.Root} (comune alla versione A e all'app B, esclusa da GitHub). " +
             "Per lo studio usa il codice paziente: nome e cognome sono facoltativi.", null, UiKit.Muted);
         privacy.MaximumSize = new Size(720, 0);
         privacy.Margin = new Padding(4, 24, 4, 4);
@@ -296,13 +296,15 @@ internal sealed class HomeForm : Form
         UiKit.StyleList(_sessions);
         _sessions.Columns.Add("Data", 150); _sessions.Columns.Add("Esercizio", 240); _sessions.Columns.Add("Lato", 60);
         _sessions.Columns.Add("Ripetizioni", 100); _sessions.Columns.Add("Corrette", 90); _sessions.Columns.Add("Qualità", 90); _sessions.Columns.Add("Escursione", 100);
-        _sessions.DoubleClick += (_, _) => { if (_sessions.SelectedItems.Count > 0) UiKit.Open(((SessionSummary)_sessions.SelectedItems[0].Tag!).File); };
+        _sessions.DoubleClick += (_, _) => { if (_sessions.SelectedItems.Count > 0) ShowSession((SessionSummary)_sessions.SelectedItems[0].Tag!); };
         var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(0, 0, 0, 8) };
         var refresh = UiKit.Button("Aggiorna");
+        var report = UiKit.Button("Report settimanale", primary: true);
+        report.Click += (_, _) => ExportWeeklyReport();
         var folder = UiKit.Button("Apri cartella delle sedute");
         refresh.Click += (_, _) => FillSessions();
         folder.Click += (_, _) => { Directory.CreateDirectory(_store.SessionsDir); UiKit.Open(_store.SessionsDir); };
-        bar.Controls.AddRange([refresh, folder, UiKit.Label("Doppio clic su una seduta per aprire il file con tutte le ripetizioni.", null, UiKit.Muted)]);
+        bar.Controls.AddRange([report, refresh, folder, UiKit.Label("Doppio clic su una seduta per vederne il dettaglio. Sono comprese le sedute fatte con l'app del telefono.", null, UiKit.Muted)]);
         page.Controls.Add(_sessions);
         page.Controls.Add(bar);
         return page;
@@ -664,6 +666,32 @@ internal sealed class HomeForm : Form
     }
 
     // ---------------- Sedute ----------------
+
+    /// <summary>Dettaglio di una seduta (il file è cifrato: lo si legge solo da qui).</summary>
+    private void ShowSession(SessionSummary s)
+    {
+        var errors = s.Errors.Count == 0 ? "nessuno" : string.Join("\n", s.Errors.OrderByDescending(e => e.Value)
+            .Select(e => $"  - {(Coach.Cues.TryGetValue(e.Key, out var c) ? c.Say[0] : e.Key)}: {e.Value} ripetizioni"));
+        MessageBox.Show(this, $"{s.Exercise} ({s.Side}) - {s.Date:dd/MM/yyyy HH:mm}\n" +
+            $"Ripetizioni: {s.Reps}, corrette: {s.Correct}\nQualità media: {s.Quality?.ToString("0") ?? "-"}/100\n" +
+            $"Escursione media: {(s.Peak is null ? "-" : s.Peak.Value.ToString("0") + "°")}{(s.Target is { } t ? $" (obiettivo {t:0}°)" : "")}\n" +
+            $"Errori:\n{errors}\n\nRegistrata con: {s.Source}", "Seduta", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    /// <summary>Report della settimana per il paziente: della settimana in corso, o della precedente se questa è ancora vuota.</summary>
+    private void ExportWeeklyReport()
+    {
+        if (_current is null || _code.Text.Trim().Length == 0) return;
+        Collect(_current);
+        var sessions = _store.Sessions(_code.Text.Trim());
+        var week = WeeklyReport.MondayOf(DateTime.Today);
+        if (!sessions.Any(x => x.Date >= week) && sessions.Any(x => x.Date >= week.AddDays(-7))) week = week.AddDays(-7);
+        var data = WeeklyReport.Build(sessions, week, _current.Program, id => _cat.Find(id)?.Tracking);
+        Directory.CreateDirectory(_store.ReportsDir);
+        var file = Path.Combine(_store.ReportsDir, $"{PatientStore.SafeCode(_current.Code)}_settimana_{week:yyyy-MM-dd}.html");
+        File.WriteAllText(file, WeeklyReport.Html(_current, data));
+        UiKit.Open(file);
+    }
 
     private void FillSessions()
     {

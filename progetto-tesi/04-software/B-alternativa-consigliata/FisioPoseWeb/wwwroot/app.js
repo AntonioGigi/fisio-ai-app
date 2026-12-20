@@ -1,6 +1,7 @@
 // Interfaccia dell'app: fotocamera, MediaPipe nel browser, disegno, voce e schermate.
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 import { EXERCISES, ERROR_IT, CONNECTIONS, Session, Ghost, analyzeGait } from "./logic.js";
+import { buildWeek, weekHtml } from "./weekly.js";
 import { Coach, SetupVoice } from "./coach.js";
 import { analyzeSetup, phoneTilt, lightStats, SETUP } from "./setup.js";
 import { Avatar3D, placement, projectPose, vfovFor, overlap, preparePoses } from "./avatar.js";
@@ -517,6 +518,15 @@ $("openHistory").addEventListener("click", () => {
     `<div>${s.exercise === "gait" ? Math.round(s.cadence_steps_min) + " passi/min" : Math.round(s.quality_mean) + "/100 · " + s.n_reps + " rip."}</div></div>`).join("")
     : '<p class="small">Ancora nessuna seduta.</p>';
   show("history");
+});
+
+// report della settimana (in corso, o la precedente se questa è ancora vuota), aperto in una nuova scheda da stampare o condividere
+$("weekBtn").addEventListener("click", () => {
+  const patient = cfg().patient || "", all = store.get("fisio_sessions", []).filter(s => !patient || s.patient === patient);
+  let w = buildWeek(all, new Date());
+  if (!w.sessions) { const p = buildWeek(all, new Date(Date.now() - 7 * 86400000)); if (p.sessions) w = p; }
+  const url = URL.createObjectURL(new Blob([weekHtml(w, patient)], { type: "text/html" }));
+  if (!window.open(url, "_blank")) location.href = url;
 });
 
 // finestra di avviso dentro la pagina

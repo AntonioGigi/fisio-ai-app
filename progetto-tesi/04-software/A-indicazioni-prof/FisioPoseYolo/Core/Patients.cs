@@ -75,7 +75,10 @@ public sealed class Patient
     [JsonIgnore] public double? Bmi => HeightCm is > 0 && WeightKg is > 0 ? WeightKg / Math.Pow(HeightCm.Value / 100, 2) : null;
 }
 
-/// <summary>Archivio locale: un file JSON per paziente in dati-pazienti\pazienti.</summary>
+/// <summary>
+/// Archivio locale (comune alle versioni A e B, vedi DataRoot): un file per paziente in dati-pazienti\pazienti
+/// e un file per seduta in dati-pazienti\sedute, cifrati (vedi DataCipher).
+/// </summary>
 public sealed class PatientStore(string root)
 {
     public static readonly JsonSerializerOptions Json = new()
@@ -87,8 +90,47 @@ public sealed class PatientStore(string root)
     public string Root { get; } = root;
     public string PatientsDir => Path.Combine(Root, "pazienti");
     public string SessionsDir => Path.Combine(Root, "sedute");
+    public string ReportsDir => Path.Combine(Root, "report");
+    private DataCipher? _cipher;
+    private DataCipher Cipher => _cipher ??= DataCipher.Open(Root);
 
-    public static PatientStore Default() => new(Path.Combine(AppContext.BaseDirectory, "dati-pazienti"));
+    /// <summary>Archivio comune: sposta qui i dati delle versioni precedenti e cifra i file ancora in chiaro.</summary>
+    public static PatientStore Default()
+    {
+        var store = new PatientStore(DataRoot.Resolve());
+        try { DataRoot.MigrateFrom(Path.Combine(AppContext.BaseDirectory, DataRoot.FolderName), store.Root); } catch (IOException) { }
+        store.EncryptPlainFiles();
+        return store;
+    }
+
+    /// <summary>Cifra i file di pazienti e sedute ancora in chiaro (salvati dalle versioni precedenti). Restituisce quanti.</summary>
+    public int EncryptPlainFiles()
+    {
+        int n = 0;
+        foreach (var dir in new[] { PatientsDir, SessionsDir })
+        {
+            if (!Directory.Exists(dir)) continue;
+            foreach (var f in Directory.GetFiles(dir, "*.json"))
+            {
+                var bytes = File.ReadAllBytes(f);
+                if (DataCipher.IsEncrypted(bytes)) continue;
+                Cipher.WriteText(f, System.Text.Encoding.UTF8.GetString(bytes));
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /// <summary>Salva il riepilogo di una seduta (cifrato). Restituisce il percorso del file.</summary>
+    public string SaveSession(string patient, string exerciseId, string json, DateTime? when = null)
+    {
+        var file = Path.Combine(SessionsDir, $"{when ?? DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{SafeCode(patient)}_{SafeCode(exerciseId)}.json");
+        Cipher.WriteText(file, json);
+        return file;
+    }
+
+    /// <summary>Testo (JSON) di un file dell'archivio, decifrato.</summary>
+    public string Read(string file) => Cipher.ReadText(file);
 
     public static string SafeCode(string code) =>
         string.Concat(code.Trim().Select(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_' ? ch : '_'));
@@ -99,8 +141,8 @@ public sealed class PatientStore(string root)
         var list = new List<Patient>();
         foreach (var f in Directory.GetFiles(PatientsDir, "*.json"))
         {
-            try { if (JsonSerializer.Deserialize<Patient>(File.ReadAllText(f), Json) is { } p) list.Add(p); }
-            catch (JsonException) { /* file rovinato: lo salta, non blocca l'archivio */ }
+            try { if (JsonSerializer.Deserialize<Patient>(Cipher.ReadText(f), Json) is { } p) list.Add(p); }
+            catch (Exception e) when (e is JsonException or System.Security.Cryptography.CryptographicException) { /* file rovinato: lo salta, non blocca l'archivio */ }
         }
         return list.OrderBy(p => p.Code, StringComparer.OrdinalIgnoreCase).ToList();
     }
@@ -115,9 +157,7 @@ public sealed class PatientStore(string root)
         Directory.CreateDirectory(PatientsDir);
         p.Updated = DateTime.Now;
         var file = FileOf(p.Code);
-        var tmp = file + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(p, Json));
-        File.Move(tmp, file, true);
+        Cipher.WriteText(file, JsonSerializer.Serialize(p, Json));
         if (oldCode is not null && SafeCode(oldCode) != SafeCode(p.Code) && File.Exists(FileOf(oldCode))) File.Delete(FileOf(oldCode));
     }
 
@@ -135,23 +175,41 @@ public sealed class PatientStore(string root)
         {
             try
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(f));
+                using var doc = JsonDocument.Parse(Cipher.ReadText(f));
                 var r = doc.RootElement;
                 if (!string.Equals(r.GetProperty("patient").GetString(), code.Trim(), StringComparison.OrdinalIgnoreCase)) continue;
                 double? D(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
+                var errors = new Dictionary<string, int>();
+                if (r.TryGetProperty("errors", out var er) && er.ValueKind == JsonValueKind.Object)
+                    foreach (var e in er.EnumerateObject()) if (e.Value.ValueKind == JsonValueKind.Number) errors[e.Name] = e.Value.GetInt32();
                 list.Add(new SessionSummary(
                     DateTime.TryParse(r.GetProperty("date").GetString(), out var d) ? d : File.GetCreationTime(f),
                     r.TryGetProperty("exercise_label", out var l) ? l.GetString() ?? "" : r.GetProperty("exercise").GetString() ?? "",
                     r.TryGetProperty("side", out var s) ? s.GetString() ?? "" : "",
-                    (int)(D("n_reps") ?? 0), (int)(D("n_correct") ?? 0), D("quality_mean"), D("peak_mean"), f));
+                    (int)(D("n_reps") ?? 0), (int)(D("n_correct") ?? 0), D("quality_mean"), D("peak_mean"), f)
+                {
+                    ExerciseId = r.TryGetProperty("exercise", out var x) ? x.GetString() ?? "" : "",
+                    Errors = errors,
+                    Source = r.TryGetProperty("source", out var so) ? so.GetString() ?? "" : "",
+                    Target = D("target"),
+                });
             }
-            catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException) { }
+            catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or System.Security.Cryptography.CryptographicException) { }
         }
         return list.OrderByDescending(s => s.Date).ToList();
     }
 }
 
-public sealed record SessionSummary(DateTime Date, string Exercise, string Side, int Reps, int Correct, double? Quality, double? Peak, string File);
+public sealed record SessionSummary(DateTime Date, string Exercise, string Side, int Reps, int Correct, double? Quality, double? Peak, string File)
+{
+    /// <summary>Id dell'esercizio riconosciuto (es. "squat"), uguale in A e B.</summary>
+    public string ExerciseId { get; init; } = "";
+    /// <summary>Errori della seduta: chiave (es. "valgus") e numero di ripetizioni in cui c'era.</summary>
+    public IReadOnlyDictionary<string, int> Errors { get; init; } = new Dictionary<string, int>();
+    /// <summary>Programma che ha registrato la seduta (versione A o app del telefono).</summary>
+    public string Source { get; init; } = "";
+    public double? Target { get; init; }
+}
 
 /// <summary>Test e scale cliniche proposti nella scheda (si può sempre scrivere un test libero).</summary>
 public static class ClinicalTests

@@ -63,6 +63,12 @@ Esercizi riconosciuti dalla camera: squat, abduzione di spalla, estensione del g
 
 I movimenti dei nuovi esercizi sono generati dal programma (`FisioPoseWeb/tools/genera-riferimenti.mjs`, scheletro in piedi con segmenti ruotati); squat, abduzione ed estensione vengono da una registrazione. Si possono sostituire con registrazioni di Matteo o Antonio.
 
+## Archivio dei pazienti, cifratura e report settimanale (v0.6)
+
+- **Archivio unico:** A e B salvano pazienti e sedute nella stessa cartella `dati-pazienti` nella cartella principale del progetto (si può cambiare con la variabile d'ambiente `FISIO_DATI`). I dati delle versioni precedenti vengono spostati lì da soli al primo avvio. Nella scheda del paziente si vedono anche le sedute fatte con l'app B dal PC.
+- **Cifratura:** schede dei pazienti e sedute sono cifrate con AES-256-GCM; la chiave (`dati-pazienti/chiave.dat`) è protetta dall'account di Windows (DPAPI). Chi copia la cartella su un altro PC o da un altro utente non legge nulla. Attenzione: se si reinstalla Windows o si cambia utente, i dati non si aprono più; per lo studio pilota va previsto un export anonimo periodico (in programma).
+- **Report settimanale:** nella scheda del paziente, scheda "Sedute con webcam", pulsante **Report settimanale**. Crea una pagina da stampare o salvare in PDF con sedute fatte e previste, ripetizioni eseguite bene, qualità e andamento rispetto alla settimana prima, cosa è andato bene e una o due cose da migliorare spiegate in modo semplice. Nell'app B lo stesso report è in "Storico delle sedute" › **Report della settimana**, con le sedute salvate sul telefono. Le schede e i report stampabili restano in chiaro in `dati-pazienti/schede` e `dati-pazienti/report`.
+
 ## Come modificarlo
 
 Apri la cartella `FisioPoseYolo` con Visual Studio Code (o Visual Studio Community). Serve il .NET 10 SDK. Da terminale:
