@@ -342,7 +342,7 @@ public sealed class MainForm : Form
                 System.Runtime.InteropServices.Marshal.Copy(frame.Data, pixels, 0, size);
                 var b3 = mesh.Predict(pixels, frame.Width, frame.Height, stride, (bb.Left, bb.Top, bb.Right, bb.Bottom), bgr: true);
                 body3D = BodyMesh.Features(b3);
-                meshPixels = MeshRaster.Render(b3.Vertices, mesh.Faces, b3.Focal, frame.Width, frame.Height, (60, 200, 255), 0.5, 2, meshPixels);
+                meshPixels = MeshRaster.Render(b3.Vertices, mesh.Faces, b3.Focal, frame.Width, frame.Height, (60, 200, 255), 0.5, 2, meshPixels, dots: true);
                 DrawMesh(image, meshPixels, 2);
             }
             var pts = person?.KeyPoints.Select(k => new Point2(k.X, k.Y, k.Confidence)).ToArray();
@@ -495,19 +495,21 @@ public sealed class MainForm : Form
     {
         using var g = Graphics.FromImage(image);
         g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
         float scale = Math.Max(1f, image.Width / 640f);
-        using var font = new Font("Segoe UI", 16 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var font = new Font("Segoe UI", 20 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
         using var big = new Font("Segoe UI", 70 * scale, FontStyle.Bold, GraphicsUnit.Pixel);
-        using var panel = new SolidBrush(Color.FromArgb(170, 0, 0, 0));
+        using var panel = new SolidBrush(Color.FromArgb(185, 0, 0, 0));
         using var white = new SolidBrush(Color.White);
         var text = guide.Phase == GuidePhase.Countdown ? "Si parte..." : guide.Message;
-        var size = g.MeasureString(text, font, (int)(image.Width * 0.8));
-        float x = (image.Width - size.Width) / 2, y = image.Height * 0.08f;
-        g.FillRectangle(panel, x - 10, y - 6, size.Width + 20, size.Height + 12);
+        // in basso, grande: non copre il viso e si legge anche da qualche passo
+        var size = g.MeasureString(text, font, (int)(image.Width * 0.9));
+        float x = (image.Width - size.Width) / 2, y = image.Height - size.Height - 18 * scale;
+        g.FillRectangle(panel, x - 12, y - 8, size.Width + 24, size.Height + 16);
         g.DrawString(text, font, white, new RectangleF(x, y, size.Width + 2, size.Height + 2));
         if (guide.Phase == GuidePhase.Setup && guide.Progress > 0)
         {
-            float bw = image.Width * 0.4f, bx = (image.Width - bw) / 2, by = y + size.Height + 16;
+            float bw = image.Width * 0.4f, bx = (image.Width - bw) / 2, by = y - 8 - 14 * scale;
             g.FillRectangle(panel, bx, by, bw, 8 * scale);
             using var green = new SolidBrush(Color.FromArgb(255, 93, 255, 159));
             g.FillRectangle(green, bx, by, (float)(bw * guide.Progress), 8 * scale);

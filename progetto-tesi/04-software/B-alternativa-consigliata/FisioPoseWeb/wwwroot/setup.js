@@ -9,15 +9,18 @@
 const FULL = [0, 11, 12, 23, 24, 25, 26, 27, 28];
 export const SETUP = {
   squat: { view: "front", need: FULL, height: [0.55, 0.85], landscape: false },
-  shoulder_abduction: { view: "front", need: [0, 11, 12, 13, 14, 15, 16, 23, 24], height: [0.35, 0.6], landscape: true },
+  // braccia: bastano testa, spalle e gomiti (anche seduti, vicino al telefono o al portatile); altezza dalla testa ai gomiti
+  shoulder_abduction: { view: "front", need: [0, 11, 12, 13, 14], height: [0.22, 0.72], landscape: true, upper: true },
   knee_extension: { view: "side", need: [11, 12, 23, 24, 25, 26, 27, 28], height: [0.45, 0.8], landscape: true },
   sit_to_stand: { view: "side", need: [0, 11, 12, 23, 24, 25, 26, 27, 28], height: [0.45, 0.85], landscape: false },
-  shoulder_flexion: { view: "side", need: [0, 11, 12, 13, 14, 15, 16, 23, 24], height: [0.3, 0.6], landscape: false },
+  shoulder_flexion: { view: "side", need: [0, 11, 12, 13, 14], height: [0.22, 0.72], landscape: false, upper: true },
   hip_abduction: { view: "front", need: FULL, height: [0.55, 0.85], landscape: false },
   marching: { view: "side", need: FULL, height: [0.5, 0.85], landscape: false },
   gait: { view: "side", need: FULL, height: [0.35, 0.6], landscape: true },
   default: { view: "front", need: FULL, height: [0.55, 0.85], landscape: false },
 };
+/** Consigli che non bloccano la partenza. */
+export const NON_BLOCKING = new Set(["clothing"]);
 const NAMES = { 0: "la testa", 11: "le spalle", 12: "le spalle", 13: "i gomiti", 14: "i gomiti", 15: "le mani", 16: "le mani",
   23: "il bacino", 24: "il bacino", 25: "le ginocchia", 26: "le ginocchia", 27: "i piedi", 28: "i piedi" };
 
@@ -91,7 +94,10 @@ export function analyzeSetup({ lm, world = null, exercise, aspect, tilt = null, 
     else if (cutTop && !cutBottom) add("cut_top", `Non vedo ${what.join(" e ")}: allontanati di un passo o alza il telefono`);
     else add("cut_side", `Non vedo ${what.join(" e ")}: spostati verso il centro`);
   } else if (h > hMax) add("too_close", "Sei un po' troppo vicino: fai un passo indietro");
-  else if (h < hMin) add("too_far", "Sei troppo lontano: fai un passo avanti");
+  else if (h < hMin) add("too_far", "Sei troppo lontano: avvicinati un po'");
+  // braccia sopra la testa: deve restare un po' di spazio sopra la testa
+  if (req.upper && !missing.length && h <= hMax && top < 0.06)
+    add("head_room", "Lascia spazio sopra la testa per le braccia: abbassa un po' il telefono o allontanati appena");
   checks.framing = !issues.some(i => ["too_close", "too_far", "cut_bottom", "cut_top", "cut_side"].includes(i.key));
 
   // 3. centro (l'immagine non è specchiata: se sei a sinistra nell'immagine, sei spostato alla tua destra)
@@ -102,36 +108,47 @@ export function analyzeSetup({ lm, world = null, exercise, aspect, tilt = null, 
   checks.centered = !issues.some(i => i.key === "off_center");
 
   // 4. orientamento del corpo (di fronte o di lato)
-  const yaw = bodyYaw(lm, world);
+  const yaw = bodyYaw(lm, world, aspect);
   checks.yaw = yaw;
   if (yaw != null && checks.framing) {
     if (req.view === "front" && yaw > 35) add("turn_front", "Girati verso il telefono");
     if (req.view === "side" && yaw < 50) add("turn_side", "Girati di lato rispetto al telefono");
   }
   checks.orientation = !issues.some(i => i.key === "turn_front" || i.key === "turn_side");
+
+  // 5. vestiti larghi: le articolazioni si vedono ma il modello è incerto (consiglio, non blocca la partenza)
+  const joints = req.need.filter(i => [13, 14, 23, 24, 25, 26].includes(i));
+  if (checks.framing && joints.length && joints.reduce((s, i) => s + (lm[i]?.visibility ?? 1), 0) / joints.length < 0.72)
+    add("clothing", joints.some(i => i >= 23) ? "Vedo male le ginocchia e il bacino: se puoi metti pantaloncini o leggings aderenti"
+                                               : "Vedo male le braccia: se puoi metti una maglietta a maniche corte");
   return finish();
 
   function finish() {
     const order = ["dark", "backlight", "landscape", "roll", "pitch_back", "pitch_fwd", "nobody", "too_close", "cut_bottom", "cut_top",
-      "cut_side", "too_far", "off_center", "turn_front", "turn_side"];
+      "cut_side", "too_far", "head_room", "off_center", "turn_front", "turn_side", "clothing"];
     issues.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
-    return { ok: issues.length === 0, issues, checks, target };
+    return { ok: issues.every(i => NON_BLOCKING.has(i.key)), issues, checks, target };
   }
 }
 
 /** Rotazione del busto rispetto alla fotocamera, in gradi: 0 = di fronte, 90 = di profilo. */
-export function bodyYaw(lm, world) {
+export function bodyYaw(lm, world, aspect = 1) {
+  const hipsSeen = !lm || [23, 24].every(i => (lm[i]?.visibility ?? 1) >= 0.5);
   if (world) {
     const dx = world[12][0] - world[11][0], dz = world[12][2] - world[11][2];
+    const a = Math.atan2(Math.abs(dz), Math.abs(dx)) * 180 / Math.PI;
+    if (!hipsSeen) return a;            // seduto vicino alla camera: bastano le spalle
     const hx = world[24][0] - world[23][0], hz = world[24][2] - world[23][2];
-    const a = Math.atan2(Math.abs(dz), Math.abs(dx)) * 180 / Math.PI, b = Math.atan2(Math.abs(hz), Math.abs(hx)) * 180 / Math.PI;
+    const b = Math.atan2(Math.abs(hz), Math.abs(hx)) * 180 / Math.PI;
     return (a + b) / 2;
   }
-  if (!lm) return null;
-  // senza 3D: larghezza delle spalle rispetto all'altezza del busto (circa 0,8 di fronte, circa 0 di profilo)
-  const sw = Math.hypot(lm[11].x - lm[12].x, lm[11].y - lm[12].y);
-  const th = Math.hypot((lm[11].x + lm[12].x - lm[23].x - lm[24].x) / 2, (lm[11].y + lm[12].y - lm[23].y - lm[24].y) / 2);
+  if (!lm || !hipsSeen) return null;
+  // senza 3D: larghezza delle spalle rispetto all'altezza del busto, in pixel veri (MediaPipe: circa 0,5 di fronte, circa 0 di profilo;
+  // misurato sulle registrazioni di riferimento, 0,43-0,45)
+  const X = i => lm[i].x * aspect;
+  const sw = Math.hypot(X(11) - X(12), lm[11].y - lm[12].y);
+  const th = Math.hypot((X(11) + X(12) - X(23) - X(24)) / 2, (lm[11].y + lm[12].y - lm[23].y - lm[24].y) / 2);
   if (th < 1e-3) return null;
-  const r = Math.min(1, sw / th / 0.8);
+  const r = Math.min(1, sw / th / 0.5);
   return Math.acos(r) * 180 / Math.PI;
 }

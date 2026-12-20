@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { Coach, SetupVoice, CUES } from "../wwwroot/coach.js";
 import { analyzeSetup, phoneTilt, lightStats, bodyYaw } from "../wwwroot/setup.js";
-import { mirrorPose, yawPose, placement, projectPose, vfovFor, overlap, poseSize } from "../wwwroot/avatar.js";
+import { mirrorPose, yawPose, placement, placeDefault, placeOnPatient, preparePoses, projectPose, vfovFor, overlap, poseSize } from "../wwwroot/avatar.js";
 import { readFileSync } from "node:fs";
 
 let n = 0; const ok = (name, f) => { f(); n++; console.log("OK  ", name); };
@@ -141,5 +141,30 @@ ok("sovrapposizione: 1 se coincide, bassa se lontano", () => {
   const px = projectPose(p, placement({ mode: "target", pose: p, vfovDeg: v, imgW: W, imgH: H }), v, W, H);
   assert.equal(overlap(px, px), 1);
   assert.ok(overlap(px, px.map(([x, y]) => [x + 300, y])) < 0.1);
+});
+ok("avatar sopra il paziente vicino alla camera (solo busto), alla sua distanza", () => {
+  const W = 1280, H = 720, v = vfovFor(W / H), p = preparePoses(refs.shoulder_abduction, { side: "B", yaw: 0 })[0];
+  const truth = { x: 0.12, y: -0.42, z: -0.9 };
+  const img = projectPose(p, truth, v, W, H), vis = i => i < 23;
+  const est = placeOnPatient({ pose: p, img, vis, vfovDeg: v, imgW: W, imgH: H, front: true, upper: true });
+  assert.ok(Math.abs(est.z - truth.z) < 0.05 && Math.abs(est.x - truth.x) < 0.03 && Math.abs(est.y - truth.y) < 0.03, JSON.stringify(est));
+  const sq = preparePoses(refs.squat, { side: "B", yaw: 0 })[0], t2 = { x: -0.3, y: 0.1, z: -2.6 };
+  const e2 = placeOnPatient({ pose: sq, img: projectPose(sq, t2, v, W, H), vis: () => true, vfovDeg: v, imgW: W, imgH: H, front: true });
+  assert.ok(Math.abs(e2.z - t2.z) < 0.08, JSON.stringify(e2));
+  assert.equal(placeOnPatient({ pose: p, img: null, vis: () => true, vfovDeg: v, imgW: W, imgH: H, front: true }), null);
+  // senza paziente: braccia alzate dentro l'immagine
+  const peak = preparePoses(refs.shoulder_abduction, { side: "B", yaw: 0 }).reduce((a, b) => Math.min(b[15][1], b[16][1]) < Math.min(a[15][1], a[16][1]) ? b : a);
+  const pp = projectPose(peak, placeDefault({ pose: p, vfovDeg: v, imgW: W, imgH: H, upper: true }), v, W, H);
+  assert.ok([0, 11, 12, 13, 14, 15, 16, 23, 24].every(i => pp[i][1] > 0 && pp[i][1] < H));
+});
+ok("abduzione spalla: vicino alla camera e senza gambe va bene; vestiti larghi = consiglio che non blocca", () => {
+  // seduto vicino al portatile: busto grande, anche e gambe fuori o invisibili
+  const W = 1280, H = 720, v = vfovFor(W / H), p = preparePoses(refs.shoulder_abduction, { side: "B", yaw: 0 })[0];
+  const lm = projectPose(p, { x: 0, y: -0.45, z: -1.2 }, v, W, H).map(([x, y], i) => ({ x: x / W, y: y / H, visibility: i >= 23 ? 0.05 : 0.99 }));
+  const a = analyzeSetup({ lm, exercise: "shoulder_abduction", aspect: 16 / 9, light: { mean: 120, center: 120, border: 120 } });
+  assert.ok(a.ok, JSON.stringify(a.issues));
+  const baggy = standing().map((q, i) => ([23, 24, 25, 26].includes(i) ? { ...q, visibility: 0.55 } : q));
+  const b = analyzeSetup({ lm: baggy, exercise: "squat", aspect: 9 / 16, light: { mean: 120, center: 120, border: 120 } });
+  assert.ok(b.ok && b.issues.some(i => i.key === "clothing"));
 });
 console.log(`\ncoach.test.mjs: ${n} test superati`);

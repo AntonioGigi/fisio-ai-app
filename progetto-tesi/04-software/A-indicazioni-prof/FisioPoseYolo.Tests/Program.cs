@@ -109,6 +109,16 @@ Check(said.Take(4).All(s => s.StartsWith("rep")), "errori brevi: nessuna correzi
     Check(off.Issues[0].Key == "off_center" && off.Issues[0].Message.Contains("sinistra"), "spostato: direzione del paziente");
     Check(Setup.Analyze(null, "squat", 16.0 / 9).Issues[0].Key == "nobody", "nessuno davanti alla camera");
     Check(Setup.Analyze(Stand(0.5, 0.7), "squat", 16.0 / 9, 20, 20, 20).Issues[0].Key == "dark", "poca luce");
+    // braccia: basta la parte superiore del corpo, vicino alla camera, anche senza anche e gambe
+    // seduto vicino al portatile: naso a 0.2 dell'altezza, gomiti a 0.75, anche e gambe fuori dall'immagine
+    var upperOnly = Stand(0.5, 1).Select((q, i) => q with { Y = 0.2 + (q.Y - 0.06) * 2.04, Confidence = i >= 11 ? 0.05 : 0.95 }).ToArray();
+    var ua = Setup.Analyze(upperOnly, "shoulder_abduction", 16.0 / 9, 120, 120, 120);
+    Check(ua.Ok, "abduzione spalla: vicino alla camera e senza gambe va bene" + (ua.Ok ? "" : " (" + ua.Issues[0].Key + ")"));
+    var tooNear = Stand(0.5, 3.2).Select((q, i) => i >= 11 ? q with { Confidence = 0.05 } : q).ToArray();
+    Check(!Setup.Analyze(tooNear, "shoulder_abduction", 16.0 / 9).Ok, "abduzione spalla: viso attaccato alla camera non va bene");
+    var baggy = Stand(0.5, 0.7).Select((q, i) => i is 13 or 14 or 11 or 12 ? q with { Confidence = 0.55 } : q).ToArray();
+    var ba = Setup.Analyze(baggy, "squat", 16.0 / 9, 120, 120, 120);
+    Check(ba.Ok && ba.Issues.Any(i => i.Key == "clothing"), "vestiti larghi: consiglio (pantaloncini) che non blocca la partenza");
     var sv = new SetupVoice(); for (double tt = 0; tt < 4.9; tt += 0.1) sv.Update(new("too_far", "avanti"), tt);
     Check(sv.Log.Count == 1, "voce del posizionamento: non ripete prima di 5 s");
 }
@@ -129,6 +139,56 @@ Check(said.Take(4).All(s => s.StartsWith("rep")), "errori brevi: nessuna correzi
     var gt = new GhostTimer(refs["squat"], Exercises.Squat);
     int i0 = gt.Index(5), i1 = gt.Index(40);
     Check(i1 > i0, "sagoma fantasma: avanza con il paziente");
+
+    // ---- avatar sopra il paziente, alla sua scala, anche vicino alla camera (portatile)
+    int[] cocoFromMp = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+    Point2[] Patient(double[][] pose, AvatarMath.Placement pl, bool upperOnly = false) =>
+        AvatarMath.Project(pose, pl, v, W, H).Let(pp => cocoFromMp.Select((mi, ci) =>
+            new Point2(pp[mi].X, pp[mi].Y, upperOnly && ci >= 11 ? 0.05 : 0.95)).ToArray());
+    var abd = AvatarMath.Prepare(refs["shoulder_abduction"], 'B', 0)[0];
+    var truth = new AvatarMath.Placement(0.12, -0.42, -0.9);                       // seduto a 90 cm dal portatile
+    var near = Patient(abd, truth, upperOnly: true);                              // anche e gambe fuori dall'immagine
+    var est = AvatarMath.PlaceOnPatient(abd, near, v, W, H, front: true, upper: true);
+    Check(est is { } e1 && Math.Abs(e1.Z - truth.Z) < 0.05 && Math.Abs(e1.X - truth.X) < 0.03 && Math.Abs(e1.Y - truth.Y) < 0.03,
+        $"avatar alla distanza del paziente vicino alla camera (stimata {(-est?.Z ?? 0):F2} m, vera 0.90 m)");
+    var sqp = AvatarMath.Prepare(refs["squat"], 'B', 0)[0];
+    var truth2 = new AvatarMath.Placement(-0.3, 0.1, -2.6);
+    var est2 = AvatarMath.PlaceOnPatient(sqp, Patient(sqp, truth2), v, W, H, front: true);
+    Check(est2 is { } e2 && Math.Abs(e2.Z - truth2.Z) < 0.08 && Math.Abs(e2.X - truth2.X) < 0.05, $"avatar sul paziente in piedi (stimata {(-est2?.Z ?? 0):F2} m, vera 2.60 m)");
+    var side = AvatarMath.Prepare(refs["shoulder_flexion"], 'L', -90)[0];
+    var est3 = AvatarMath.PlaceOnPatient(side, Patient(side, truth, upperOnly: true), v, W, H, front: false, upper: true);
+    Check(est3 is { } e3 && Math.Abs(e3.Z - truth.Z) < 0.15, $"avatar di profilo dalla distanza naso-spalle (stimata {(-est3?.Z ?? 0):F2} m)");
+    Check(AvatarMath.PlaceOnPatient(abd, null, v, W, H, true) is null, "senza paziente nessun ancoraggio");
+    // senza paziente, esercizio delle braccia: testa, busto e braccia alzate tutti dentro l'immagine
+    var dpl = AvatarMath.PlaceDefault(abd, v, W, H, upper: true);
+    var peak = AvatarMath.Prepare(refs["shoulder_abduction"], 'B', 0).MaxBy(q => -Math.Min(q[15][1], q[16][1]))!;
+    var pp2 = AvatarMath.Project(peak, dpl, v, W, H);
+    Check(new[] { 0, 11, 12, 13, 14, 15, 16, 23, 24 }.All(i => pp2[i].Y > 0 && pp2[i].Y < H), "braccia alzate dentro l'immagine (posizione senza paziente)");
+    // avatar a superficie densa, come il corpo 3D
+    var (av, af) = AvatarMesh.Build(abd, truth, upperOnly: true);
+    var (fv, ff) = AvatarMesh.Build(sqp, truth2);
+    Check(af.Length / 3 > 4000 && ff.Length > af.Length, $"avatar a superficie densa ({ff.Length / 3} triangoli; {af.Length / 3} solo busto e braccia)");
+    double fpx = H / 2 / Math.Tan(v * Math.PI / 360);
+    var apx = MeshRaster.Render(av, af, fpx, (int)W, (int)H, (255, 196, 92), 0.4, 2, dots: true);
+    int lit = apx.Count(q => q != 0);
+    Check(lit > 0.08 * apx.Length, $"avatar vicino alla camera: grande nell'immagine ({100.0 * lit / apx.Length:F0}% dei pixel)");
+    // la superficie copre i punti del paziente (bacino e spalle) nell'immagine
+    Console.WriteLine($"     paziente: naso {near[0].X:F0},{near[0].Y:F0} spalle {near[5].Y:F0} gomiti {near[7].Y:F0}");
+    int Hit(double x, double y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : apx[(int)(y / 2) * ((int)W / 2) + (int)(x / 2)];
+    Check(Hit(near[5].X, near[5].Y) != 0 && Hit(near[6].X, near[6].Y) != 0 && Hit(near[0].X, near[0].Y) != 0, "la sagoma copre spalle e testa del paziente");
+    // immagine di controllo
+    using (var bmp2 = new SkiaSharp.SKBitmap((int)W, (int)H))
+    {
+        using var cv = new SkiaSharp.SKCanvas(bmp2);
+        cv.Clear(new SkiaSharp.SKColor(40, 44, 52));
+        using var ov = new SkiaSharp.SKBitmap((int)W / 2, (int)H / 2, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Unpremul);
+        System.Runtime.InteropServices.Marshal.Copy(apx, 0, ov.GetPixels(), apx.Length);
+        cv.DrawBitmap(ov, new SkiaSharp.SKRect(0, 0, (float)W, (float)H));
+        using var dot = new SkiaSharp.SKPaint { Color = SkiaSharp.SKColors.Red, IsAntialias = true };
+        foreach (var q in near.Where(q => q.Confidence > 0.5)) cv.DrawCircle((float)q.X, (float)q.Y, 6, dot);
+        using var fs2 = File.Create(Path.Combine(Path.GetTempPath(), "fisio-avatar-vicino.png"));
+        bmp2.Encode(fs2, SkiaSharp.SKEncodedImageFormat.Png, 90);
+    }
 }
 var json = sess.SummaryJson();
 Check(json.Contains("\"n_reps\": 5"), "riepilogo JSON con 5 ripetizioni");
@@ -286,3 +346,8 @@ Directory.Delete(root, true);
 
 Console.WriteLine(failed == 0 ? "\nTutti i test superati." : $"\n{failed} test falliti.");
 return failed == 0 ? 0 : 1;
+
+static class Ext
+{
+    public static TOut Let<TIn, TOut>(this TIn x, Func<TIn, TOut> f) => f(x);
+}

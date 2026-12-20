@@ -11,17 +11,21 @@ public sealed record SetupResult(bool Ok, IReadOnlyList<SetupIssue> Issues, doub
 /// </summary>
 public static class Setup
 {
-    public sealed record Requirement(string View, int[] Need, double HMin, double HMax, bool Landscape);
+    /// <param name="Upper">esercizio delle braccia: basta la parte superiore del corpo, anche da seduti e vicino alla camera
+    /// (l'altezza HMin-HMax si misura dalla testa ai gomiti)</param>
+    public sealed record Requirement(string View, int[] Need, double HMin, double HMax, bool Landscape, bool Upper = false);
 
     // COCO: 0 naso, 5-6 spalle, 7-8 gomiti, 9-10 polsi, 11-12 anche, 13-14 ginocchia, 15-16 caviglie
     private static readonly int[] Full = [0, 5, 6, 11, 12, 13, 14, 15, 16];
     public static readonly IReadOnlyDictionary<string, Requirement> Requirements = new Dictionary<string, Requirement>
     {
         ["squat"] = new("front", Full, 0.55, 0.85, false),
-        ["shoulder_abduction"] = new("front", [0, 5, 6, 7, 8, 9, 10, 11, 12], 0.35, 0.6, true),
+        // braccia: servono testa, spalle e gomiti; il paziente può stare vicino (portatile, telefono sul tavolo).
+        // Altezza dalla testa ai gomiti: 0.22-0.72 dell'immagine lascia lo spazio per alzare le braccia sopra la testa.
+        ["shoulder_abduction"] = new("front", [0, 5, 6, 7, 8], 0.22, 0.72, true, Upper: true),
         ["knee_extension"] = new("side", [5, 6, 11, 12, 13, 14, 15, 16], 0.45, 0.8, true),
         ["sit_to_stand"] = new("side", [0, 5, 6, 11, 12, 13, 14, 15, 16], 0.45, 0.85, false),
-        ["shoulder_flexion"] = new("side", [0, 5, 6, 7, 8, 9, 10, 11, 12], 0.3, 0.6, false),
+        ["shoulder_flexion"] = new("side", [0, 5, 6, 7, 8], 0.22, 0.72, false, Upper: true),
         ["hip_abduction"] = new("front", Full, 0.55, 0.85, false),
         ["marching"] = new("side", Full, 0.5, 0.85, false),
         ["default"] = new("front", Full, 0.55, 0.85, false),
@@ -32,7 +36,10 @@ public static class Setup
         [11] = "il bacino", [12] = "il bacino", [13] = "le ginocchia", [14] = "le ginocchia", [15] = "i piedi", [16] = "i piedi",
     };
     private static readonly string[] Order = ["dark", "backlight", "landscape", "nobody", "too_close", "cut_bottom", "cut_top", "cut_side",
-        "too_far", "off_center", "turn_front", "turn_side"];
+        "too_far", "head_room", "off_center", "turn_front", "turn_side", "clothing"];
+
+    /// <summary>Consigli che non bloccano la partenza (il paziente può iniziare lo stesso).</summary>
+    public static bool Blocking(SetupIssue i) => i.Key != "clothing";
 
     /// <param name="pts">17 punti normalizzati (X, Y in 0-1) con confidenza, null se nessuno</param>
     /// <param name="aspect">larghezza / altezza dell'immagine</param>
@@ -70,7 +77,10 @@ public static class Setup
             else Add("cut_side", $"Non vedo {what}: spostati verso il centro");
         }
         else if (h > req.HMax) Add("too_close", "Sei un po' troppo vicino: fai un passo indietro");
-        else if (h < req.HMin) Add("too_far", "Sei troppo lontano: fai un passo avanti");
+        else if (h < req.HMin) Add("too_far", "Sei troppo lontano: avvicinati un po'");
+        // braccia sopra la testa: deve restare un po' di spazio sopra la testa
+        if (req.Upper && missing.Count == 0 && h <= req.HMax && top < 0.06)
+            Add("head_room", "Lascia spazio sopra la testa per le braccia: abbassa un po' la camera o allontanati appena");
         bool framing = !issues.Any(i => i.Key is "too_close" or "too_far" or "cut_bottom" or "cut_top" or "cut_side");
 
         // l'immagine analizzata non è specchiata: se sei a sinistra nell'immagine, sei spostato alla tua destra
@@ -83,12 +93,23 @@ public static class Setup
             if (req.View == "front" && yaw > 35) Add("turn_front", "Girati verso la camera");
             if (req.View == "side" && yaw < 50) Add("turn_side", "Girati di lato rispetto alla camera");
         }
+        // vestiti larghi: le articolazioni che servono si vedono, ma il modello è incerto su dove siano
+        if (framing)
+        {
+            int[] joints = req.Need.Where(i => i is 7 or 8 or 13 or 14 or 11 or 12).ToArray();
+            if (joints.Length > 0 && joints.Average(i => pts[i].Confidence) < 0.72)
+            {
+                bool legs = joints.Any(i => i >= 11);
+                Add("clothing", legs ? "Vedo male le ginocchia e il bacino: se puoi metti pantaloncini o leggings aderenti"
+                                     : "Vedo male le braccia: se puoi metti una maglietta a maniche corte");
+            }
+        }
         return Done(h, cx, yaw);
 
         SetupResult Done(double hh, double c, double? y)
         {
             issues.Sort((a, b) => Array.IndexOf(Order, a.Key).CompareTo(Array.IndexOf(Order, b.Key)));
-            return new(issues.Count == 0, issues, hh, c, y);
+            return new(issues.All(i => !Blocking(i)), issues, hh, c, y);
         }
     }
 

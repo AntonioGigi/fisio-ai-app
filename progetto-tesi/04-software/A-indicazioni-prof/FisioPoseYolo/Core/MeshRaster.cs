@@ -13,8 +13,9 @@ public static class MeshRaster
     /// <param name="color">colore RGB della sagoma</param>
     /// <param name="alpha">opacità 0-1 della parte piena; i bordi sono più luminosi (effetto vetro)</param>
     /// <param name="scale">disegna a una risoluzione ridotta di questo fattore (2 = metà) per andare più veloce</param>
+    /// <param name="dots">disegna anche i vertici visibili come puntini luminosi (aspetto "a nuvola di punti" sulla superficie)</param>
     public static int[] Render(float[] verts, int[] faces, double f, int w, int h, (byte R, byte G, byte B) color, double alpha = 0.55, int scale = 2,
-        int[]? into = null)
+        int[]? into = null, bool dots = false)
     {
         int W = w / scale, H = h / scale;
         double fs = f / scale, cx = W / 2.0, cy = H / 2.0;
@@ -47,6 +48,19 @@ public static class MeshRaster
             float s = (float)(0.35 * diffuse + 0.65 * (1 - facing));            // 0..1: bordo (rim) più luminoso
             Triangle(px[a], py[a], (float)mz, px[b], py[b], px[c], py[c], s, W, H, zbuf, shade);
         }
+        // puntini: i vertici non nascosti da altre parti del corpo
+        bool[]? dot = null;
+        if (dots)
+        {
+            dot = new bool[W * H];
+            for (int i = 0; i < n; i++)
+            {
+                int x = (int)px[i], y = (int)py[i];
+                if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                int k = y * W + x;
+                if (zbuf[k] != float.MaxValue && verts[3 * i + 2] <= zbuf[k] + 0.04f) dot[k] = true;
+            }
+        }
         var outp = into ?? new int[W * H];
         for (int i = 0; i < W * H; i++)
         {
@@ -55,6 +69,11 @@ public static class MeshRaster
             double k = 0.55 + 0.45 * s, white = s * s * 0.5;
             int r = (int)Math.Min(255, color.R * k + 255 * white), g = (int)Math.Min(255, color.G * k + 255 * white), bl = (int)Math.Min(255, color.B * k + 255 * white);
             int al = (int)(255 * Math.Clamp(alpha * (0.6 + 0.6 * s), 0, 1));
+            if (dot is not null && dot[i])
+            {
+                r = Math.Min(255, (r + 255 * 2) / 3); g = Math.Min(255, (g + 255 * 2) / 3); bl = Math.Min(255, (bl + 255 * 2) / 3);
+                al = Math.Max(al, 230);
+            }
             outp[i] = (al << 24) | (r << 16) | (g << 8) | bl;
         }
         return outp;

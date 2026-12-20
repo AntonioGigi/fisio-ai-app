@@ -80,6 +80,66 @@ public static class AvatarMath
         return new((hipPx.Value.X - imgW / 2) / f * dd, -(hipPx.Value.Y - imgH / 2) / f * dd, -dd);
     }
 
+    /// <summary>
+    /// Posizione "al centro" senza paziente: tutto il corpo alto `fill` dell'immagine, oppure (upper) solo testa, busto e braccia,
+    /// con lo spazio per alzare le braccia sopra la testa.
+    /// </summary>
+    public static Placement PlaceDefault(double[][] pose, double vfov, double imgW, double imgH, double fill = 0.7, bool upper = false)
+    {
+        if (!upper) return Place(pose, vfov, imgW, imgH, fill);
+        double t = Math.Tan(vfov * Math.PI / 360);
+        var up = pose.Take(23).ToArray();
+        double top = up.Min(q => q[1]) - 0.12, bottom = Math.Max(pose[23][1], pose[24][1]) + 0.05;
+        double armReach = Math.Max(0.35, Dist(pose[11], pose[15]));   // braccio alzato sopra la spalla
+        top = Math.Min(top, (pose[11][1] + pose[12][1]) / 2 - armReach);
+        double height = bottom - top, d = height / 0.9 / (2 * t);
+        return new(0, (top + bottom) / 2, -d);
+    }
+
+    private static double Dist(double[] a, double[] b) => Math.Sqrt(Math.Pow(a[0] - b[0], 2) + Math.Pow(a[1] - b[1], 2) + Math.Pow(a[2] - b[2], 2));
+    private static double[] Mid(double[] a, double[] b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+
+    /// <summary>
+    /// Mette l'avatar sopra il paziente, alla sua scala: dalla lunghezza del busto in pixel (o, se le anche non si vedono,
+    /// dalla larghezza delle spalle di fronte o dalla distanza naso-spalle di profilo) stima a che distanza è il paziente,
+    /// poi fa coincidere il bacino (o le spalle) dell'avatar con quelli del paziente. null se il paziente non si vede abbastanza.
+    /// </summary>
+    /// <param name="pts">17 punti COCO in pixel</param>
+    public static Placement? PlaceOnPatient(double[][] pose, IReadOnlyList<Point2>? pts, double vfov, double imgW, double imgH,
+        bool front, bool upper = false, double minConf = 0.5)
+    {
+        if (pts is null || pts.Count < 17) return null;
+        bool V(int i) => pts[i].Confidence >= minConf;
+        double f = imgH / 2 / Math.Tan(vfov * Math.PI / 360);
+        double Px(int a, int b) => Math.Sqrt(Math.Pow(pts[a].X - pts[b].X, 2) + Math.Pow(pts[a].Y - pts[b].Y, 2));
+        (double X, double Y) MidPx(int a, int b) => ((pts[a].X + pts[b].X) / 2, (pts[a].Y + pts[b].Y) / 2);
+        double[] shM = Mid(pose[11], pose[12]), hipM = Mid(pose[23], pose[24]);
+        if (!V(5) || !V(6)) return null;
+        var shPx = MidPx(5, 6);
+
+        double[] anchor; (double X, double Y) anchorPx; double size3, sizePx;
+        if (!upper && V(11) && V(12))
+        {
+            var hipPx = MidPx(11, 12);
+            anchor = hipM; anchorPx = hipPx;
+            size3 = Dist(shM, hipM); sizePx = Math.Sqrt(Math.Pow(shPx.X - hipPx.X, 2) + Math.Pow(shPx.Y - hipPx.Y, 2));
+        }
+        else if (front && Px(5, 6) > 0.04 * imgW)
+        {
+            anchor = shM; anchorPx = shPx;
+            size3 = Math.Sqrt(Math.Pow(pose[11][0] - pose[12][0], 2) + Math.Pow(pose[11][1] - pose[12][1], 2)); sizePx = Px(5, 6);
+        }
+        else if (V(0))
+        {
+            anchor = shM; anchorPx = shPx;
+            size3 = Math.Abs(pose[0][1] - shM[1]); sizePx = Math.Abs(pts[0].Y - shPx.Y);
+        }
+        else return null;
+        if (size3 < 0.05 || sizePx < 4) return null;
+        double dd = Math.Clamp(size3 * f / sizePx, 0.3, 6);
+        return new((anchorPx.X - imgW / 2) * dd / f - anchor[0], -(anchorPx.Y - imgH / 2) * dd / f + anchor[1], -dd - anchor[2]);
+    }
+
     /// <summary>Proietta i punti 3D sull'immagine: (x, y) in pixel e profondità (metri) per l'ordine di disegno.</summary>
     public static (double X, double Y, double Depth)[] Project(double[][] pose, Placement pl, double vfov, double imgW, double imgH)
     {
@@ -92,14 +152,16 @@ public static class AvatarMath
     }
 
     /// <summary>Quanto il paziente (17 punti COCO, pixel) coincide con l'avatar (33 punti MediaPipe proiettati): 1 = perfetto.</summary>
-    public static double Overlap((double X, double Y, double Depth)[] avatar, IReadOnlyList<Point2> coco)
+    /// <param name="upperOnly">confronta solo spalle, gomiti e polsi (esercizi delle braccia, anche da seduti)</param>
+    public static double Overlap((double X, double Y, double Depth)[] avatar, IReadOnlyList<Point2> coco, bool upperOnly = false)
     {
         // corrispondenze COCO -> MediaPipe
-        (int C, int M)[] pairs = [(5, 11), (6, 12), (11, 23), (12, 24), (13, 25), (14, 26), (15, 27), (16, 28), (7, 13), (8, 14), (9, 15), (10, 16)];
+        (int C, int M)[] pairs = upperOnly ? [(5, 11), (6, 12), (7, 13), (8, 14), (9, 15), (10, 16)]
+            : [(5, 11), (6, 12), (11, 23), (12, 24), (13, 25), (14, 26), (15, 27), (16, 28), (7, 13), (8, 14), (9, 15), (10, 16)];
         double h = Math.Sqrt(Math.Pow(avatar[11].X - avatar[27].X, 2) + Math.Pow(avatar[11].Y - avatar[27].Y, 2));
         if (h < 1) h = 1;
         var used = pairs.Where(p => coco[p.C].Confidence >= 0.4).ToList();
-        if (used.Count < 6) return 0;
+        if (used.Count < (upperOnly ? 4 : 6)) return 0;
         double d = used.Average(p => Math.Sqrt(Math.Pow(avatar[p.M].X - coco[p.C].X, 2) + Math.Pow(avatar[p.M].Y - coco[p.C].Y, 2)));
         return Math.Max(0, 1 - d / (0.25 * h));
     }

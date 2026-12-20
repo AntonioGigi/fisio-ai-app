@@ -3,8 +3,8 @@ import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 import { EXERCISES, ERROR_IT, CONNECTIONS, Session, Ghost, analyzeGait } from "./logic.js";
 import { buildWeek, weekHtml } from "./weekly.js";
 import { Coach, SetupVoice } from "./coach.js";
-import { analyzeSetup, phoneTilt, lightStats, SETUP } from "./setup.js";
-import { Avatar3D, placement, projectPose, vfovFor, overlap, preparePoses } from "./avatar.js";
+import { analyzeSetup, phoneTilt, lightStats, SETUP, NON_BLOCKING } from "./setup.js";
+import { Avatar3D, placement, placeDefault, placeOnPatient, projectPose, vfovFor, overlap, preparePoses, UPPER_IDX } from "./avatar.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -191,6 +191,7 @@ let refs = null;
 fetch("references.json").then(r => r.json()).then(j => (refs = j)).catch(() => (refs = {}));
 let mode = null, sess = null, ghost = null, running = false, paused = false, raf = 0, lastT = -1, fpsEst = 0, gaitFrames = [];
 let exName = null, phase = "idle", countdownEnd = 0, fpsSamples = [], coach = null, setupVoice = null, okSince = 0, lastLight = 0;
+let curLm = null, avatarAnchored = false, clothingSince = 0, clothingSaid = false;
 let avatarPl = null, facingSign = -1, setupFit = 0, avatarPosesAlt = null, demoT0 = 0, syncFit = 0, lowSyncSince = 0;
 
 function drawSkeleton(pts, highlight, color = "#3ddc84", width = 5) {
@@ -224,6 +225,7 @@ function frame() {
     img = lm.map(p => [p.x * canvas.width, p.y * canvas.height]);
     if (vis >= 0.4) world = wl.map(p => [p.x, p.y, p.z]);
   }
+  curLm = lm || null;
   if (phase === "setup") return setupFrame(now, lm, wl, img);
   if (phase === "countdown") {
     const left = Math.ceil((countdownEnd - now) / 1000);
@@ -257,7 +259,7 @@ function frame() {
     // l'avatar fa l'esercizio al ritmo giusto, fermo dove il paziente è entrato: il paziente lo segue sovrapponendosi
     const ap = drawAvatar("lead", img, now, st);
     if (ap && img) {
-      syncFit = 0.85 * syncFit + 0.15 * overlap(ap, img);
+      syncFit = 0.85 * syncFit + 0.15 * overlapFor(ap, img);
       avatar?.setColor(syncFit > 0.5 ? "#5dff9f" : "#7fe7ff");
       if (syncFit < 0.35) { lowSyncSince ||= now; if (now - lowSyncSince > 3000) syncHint = "Segui la sagoma: muoviti insieme a lei"; }
       else lowSyncSince = 0;
@@ -275,11 +277,16 @@ function setupFrame(now, lm, wl, img) {
   if (now - lastLight > 500) { lastLight = now; try { measureLight(); } catch {} }
   const world = wl ? wl.map(p => [p.x, p.y, p.z]) : null;
   const a = analyzeSetup({ lm: lm || null, world, exercise: exName, aspect, tilt, light });
-  const issue = a.issues[0] || null;
+  // vestiti larghi: consiglio che non blocca, solo se dura più di 2 secondi, detto una volta sola
+  const clothing = a.issues.find(i => i.key === "clothing");
+  if (!clothing) clothingSince = 0; else clothingSince ||= now;
+  const advice = clothing && !clothingSaid && now - clothingSince > 2000 ? clothing : null;
+  if (advice) clothingSaid = true;
+  const issue = a.issues.find(i => !NON_BLOCKING.has(i.key)) || advice || null;
   let fit = 0;
   // l'avatar mostra l'esercizio in continuazione; quando il paziente ci entra si ferma nella posizione di partenza
   const ap = drawAvatar(setupFit > 0.45 ? "target" : "demo", img, now, null);
-  if (ap && img) fit = overlap(ap, img);
+  if (ap && img) fit = overlapFor(ap, img);
   setupFit = fit;
   const ready = a.ok && (!ap || fit > 0.45);
   if (ready) okSince ||= now; else okSince = 0;
@@ -332,21 +339,33 @@ function drawAvatar(kind, img, now, st) {
     const g = ghost.poseFor(st.primary), i = Math.max(0, refs[exName].poses.indexOf(g));
     pose = avatarPoses[i];
   }
+  avatar.setUpperOnly(!!req.upper);
   let pl;
   if (kind === "follow" && img) {
     const hip = [(img[23][0] + img[24][0]) / 2, (img[23][1] + img[24][1]) / 2];
     const sh = [(img[11][0] + img[12][0]) / 2, (img[11][1] + img[12][1]) / 2];
     const target = placement({ mode: "follow", pose, vfovDeg: vfov, imgW: W, imgH: H, hipPx: hip, torsoPx: Math.hypot(sh[0] - hip[0], sh[1] - hip[1]) });
     // movimento morbido per non far tremare l'avatar
-    pl = avatarPl ? Object.fromEntries(Object.keys(target).map(k => [k, avatarPl[k] + 0.25 * (target[k] - avatarPl[k])])) : target;
+    pl = avatarPl ? blendPl(avatarPl, target, 0.25) : target;
+  } else if (phase === "setup") {
+    // l'avatar si mette dove è il paziente, alla sua scala (stima della distanza dalle sue misure):
+    // niente sagoma piccola "dentro il muro" quando si è vicini alla camera
+    const vis = i => (curLm?.[i]?.visibility ?? 0) >= 0.5;
+    const t = placeOnPatient({ pose: avatarPoses[0], img, vis, vfovDeg: vfov, imgW: W, imgH: H, front: req.view === "front", upper: !!req.upper });
+    if (t) { pl = avatarPl && avatarAnchored ? blendPl(avatarPl, t, 0.2) : t; avatarAnchored = true; }
+    else pl = avatarAnchored && avatarPl ? avatarPl : defaultPl(W, H, req);
   } else {
-    // la posizione nella stanza si calcola sempre sulla posa di partenza, così l'avatar non "salta" mentre si muove
-    pl = placement({ mode: "target", pose: avatarPoses[0], vfovDeg: vfov, imgW: W, imgH: H, fill: (req.height[0] + req.height[1]) / 2 });
+    // conto alla rovescia ed esercizio: resta dove il paziente è entrato, così l'avatar non "salta" mentre si muove
+    pl = avatarPl || defaultPl(W, H, req);
   }
   avatarPl = pl;
   avatar.draw(pose, pl);
   return projectPose(kind === "demo" ? avatarPoses[0] : pose, pl, vfov, W, H);
 }
+const defaultPl = (W, H, req) => placeDefault({ pose: avatarPoses[0], vfovDeg: vfov, imgW: W, imgH: H, fill: (req.height[0] + req.height[1]) / 2, upper: !!req.upper });
+const blendPl = (a, b, k) => Object.fromEntries(Object.keys(b).map(key => [key, a[key] + k * (b[key] - a[key])]));
+// esercizi delle braccia: si confrontano solo spalle, gomiti e polsi (il paziente può essere seduto)
+const overlapFor = (ap, img) => (SETUP[exName] || SETUP.default).upper ? overlap(ap, img, UPPER_IDX) : overlap(ap, img);
 const sessSide = () => { const c = cfg(); return c.side === "auto" ? (refs?.[exName]?.side || "L") : c.side; };
 
 function updateHud(st) {
@@ -408,7 +427,7 @@ async function startRun() {
   $("quality").textContent = "Qualità -"; $("ref").textContent = "Terapista -"; $("reps").textContent = "0";
   document.querySelector(".meter").style.display = mode === "gait" ? "none" : "";
   $("ref").style.display = mode === "gait" ? "none" : "";
-  paused = false; running = true; gaitFrames = []; okSince = 0; avatarPl = null; facingSign = 0;
+  paused = false; running = true; gaitFrames = []; okSince = 0; avatarPl = null; facingSign = 0; avatarAnchored = false; clothingSince = 0; clothingSaid = false;
   const ref = refs?.[exName];
   const req = SETUP[exName] || SETUP.default;
   avatarPoses = avatarPosesAlt = null; demoT0 = performance.now(); syncFit = 0; setupFit = 0; lowSyncSince = 0;

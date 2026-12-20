@@ -39,6 +39,11 @@ public sealed class ExerciseGuide
     private double[][][]? _posesAlt;           // l'altra gamba, negli esercizi a gambe alternate (marcia)
     private double _demoT0 = double.NaN, _setupFit, _syncFit, _lowSyncSince = -1;
     private const double DemoPauseS = 1.2;
+    private double _clothingSince = -1;
+    private bool _clothingSaid;
+    private int[]? _meshBuf;
+    /// <summary>Avviso sui vestiti larghi (detto una volta per seduta), da mostrare anche nel resoconto.</summary>
+    public bool ClothingWarned => _clothingSaid;
 
     public GuidePhase Phase { get; private set; }
     public string Message { get; private set; } = "Mettiti davanti alla camera";
@@ -104,11 +109,16 @@ public sealed class ExerciseGuide
                 double fit = 1;
                 // l'avatar mostra l'esercizio; quando il paziente ci entra si ferma nella posizione di partenza
                 var proj = DrawAvatar(g, w, h, vfov, pts, null, _setupFit > 0.45 ? AvatarMode.Target : AvatarMode.Demo, now, ready: _ready);
-                if (proj is not null && pts is not null) fit = AvatarMath.Overlap(proj, pts);
+                if (proj is not null && pts is not null) fit = AvatarMath.Overlap(proj, pts, _req.Upper);
                 _setupFit = proj is null ? 0 : fit;
                 bool ready = _ready = a.Ok && fit > 0.45;
                 if (ready && _okSince < 0) _okSince = now; else if (!ready) _okSince = -1;
-                var issue = a.Issues.FirstOrDefault() ?? (ready ? null : new SetupIssue("enter",
+                // vestiti larghi: consiglio non bloccante, solo se dura più di 2 secondi, e detto una volta sola
+                bool clothing = a.Issues.Any(i => i.Key == "clothing");
+                if (!clothing) _clothingSince = -1; else if (_clothingSince < 0) _clothingSince = now;
+                var advice = clothing && !_clothingSaid && now - _clothingSince > 2 ? a.Issues.First(i => i.Key == "clothing") : null;
+                if (advice is not null) _clothingSaid = true;
+                var issue = a.Issues.FirstOrDefault(Setup.Blocking) ?? advice ?? (ready ? null : new SetupIssue("enter",
                     _poses is null ? "Mettiti in posizione" : "Guarda la sagoma: ti mostra l'esercizio. Poi mettiti dentro di lei"));
                 Message = issue?.Message ?? "Perfetto: resta fermo";
                 _voice.Update(issue, now);
@@ -132,7 +142,7 @@ public sealed class ExerciseGuide
                     var p = DrawAvatar(g, w, h, vfov, pts, res, AvatarMode.Lead, now, ready: _syncFit > 0.5);
                     if (p is not null && pts is not null && res?.Person == true)
                     {
-                        _syncFit = 0.85 * _syncFit + 0.15 * AvatarMath.Overlap(p, pts);
+                        _syncFit = 0.85 * _syncFit + 0.15 * AvatarMath.Overlap(p, pts, _req.Upper);
                         if (_syncFit < 0.35) { if (_lowSyncSince < 0) _lowSyncSince = now; }
                         else _lowSyncSince = -1;
                     }
@@ -154,6 +164,31 @@ public sealed class ExerciseGuide
     public bool OutOfSync(double now) => Phase == GuidePhase.Exercise && _lead && _lowSyncSince >= 0 && now - _lowSyncSince > 3;
 
     /// <returns>la proiezione della posa da confrontare con il paziente (in Demo, la posizione di partenza)</returns>
+    private bool _anchored;
+
+    private static AvatarMath.Placement Blend(AvatarMath.Placement a, AvatarMath.Placement b, double k) =>
+        new(a.X + k * (b.X - a.X), a.Y + k * (b.Y - a.Y), a.Z + k * (b.Z - a.Z));
+
+    /// <summary>Avatar come superficie 3D densa "a vetro", con lo stesso motore del corpo 3D del paziente (colore diverso).</summary>
+    private void DrawMesh(Graphics g, double[][] pose, AvatarMath.Placement pl, double vfov, int w, int h, Color c)
+    {
+        const int scale = 2;
+        var (verts, faces) = AvatarMesh.Build(pose, pl, _req.Upper);
+        double f = h / 2.0 / Math.Tan(vfov * Math.PI / 360);
+        int bw = w / scale, bh = h / scale;
+        if (_meshBuf is null || _meshBuf.Length != bw * bh) _meshBuf = new int[bw * bh];
+        MeshRaster.Render(verts, faces, f, w, h, (c.R, c.G, c.B), 0.4, scale, _meshBuf, dots: true);
+        using var overlay = new Bitmap(bw, bh, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        var data = overlay.LockBits(new Rectangle(0, 0, bw, bh), System.Drawing.Imaging.ImageLockMode.WriteOnly, overlay.PixelFormat);
+        for (int y = 0; y < bh; y++)
+            System.Runtime.InteropServices.Marshal.Copy(_meshBuf, y * bw, data.Scan0 + y * data.Stride, bw);
+        overlay.UnlockBits(data);
+        var oldMode = g.InterpolationMode;
+        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Bilinear;
+        g.DrawImage(overlay, new Rectangle(0, 0, w, h));
+        g.InterpolationMode = oldMode;
+    }
+
     private (double X, double Y, double Depth)[]? DrawAvatar(Graphics g, int w, int h, double vfov, IReadOnlyList<Point2>? pts, FrameResult? res,
         AvatarMode mode, double now, bool ready)
     {
@@ -181,12 +216,24 @@ public sealed class ExerciseGuide
             double torso = Math.Sqrt(Math.Pow(sh.Item1 - hip.Item1, 2) + Math.Pow(sh.Item2 - hip.Item2, 2));
             var t = AvatarMath.Place(pose, vfov, w, h, hipPx: hip, torsoPx: torso);
             // movimento morbido per non far tremare l'avatar
-            pl = _pl is { } o ? new(o.X + 0.25 * (t.X - o.X), o.Y + 0.25 * (t.Y - o.Y), o.Z + 0.25 * (t.Z - o.Z)) : t;
+            pl = _pl is { } o ? Blend(o, t, 0.25) : t;
         }
-        // la posizione nella stanza si calcola sulla posa di partenza, così l'avatar non "salta" mentre si muove
-        else pl = AvatarMath.Place(start, vfov, w, h, (_req.HMin + _req.HMax) / 2);
+        else if (Phase == GuidePhase.Setup)
+        {
+            // l'avatar si mette dove è il paziente, alla sua scala (stima della distanza dalle sue misure):
+            // niente sagoma piccola "dentro il muro" quando si è vicini alla camera
+            if (AvatarMath.PlaceOnPatient(start, pts, vfov, w, h, _req.View == "front", _req.Upper) is { } t)
+            {
+                pl = _pl is { } o && _anchored ? Blend(o, t, 0.2) : t;
+                _anchored = true;
+            }
+            // nessuno davanti alla camera: resta dove era il paziente, oppure al centro alla distanza consigliata
+            else pl = _anchored && _pl is { } keep ? keep : AvatarMath.PlaceDefault(start, vfov, w, h, (_req.HMin + _req.HMax) / 2, _req.Upper);
+        }
+        // conto alla rovescia ed esercizio: la posizione resta quella in cui il paziente è entrato (non "salta")
+        else pl = _pl ?? AvatarMath.PlaceDefault(start, vfov, w, h, (_req.HMin + _req.HMax) / 2, _req.Upper);
         _pl = pl;
-        AvatarRenderer.Draw(g, pose, pl, vfov, w, h, ready ? Color.FromArgb(93, 255, 159) : Color.FromArgb(127, 231, 255));
+        DrawMesh(g, pose, pl, vfov, w, h, ready ? Color.FromArgb(93, 255, 159) : Color.FromArgb(255, 196, 92));
         return AvatarMath.Project(mode == AvatarMode.Demo ? start : pose, pl, vfov, w, h);
     }
 }

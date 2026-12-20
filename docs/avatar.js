@@ -49,6 +49,47 @@ export function placement({ mode, pose, vfovDeg, imgH, imgW, fill = 0.7, hipPx =
   return { x: (hipPx[0] - imgW / 2) / f * d, y: -(hipPx[1] - imgH / 2) / f * d, z: -d, depth: d };
 }
 
+const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const mid3 = (a, b) => [0, 1, 2].map(k => (a[k] + b[k]) / 2);
+
+/**
+ * Posizione "al centro" senza paziente. upper: solo testa, busto e braccia (con lo spazio per le braccia alzate),
+ * per gli esercizi delle braccia che si fanno anche seduti vicino al telefono o al portatile.
+ */
+export function placeDefault({ pose, vfovDeg, imgW, imgH, fill = 0.7, upper = false }) {
+  if (!upper) return placement({ mode: "target", pose, vfovDeg, imgW, imgH, fill });
+  const t = Math.tan(vfovDeg * Math.PI / 360), ys = pose.slice(0, 23).map(q => q[1]);
+  const reach = Math.max(0.35, dist3(pose[11], pose[15]));
+  const top = Math.min(Math.min(...ys) - 0.12, (pose[11][1] + pose[12][1]) / 2 - reach);
+  const bottom = Math.max(pose[23][1], pose[24][1]) + 0.05, d = (bottom - top) / 0.9 / (2 * t);
+  return { x: 0, y: (top + bottom) / 2, z: -d, depth: d };
+}
+
+/**
+ * Mette l'avatar sopra il paziente, alla sua scala: dalla lunghezza del busto in pixel (o, senza anche, dalla larghezza delle spalle
+ * di fronte o dalla distanza naso-spalle di profilo) stima la distanza del paziente e fa coincidere bacino (o spalle).
+ * img: 33 punti in pixel; vis(i): il punto i si vede bene. null se il paziente non si vede abbastanza.
+ */
+export function placeOnPatient({ pose, img, vis, vfovDeg, imgW, imgH, front, upper = false }) {
+  if (!img || !vis(11) || !vis(12)) return null;
+  const f = imgH / 2 / Math.tan(vfovDeg * Math.PI / 360);
+  const midPx = (a, b) => [(img[a][0] + img[b][0]) / 2, (img[a][1] + img[b][1]) / 2];
+  const shPx = midPx(11, 12), shM = mid3(pose[11], pose[12]), hipM = mid3(pose[23], pose[24]);
+  let anchor, anchorPx, size3, sizePx;
+  if (!upper && vis(23) && vis(24)) {
+    const hipPx = midPx(23, 24);
+    anchor = hipM; anchorPx = hipPx; size3 = dist3(shM, hipM); sizePx = Math.hypot(shPx[0] - hipPx[0], shPx[1] - hipPx[1]);
+  } else if (front && Math.hypot(img[11][0] - img[12][0], img[11][1] - img[12][1]) > 0.04 * imgW) {
+    anchor = shM; anchorPx = shPx;
+    size3 = Math.hypot(pose[11][0] - pose[12][0], pose[11][1] - pose[12][1]); sizePx = Math.hypot(img[11][0] - img[12][0], img[11][1] - img[12][1]);
+  } else if (vis(0)) {
+    anchor = shM; anchorPx = shPx; size3 = Math.abs(pose[0][1] - shM[1]); sizePx = Math.abs(img[0][1] - shPx[1]);
+  } else return null;
+  if (size3 < 0.05 || sizePx < 4) return null;
+  const d = Math.min(6, Math.max(0.3, size3 * f / sizePx));
+  return { x: (anchorPx[0] - imgW / 2) * d / f - anchor[0], y: -(anchorPx[1] - imgH / 2) * d / f + anchor[1], z: -d - anchor[2], depth: d };
+}
+
 /** Proietta i punti dell'avatar sull'immagine (pixel), per confrontarli con quelli del paziente. */
 export function projectPose(pose, pl, vfovDeg, imgW, imgH) {
   const f = imgH / 2 / Math.tan(vfovDeg * Math.PI / 360);
@@ -63,6 +104,7 @@ export const vfovFor = (aspect, longFovDeg = 66) =>
   aspect < 1 ? longFovDeg : 2 * Math.atan(Math.tan(longFovDeg * Math.PI / 360) / aspect) * 180 / Math.PI;
 
 /** Quanto la posa del paziente coincide con quella dell'avatar: 1 = perfetta, 0 = lontana. */
+export const UPPER_IDX = [11, 12, 13, 14, 15, 16];
 export function overlap(avatarPx, patientPx, idx = [11, 12, 23, 24, 25, 26, 27, 28, 13, 14, 15, 16]) {
   const h = Math.hypot(avatarPx[11][0] - avatarPx[27][0], avatarPx[11][1] - avatarPx[27][1]) || 1;
   const d = idx.reduce((s, i) => s + Math.hypot(avatarPx[i][0] - patientPx[i][0], avatarPx[i][1] - patientPx[i][1]), 0) / idx.length;
@@ -87,21 +129,32 @@ export class Avatar3D {
         gl_FragColor = vec4(mix(color*light, vec3(1.0), pow(r, 4.0)*0.6)*a, a); }`;
     this.material = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, premultipliedAlpha: true,
       uniforms: { color: { value: new THREE.Color("#7fe7ff") }, opacity: { value: 0.85 } } });
-    const sph = new THREE.SphereGeometry(1, 28, 18), M = g => { const m = new THREE.Mesh(g, this.material); this.group.add(m); return m; };
+    // puntini sui vertici visibili, come il corpo 3D del paziente (nuvola di punti sopra la superficie "a vetro")
+    this.dotMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0.6, depthWrite: false });
+    const sph = new THREE.SphereGeometry(1, 32, 22), M = g => {
+      const m = new THREE.Mesh(g, this.material); m.add(new THREE.Points(g, this.dotMat)); this.group.add(m); return m;
+    };
     // arti: cilindri affusolati (raggio in alto e in basso diversi) con sfere alle articolazioni
     this.limbs = SEGMENTS.map(([a, b, ra, rb]) => {
-      const m = M(new THREE.CylinderGeometry(rb / ra, 1, 1, 24, 1, true)); m.userData = { a, b, r: ra }; return m;
+      const m = M(new THREE.CylinderGeometry(rb / ra, 1, 1, 28, 16, true)); m.userData = { a, b, r: ra }; return m;
     });
     this.joints = [[11, 0.056], [12, 0.056], [13, 0.043], [14, 0.043], [15, 0.032], [16, 0.032], [25, 0.06], [26, 0.06], [27, 0.042], [28, 0.042]]
       .map(([i, r]) => { const m = M(sph); m.userData = { i, r }; return m; });
     this.hands = [[15, 17, 19], [16, 18, 20]].map(ix => { const m = M(sph); m.userData = { ix }; return m; });
     this.feet = [[29, 31], [30, 32]].map(ix => { const m = M(sph); m.userData = { ix }; return m; });
-    this.head = M(sph); this.neck = M(new THREE.CylinderGeometry(0.85, 1, 1, 20, 1, true));
+    this.head = M(sph); this.neck = M(new THREE.CylinderGeometry(0.85, 1, 1, 24, 4, true));
     this.chest = M(sph); this.belly = M(sph); this.pelvis = M(sph);
     this.up = new THREE.Vector3(0, 1, 0); this.tmp = new THREE.Vector3(); this.q = new THREE.Quaternion();
     this.visible = true;
+    this.upperOnly = false;   // esercizi delle braccia: niente gambe (il paziente può stare seduto e vicino)
   }
   setColor(hex) { this.material.uniforms.color.value.set(hex); }
+  setUpperOnly(on) {
+    this.upperOnly = !!on;
+    for (const m of this.limbs) m.visible = !on || m.userData.a < 23;
+    for (const m of this.joints) m.visible = !on || m.userData.i < 23;
+    for (const m of this.feet) m.visible = !on;
+  }
   resize(w, h, vfov) {
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.fov = vfov; this.camera.updateProjectionMatrix();
   }

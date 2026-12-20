@@ -77,6 +77,14 @@ Apri la cartella `FisioPoseYolo` con Visual Studio Code (o Visual Studio Communi
 dotnet run --project FisioPoseYolo
 ```
 
+## Sagoma vicino al paziente, esercizi delle braccia e vestiti (v0.7)
+
+- **La sagoma si mette dove sei tu, alla tua scala.** Il programma stima la distanza dalle tue misure in pixel: la lunghezza del busto, oppure, se le anche non si vedono, la larghezza delle spalle di fronte o la distanza naso-spalle di profilo. Poi fa coincidere il bacino (o le spalle) della sagoma con i tuoi. Niente più sagoma piccola "dentro il muro" quando sei vicino alla camera del portatile. La posizione si blocca al conto alla rovescia, così durante l'esercizio la sagoma non salta.
+- **Esercizi delle braccia (abduzione e flessione di spalla).** Bastano testa, spalle e gomiti: si possono fare seduti e vicino alla camera. La sagoma mostra solo busto e braccia. La guida controlla che resti spazio sopra la testa per alzare le braccia.
+- **Scritte in basso**, più grandi, così non coprono il viso.
+- **Sagoma densa a puntini**, come il corpo 3D: superficie "a vetro" con i vertici luminosi (A: circa 35.000 triangoli; B: three.js con nuvola di punti).
+- **Vestiti larghi.** Se le articolazioni che servono si vedono ma il modello è incerto, la voce consiglia una volta sola maglietta a maniche corte o pantaloncini/leggings aderenti. È un consiglio: non blocca la partenza. Gli angoli con confidenza bassa non vengono usati.
+
 ## Struttura del codice
 
 - `Ui/HomeForm.cs`: pagina iniziale con pazienti, dati clinici, test, programma e sedute.
