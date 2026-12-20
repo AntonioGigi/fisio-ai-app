@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b3a">
+<title>Fisio AI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- HOME -->
+<section id="home" class="screen on">
+  <header class="hero">
+    <h1>Fisio AI</h1>
+    <p>Il telefono ti guarda e ti corregge a voce mentre fai gli esercizi.</p>
+  </header>
+  <div class="cards" id="cards"></div>
+  <details id="settings">
+    <summary>Impostazioni</summary>
+    <div class="form">
+      <label>Nome del paziente<input id="patient" type="text" value="paziente" autocomplete="off"></label>
+      <label>Lato che lavora
+        <select id="side"><option value="auto">Automatico</option><option value="R">Destro</option><option value="L">Sinistro</option></select></label>
+      <label>Obiettivo di movimento (gradi, vuoto = standard)<input id="target" type="number" inputmode="numeric" min="20" max="170" placeholder="standard"></label>
+      <label>Fotocamera
+        <select id="camera"><option value="environment">Posteriore (telefono appoggiato)</option><option value="user">Anteriore (ti vedi sullo schermo)</option></select></label>
+      <label class="check"><input id="wide" type="checkbox" checked> Usa il grandangolo se il telefono lo ha (inquadra di più da vicino)</label>
+      <label>Precisione
+        <select id="model"><option value="lite">Veloce (consigliata sul telefono)</option><option value="full">Precisa (telefoni recenti o PC)</option></select></label>
+      <label class="check"><input id="voice" type="checkbox" checked> Assistente vocale (consigli a voce)</label>
+      <label class="check"><input id="commands" type="checkbox"> Comandi vocali: "inizia", "pausa", "riprendi", "fine", "quante"</label>
+      <label class="check"><input id="ghost" type="checkbox" checked> Avatar 3D da seguire (ci entri dentro e ti mostra il movimento)</label>
+      <label class="check"><input id="silhouette" type="checkbox" checked> Mostra la sagoma colorata del tuo corpo</label>
+      <label class="check"><input id="countreps" type="checkbox" checked> Conta le ripetizioni ad alta voce</label>
+    </div>
+  </details>
+  <button class="link" id="openHistory">Storico delle sedute</button>
+  <a class="link" href="misura/">Misura libera 3D (angoli di tutte le articolazioni)</a>
+  <p class="small" id="status">Carico il modello di visione...</p>
+</section>
+
+<!-- PREPARAZIONE -->
+<section id="prep" class="screen">
+  <button class="back" data-go="home">Indietro</button>
+  <h2 id="prepTitle"></h2>
+  <ol class="steps">
+    <li id="prepView"></li>
+    <li id="prepIntro"></li>
+    <li>Appoggia il telefono su qualcosa di alto e stabile (un mobile, una mensola, una sedia sopra un tavolo), all'altezza del bacino o del petto. Non serve un treppiede.</li>
+    <li>Premi Inizia e allontanati: la voce ti guida finché entri nella sagoma dell'avatar. Poi parte da solo, dopo un conto alla rovescia di 3 secondi. Resta fermo un secondo all'inizio: serve a calibrare.</li>
+  </ol>
+  <button class="primary" id="startBtn">Inizia</button>
+</section>
+
+<!-- ESERCIZIO -->
+<section id="run" class="screen">
+  <div class="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="canvas"></canvas>
+    <canvas id="avatar"></canvas>
+  </div>
+  <div class="hud">
+    <div class="topbar">
+      <div class="count"><span id="reps">0</span><small id="exLabel"></small></div>
+      <div class="chips"><span id="quality" class="chip">Qualità -</span><span id="ref" class="chip">Terapista -</span></div>
+      <div class="buttons">
+        <button id="flipBtn" aria-label="Cambia fotocamera">Gira</button>
+        <button id="pauseBtn">Pausa</button>
+        <button id="stopBtn" class="stop">Fine</button>
+      </div>
+    </div>
+    <div class="meter"><div id="meterFill"></div><div id="meterTarget"></div><span id="meterVal">0</span></div>
+    <div id="countdown" class="countdown"></div>
+    <div id="msg" class="msg"></div>
+    <div id="hint" class="hint"></div>
+    <div class="setupbar"><i id="setupBar"></i></div>
+    <button id="skipBtn" class="skip" hidden>Inizia comunque</button>
+  </div>
+</section>
+
+<!-- RIEPILOGO -->
+<section id="summary" class="screen">
+  <h2 id="sumTitle">Riepilogo</h2>
+  <div id="sumStats" class="stats"></div>
+  <div id="sumNotes"></div>
+  <div id="sumReps" class="reps"></div>
+  <div class="row">
+    <button class="primary" id="againBtn">Altra serie</button>
+    <button id="saveBtn">Scarica il file</button>
+    <button id="pcBtn" hidden>Salva sul PC</button>
+  </div>
+  <p class="small" id="saveMsg"></p>
+  <button class="link" data-go="home">Torna alla home</button>
+</section>
+
+<!-- STORICO -->
+<section id="history" class="screen">
+  <button class="back" data-go="home">Indietro</button>
+  <h2>Storico delle sedute</h2>
+  <p class="small">Salvato solo su questo telefono. Ogni seduta si può scaricare e aprire nella dashboard del PC.</p>
+  <div id="histList"></div>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

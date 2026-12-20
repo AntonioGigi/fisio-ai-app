@@ -26,11 +26,13 @@
       <label>Obiettivo di movimento (gradi, vuoto = standard)<input id="target" type="number" inputmode="numeric" min="20" max="170" placeholder="standard"></label>
       <label>Fotocamera
         <select id="camera"><option value="environment">Posteriore (telefono appoggiato)</option><option value="user">Anteriore (ti vedi sullo schermo)</option></select></label>
+      <label class="check"><input id="wide" type="checkbox" checked> Usa il grandangolo se il telefono lo ha (inquadra di più da vicino)</label>
       <label>Precisione
         <select id="model"><option value="lite">Veloce (consigliata sul telefono)</option><option value="full">Precisa (telefoni recenti o PC)</option></select></label>
       <label class="check"><input id="voice" type="checkbox" checked> Assistente vocale (consigli a voce)</label>
       <label class="check"><input id="commands" type="checkbox"> Comandi vocali: "inizia", "pausa", "riprendi", "fine", "quante"</label>
-      <label class="check"><input id="ghost" type="checkbox" checked> Sagoma del terapista da seguire</label>
+      <label class="check"><input id="ghost" type="checkbox" checked> Avatar 3D da seguire (ci entri dentro e ti mostra il movimento)</label>
+      <label class="check"><input id="silhouette" type="checkbox" checked> Mostra la sagoma colorata del tuo corpo</label>
       <label class="check"><input id="countreps" type="checkbox" checked> Conta le ripetizioni ad alta voce</label>
     </div>
   </details>
@@ -46,7 +48,8 @@
   <ol class="steps">
     <li id="prepView"></li>
     <li id="prepIntro"></li>
-    <li>Premi Inizia (o di' "inizia") e mettiti in posizione: hai 5 secondi. Nel primo secondo resta fermo, serve a calibrare.</li>
+    <li>Appoggia il telefono su qualcosa di alto e stabile (un mobile, una mensola, una sedia sopra un tavolo), all'altezza del bacino o del petto. Non serve un treppiede.</li>
+    <li>Premi Inizia e allontanati: la voce ti guida finché entri nella sagoma dell'avatar. Poi parte da solo, dopo un conto alla rovescia di 3 secondi. Resta fermo un secondo all'inizio: serve a calibrare.</li>
   </ol>
   <button class="primary" id="startBtn">Inizia</button>
 </section>
@@ -56,6 +59,7 @@
   <div class="stage">
     <video id="video" playsinline muted></video>
     <canvas id="canvas"></canvas>
+    <canvas id="avatar"></canvas>
   </div>
   <div class="hud">
     <div class="topbar">
@@ -71,6 +75,8 @@
     <div id="countdown" class="countdown"></div>
     <div id="msg" class="msg"></div>
     <div id="hint" class="hint"></div>
+    <div class="setupbar"><i id="setupBar"></i></div>
+    <button id="skipBtn" class="skip" hidden>Inizia comunque</button>
   </div>
 </section>
 

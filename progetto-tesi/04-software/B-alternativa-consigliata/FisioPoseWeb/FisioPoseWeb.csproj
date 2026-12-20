@@ -8,6 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>AvviaFisioWeb</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- niente copie .br/.gz: UseStaticFiles non le usa e raddoppierebbero le dimensioni -->
+    <CompressionEnabled>false</CompressionEnabled>
   </PropertyGroup>
 
   <ItemGroup>

@@ -29,7 +29,7 @@ select,input[type=text],input[type=number]{min-height:46px;border-radius:10px;bo
 /* esercizio */
 #run{padding:0;max-width:none;height:100%;position:fixed;inset:0;background:#000}
 .stage{position:absolute;inset:0}
-.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage video,.stage canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .mirror{transform:scaleX(-1)}
 .hud{position:absolute;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
 .topbar{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
@@ -66,3 +66,8 @@ select,input[type=text],input[type=number]{min-height:46px;border-radius:10px;bo
 .hist{background:var(--bg2);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
 .hist small{color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.msg{transition:opacity .2s}}
+/* preparazione guidata */
+.setupbar{position:absolute;left:20%;right:20%;top:56%;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.setupbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .15s linear}
+.skip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 90px);pointer-events:auto;background:rgba(0,0,0,.6)}
+.msg.setup{display:block;background:var(--info);color:#04121f}
