@@ -48,7 +48,10 @@ public sealed class MainForm : Form
     private readonly Voice _voice = new();
     private ExerciseSession? _session;   // null = misura libera
 
-    public MainForm()
+    /// <param name="patient">codice paziente già compilato (dalla scheda del paziente)</param>
+    /// <param name="exerciseId">esercizio già scelto (id di Exercises.All), null = misura libera</param>
+    /// <param name="side">'L', 'R' o 'A' (automatico)</param>
+    public MainForm(string? patient = null, string? exerciseId = null, char side = 'A')
     {
         Text = "Fisio AI - Motion capture (YOLO26 pose, versione indicazioni prof)";
         Width = 1280;
@@ -83,6 +86,12 @@ public sealed class MainForm : Form
         Controls.Add(_angleList);
         Controls.Add(bar2);
         Controls.Add(bar);
+
+        if (!string.IsNullOrWhiteSpace(patient)) _patientBox.Text = patient;
+        int exIndex = Array.FindIndex(Exercises.All, e => e.Id == exerciseId);
+        if (exIndex >= 0) _exerciseBox.SelectedIndex = exIndex + 1;
+        _sideBox.SelectedIndex = side switch { 'L' => 1, 'R' => 2, _ => 0 };
+        UpdateHint();
 
         _startButton.Click += async (_, _) => await ToggleAsync();
         FormClosing += async (_, _) => { await StopAsync(); _voice.Dispose(); };

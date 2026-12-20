@@ -1,5 +1,7 @@
 using FisioPoseYolo.Core;
 
+if (args.Length >= 3 && args[0] == "--render") return Render.Run(args[1], args[2], args.Length > 3 ? args[3] : null);
+
 int failed = 0;
 void Check(bool ok, string what) { Console.WriteLine((ok ? "OK   " : "FAIL ") + what); if (!ok) failed++; }
 
@@ -69,6 +71,56 @@ Check(said.Any(s => s == "error:Tieni il busto più dritto"), "correzione vocale
 Check(said.Count(s => s.StartsWith("rep:")) == 5, "numero della ripetizione detto a voce ogni volta");
 var json = sess.SummaryJson();
 Check(json.Contains("\"n_reps\": 5"), "riepilogo JSON con 5 ripetizioni");
+
+// 3. Catalogo degli esercizi a casa
+var catPath = ExerciseCatalog.DefaultPath() ?? Path.Combine(AppContext.BaseDirectory, "../../../../../../03-esercizi/catalogo-esercizi-casa.json");
+var cat = ExerciseCatalog.Load(catPath);
+Check(cat.Exercises.Count >= 100, $"catalogo con almeno 100 esercizi (trovati {cat.Exercises.Count})");
+Check(cat.Exercises.Count(e => e.Region == "spalla") >= 30, "almeno 30 esercizi di spalla");
+Check(cat.Exercises.Select(e => e.Id).Distinct().Count() == cat.Exercises.Count, "id degli esercizi tutti diversi");
+Check(cat.Exercises.All(e => e.References.All(r => cat.References.ContainsKey(r))), "ogni riferimento citato esiste nella bibliografia");
+Check(cat.Exercises.All(e => e.Steps.Count > 0 && e.Dosage.Sets > 0), "ogni esercizio ha esecuzione e dosaggio");
+var trackIds = Exercises.All.Select(e => e.Id).ToHashSet();
+Check(cat.Exercises.Where(e => e.Tracking is not null).All(e => trackIds.Contains(e.Tracking!)), "gli esercizi con webcam puntano a esercizi riconosciuti");
+Check(Exercises.All.All(d => cat.Exercises.Any(e => e.Tracking == d.Id)), "ogni esercizio riconosciuto dalla webcam è nel catalogo");
+foreach (var key in new[] { "Hopewell2021", "Reinold2004", "Cools2007" }) Check(cat.References[key].Link.Contains("pubmed"), $"riferimento {key} con link PubMed");
+
+// 4. Figure: nessun punto sotto il pavimento, gli esercizi in piedi toccano terra
+bool allAbove = true, standOk = true;
+foreach (var e in cat.Exercises.Where(e => e.Scene is not null))
+{
+    var sc = e.Scene!;
+    for (double tt = 0; tt < sc.Period; tt += 0.25)
+    {
+        var pts = sc.Solve(sc.PoseAt(tt));
+        if (pts.Values.Any(p => p.Y > 0.5)) { allAbove = false; Console.WriteLine("  sotto il pavimento: " + e.Id); break; }
+    }
+    if (e.Position == "in piedi" && sc.Base == "terra" && Math.Abs(sc.Solve(sc.A).Values.Max(p => p.Y) + 3.5) > 0.5) { standOk = false; Console.WriteLine("  non appoggia: " + e.Id); }
+}
+Check(allAbove, "nessuna figura scende sotto il pavimento");
+Check(standOk, "le figure in piedi appoggiano a terra");
+using (var bmp = new Pictogram(cat.Find("full_can")!.Scene!).Render(320, 240, 1.0))
+    Check(bmp.Width == 320 && bmp.GetPixel(160, 120) != default, "disegno della figura animata");
+
+// 5. Archivio pazienti
+var root = Path.Combine(Path.GetTempPath(), "fisio-test-" + Guid.NewGuid().ToString("N"));
+var store = new PatientStore(root);
+var pat = new Patient { Code = "P001", FirstName = "Mario", Diagnosis = "dolore di spalla", BirthDate = new DateTime(1970, 5, 1) };
+pat.Tests.Add(new TestResult { Test = "SPADI - Shoulder Pain and Disability Index", Value = 54, Unit = "%" });
+pat.Program.Add(new Assignment { ExerciseId = "extrarotazione_elastico", Sets = 3, Reps = 12, TimesPerWeek = 3, Load = "elastico giallo" });
+pat.Program.Add(new Assignment { ExerciseId = "abduzione_laterale", Sets = 3, Reps = 10 });
+store.Save(pat);
+var back = store.LoadAll().Single();
+Check(back.Code == "P001" && back.Tests[0].Value == 54 && back.Program.Count == 2 && back.Program[0].Load == "elastico giallo", "paziente salvato e riletto");
+pat.Code = "P002";
+store.Save(pat, "P001");
+Check(store.Exists("P002") && !store.Exists("P001"), "cambio di codice: il vecchio file viene rimosso");
+Directory.CreateDirectory(store.SessionsDir);
+File.WriteAllText(Path.Combine(store.SessionsDir, "s.json"), new ExerciseSession(Exercises.ShoulderAbduction, 'R', "P002").SummaryJson());
+Check(store.Sessions("P002").Count == 1 && store.Sessions("P001").Count == 0, "sedute della webcam collegate al codice paziente");
+var html = ProgramSheet.Html(pat, cat);
+Check(html.Contains("Rotazione esterna con elastico") && html.Contains("3 serie x 12 ripetizioni") && html.Contains("data:image/png;base64"), "scheda HTML stampabile con figure");
+Directory.Delete(root, true);
 
 Console.WriteLine(failed == 0 ? "\nTutti i test superati." : $"\n{failed} test falliti.");
 return failed == 0 ? 0 : 1;

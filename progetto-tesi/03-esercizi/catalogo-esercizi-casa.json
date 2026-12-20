@@ -1,0 +1,7196 @@
+{
+ "versione": "1.0",
+ "aggiornato": "2026-12-19",
+ "nota": "Catalogo di esercizi per il lavoro a casa. Bozza da validare clinicamente (Antonio e Matteo). Dosaggi indicativi da adattare al paziente. I riferimenti indicano gli studi da cui l'esercizio o il dosaggio sono tratti.",
+ "riferimenti": {
+  "Hopewell2021": {
+   "tema": "spalla",
+   "pmid": "34265255",
+   "citazione": "Hopewell S, Keene DJ, Marian IR, et al. Progressive exercise compared with best practice advice, with or without corticosteroid injection, for the treatment of patients with rotator cuff disorders (GRASP): a multicentre, pragmatic, 2x2 factorial, randomised controlled trial. Lancet. 2021;398(10298):416-428."
+  },
+  "Littlewood2016": {
+   "tema": "spalla",
+   "citazione": "Littlewood C, Bateman M, Brown K, et al. A self-managed single exercise programme versus usual physiotherapy treatment for rotator cuff tendinopathy: a randomised controlled trial (the SELF study). Clin Rehabil. 2016;30(7):686-696."
+  },
+  "Holmgren2012": {
+   "tema": "spalla",
+   "citazione": "Holmgren T, Björnsson Hallgren H, Öberg B, Adolfsson L, Johansson K. Effect of specific exercise strategy on need for surgery in patients with subacromial impingement syndrome: randomised controlled study. BMJ. 2012;344:e787."
+  },
+  "Kuhn2009": {
+   "tema": "spalla",
+   "citazione": "Kuhn JE. Exercise in the treatment of rotator cuff impingement: a systematic review and a synthesized evidence-based rehabilitation protocol. J Shoulder Elbow Surg. 2009;18(1):138-160."
+  },
+  "Reinold2004": {
+   "tema": "spalla",
+   "pmid": "15296366",
+   "citazione": "Reinold MM, Wilk KE, Fleisig GS, et al. Electromyographic analysis of the rotator cuff and deltoid musculature during common shoulder external rotation exercises. J Orthop Sports Phys Ther. 2004;34(7):385-394."
+  },
+  "Cools2007": {
+   "tema": "spalla",
+   "pmid": "17606671",
+   "citazione": "Cools AM, Dewitte V, Lanszweert F, et al. Rehabilitation of scapular muscle balance: which exercises to prescribe? Am J Sports Med. 2007;35(10):1744-1751."
+  },
+  "Cools2014": {
+   "tema": "spalla",
+   "citazione": "Cools AM, Struyf F, De Mey K, et al. Rehabilitation of scapular dyskinesis: from the office worker to the elite overhead athlete. Br J Sports Med. 2014;48(8):692-697."
+  },
+  "Ludewig2004": {
+   "tema": "spalla",
+   "citazione": "Ludewig PM, Hoff MS, Osowski EE, Meschke SA, Rundquist PJ. Relative balance of serratus anterior and upper trapezius muscle activity during push-up exercises. Am J Sports Med. 2004;32(2):484-493."
+  },
+  "Kibler2008": {
+   "tema": "spalla",
+   "citazione": "Kibler WB, Sciascia AD, Uhl TL, Tambay N, Cunningham T. Electromyographic analysis of specific exercises for scapular control in early phases of shoulder rehabilitation. Am J Sports Med. 2008;36(9):1789-1798."
+  },
+  "Ellenbecker2010": {
+   "tema": "spalla",
+   "citazione": "Ellenbecker TS, Cools A. Rehabilitating shoulder impingement syndrome and scapular dyskinesis: an evidence-based review. Br J Sports Med. 2010;44(5):319-327."
+  },
+  "Escamilla2009": {
+   "tema": "spalla",
+   "citazione": "Escamilla RF, Yamashiro K, Paulos L, Andrews JR. Shoulder muscle activity and function in common shoulder rehabilitation exercises. Sports Med. 2009;39(8):663-685."
+  },
+  "Andersen2010": {
+   "tema": "spalla",
+   "citazione": "Andersen LL, Andersen CH, Mortensen OS, et al. Muscle activation and perceived loading during rehabilitation exercises: comparison of dumbbells and elastic resistance. Phys Ther. 2010;90(4):538-549."
+  },
+  "Kelley2013": {
+   "tema": "spalla",
+   "citazione": "Kelley MJ, Shaffer MA, Kuhn JE, et al. Shoulder pain and mobility deficits: adhesive capsulitis. Clinical practice guidelines. J Orthop Sports Phys Ther. 2013;43(5):A1-A31."
+  },
+  "McClure2007": {
+   "tema": "spalla",
+   "citazione": "McClure P, Balaicuis J, Heiland D, Broersma ME, Thorndike CK, Wood A. A randomized controlled comparison of stretching procedures for posterior shoulder tightness. J Orthop Sports Phys Ther. 2007;37(3):108-114."
+  },
+  "Wilk2011": {
+   "tema": "spalla",
+   "citazione": "Wilk KE, Yenchak AJ, Arrigo CA, Andrews JR. The Advanced Throwers Ten Exercise Program: a new exercise series for enhanced dynamic shoulder control in the overhead throwing athlete. Phys Sportsmed. 2011;39(4):90-97."
+  },
+  "Ellsworth2006": {
+   "tema": "spalla",
+   "citazione": "Ellsworth AA, Mullaney M, Tyler TF, McHugh M, Nicholas S. Electromyography of selected shoulder musculature during un-weighted and weighted pendulum exercises. N Am J Sports Phys Ther. 2006;1(2):73-79."
+  },
+  "Diercks2014": {
+   "tema": "spalla",
+   "citazione": "Diercks R, Bron C, Dorrestijn O, et al. Guideline for diagnosis and treatment of subacromial pain syndrome: a multidisciplinary review by the Dutch Orthopaedic Association. Acta Orthop. 2014;85(3):314-322."
+  },
+  "Pieters2020": {
+   "tema": "spalla",
+   "citazione": "Pieters L, Lewis J, Kuppens K, et al. An update of systematic reviews examining the effectiveness of conservative physical therapy interventions for subacromial shoulder pain. J Orthop Sports Phys Ther. 2020;50(3):131-141."
+  },
+  "AAOS_spalla": {
+   "tema": "spalla",
+   "url": "https://orthoinfo.aaos.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/",
+   "citazione": "American Academy of Orthopaedic Surgeons (OrthoInfo). Rotator Cuff and Shoulder Conditioning Program (programma di esercizi a casa)."
+  },
+  "Blanpied2017": {
+   "tema": "collo",
+   "pmid": "28666405",
+   "citazione": "Blanpied PR, Gross AR, Elliott JM, et al. Neck pain: revision 2017. Clinical practice guidelines. J Orthop Sports Phys Ther. 2017;47(7):A1-A83."
+  },
+  "Jull2002": {
+   "tema": "collo",
+   "pmid": "12221344",
+   "citazione": "Jull G, Trott P, Potter H, et al. A randomized controlled trial of exercise and manipulative therapy for cervicogenic headache. Spine. 2002;27(17):1835-1843."
+  },
+  "Falla2007": {
+   "tema": "collo",
+   "citazione": "Falla D, Jull G, Russell T, Vicenzino B, Hodges P. Effect of neck exercise on sitting posture in patients with chronic neck pain. Phys Ther. 2007;87(4):408-417."
+  },
+  "George2021": {
+   "tema": "lombare",
+   "citazione": "George SZ, Fritz JM, Silfies SP, et al. Interventions for the management of acute and chronic low back pain: revision 2021. Clinical practice guidelines. J Orthop Sports Phys Ther. 2021;51(11):CPG1-CPG60."
+  },
+  "Hayden2021": {
+   "tema": "lombare",
+   "citazione": "Hayden JA, Ellis J, Ogilvie R, Malmivaara A, van Tulder MW. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev. 2021;9:CD009790."
+  },
+  "Ekstrom2007": {
+   "tema": "lombare/anca",
+   "pmid": "18560185",
+   "citazione": "Ekstrom RA, Donatelli RA, Carp KC. Electromyographic analysis of core trunk, hip, and thigh muscles during 9 rehabilitation exercises. J Orthop Sports Phys Ther. 2007;37(12):754-762."
+  },
+  "Distefano2009": {
+   "tema": "anca",
+   "citazione": "Distefano LJ, Blackburn JT, Marshall SW, Padua DA. Gluteal muscle activation during common therapeutic exercises. J Orthop Sports Phys Ther. 2009;39(7):532-540."
+  },
+  "Cibulka2017": {
+   "tema": "anca",
+   "citazione": "Cibulka MT, Bloom NJ, Enseki KR, et al. Hip pain and mobility deficits - hip osteoarthritis: revision 2017. Clinical practice guidelines. J Orthop Sports Phys Ther. 2017;47(6):A1-A37."
+  },
+  "Fransen2015": {
+   "tema": "ginocchio",
+   "citazione": "Fransen M, McConnell S, Harmer AR, et al. Exercise for osteoarthritis of the knee. Cochrane Database Syst Rev. 2015;1:CD004376."
+  },
+  "Bannuru2019": {
+   "tema": "ginocchio/anca",
+   "citazione": "Bannuru RR, Osani MC, Vaysbrot EE, et al. OARSI guidelines for the non-surgical management of knee, hip, and polyarticular osteoarthritis. Osteoarthritis Cartilage. 2019;27(11):1578-1589."
+  },
+  "Willy2019": {
+   "tema": "ginocchio",
+   "citazione": "Willy RW, Hoglund LT, Barton CJ, et al. Patellofemoral pain. Clinical practice guidelines. J Orthop Sports Phys Ther. 2019;49(9):CPG1-CPG95."
+  },
+  "Martin2021": {
+   "tema": "caviglia",
+   "citazione": "Martin RL, Davenport TE, Fraser JJ, et al. Ankle stability and movement coordination impairments: lateral ankle ligament sprains revision 2021. Clinical practice guidelines. J Orthop Sports Phys Ther. 2021;51(4):CPG1-CPG80."
+  },
+  "Doherty2017": {
+   "tema": "caviglia",
+   "citazione": "Doherty C, Bleakley C, Delahunt E, Holden S. Treatment and prevention of acute and recurrent ankle sprain: an overview of systematic reviews with meta-analysis. Br J Sports Med. 2017;51(2):113-125."
+  },
+  "Alfredson1998": {
+   "tema": "caviglia",
+   "citazione": "Alfredson H, Pietilä T, Jonsson P, Lorentzon R. Heavy-load eccentric calf muscle training for the treatment of chronic Achilles tendinosis. Am J Sports Med. 1998;26(3):360-366."
+  },
+  "Rathleff2015": {
+   "tema": "piede",
+   "citazione": "Rathleff MS, Mølgaard CM, Fredberg U, et al. High-load strength training improves outcome in patients with plantar fasciitis: a randomized controlled trial with 12-month follow-up. Scand J Med Sci Sports. 2015;25(3):e292-e300."
+  },
+  "Sherrington2019": {
+   "tema": "equilibrio",
+   "citazione": "Sherrington C, Fairhall NJ, Wallbank GK, et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019;1:CD012424."
+  },
+  "Campbell1997": {
+   "tema": "equilibrio",
+   "citazione": "Campbell AJ, Robertson MC, Gardner MM, et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women. BMJ. 1997;315(7115):1065-1069. (Otago Exercise Programme)"
+  },
+  "Tyler2010": {
+   "tema": "gomito",
+   "citazione": "Tyler TF, Thomas GC, Nicholas SJ, McHugh MP. Addition of isolated wrist extensor eccentric exercise to standard treatment for chronic lateral epicondylosis: a prospective randomized trial. J Shoulder Elbow Surg. 2010;19(6):917-922."
+  },
+  "Wehbe1987": {
+   "tema": "mano",
+   "citazione": "Wehbé MA. Tendon gliding exercises. Am J Occup Ther. 1987;41(3):164-167."
+  },
+  "Garber2011": {
+   "tema": "generale",
+   "citazione": "Garber CE, Blissmer B, Deschenes MR, et al. American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults. Med Sci Sports Exerc. 2011;43(7):1334-1359."
+  }
+ },
+ "esercizi": [
+  {
+   "id": "pendolo_codman",
+   "nome": "Pendolo di Codman",
+   "nome_en": "Codman pendulum exercise",
+   "distretto": "spalla",
+   "tipo": "mobilità",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "tavolo"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "capsulite adesiva (spalla congelata)",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori"
+   ],
+   "obiettivo": "Mobilizzare la spalla senza attivare molto i muscoli, per ridurre dolore e rigidità.",
+   "esecuzione": [
+    "Appoggia la mano sana su un tavolo e piega il busto in avanti.",
+    "Lascia pendere il braccio dolente, rilassato.",
+    "Muovi il corpo per far oscillare il braccio avanti e indietro, poi di lato e in piccoli cerchi."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "2-3 volte al giorno"
+   },
+   "errori_comuni": [
+    "Muovere il braccio con i muscoli della spalla invece che con il corpo"
+   ],
+   "progressione": "Cerchi più ampi; piccola bottiglia d'acqua in mano",
+   "regressione": "Oscillazioni più piccole",
+   "precauzioni": "Interrompere se il dolore supera 5/10.",
+   "riferimenti": [
+    "Ellsworth2006",
+    "Kelley2013"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tavolo"
+    ],
+    "A": {
+     "t": 65,
+     "h": [
+      75,
+      55
+     ],
+     "k": [
+      15,
+      0
+     ],
+     "s": [
+      105,
+      50
+     ]
+    },
+    "B": {
+     "t": 65,
+     "h": [
+      75,
+      55
+     ],
+     "k": [
+      15,
+      0
+     ],
+     "s": [
+      105,
+      85
+     ]
+    }
+   }
+  },
+  {
+   "id": "scivolamento_tavolo",
+   "nome": "Scivolamento in avanti sul tavolo",
+   "nome_en": "table slide shoulder flexion",
+   "distretto": "spalla",
+   "tipo": "mobilità",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia",
+    "tavolo",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "capsulite adesiva (spalla congelata)",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "artrosi di spalla"
+   ],
+   "obiettivo": "Recuperare la flessione della spalla in modo assistito.",
+   "esecuzione": [
+    "Seduto di fronte a un tavolo, appoggia l'avambraccio su un asciugamano.",
+    "Fai scivolare la mano in avanti piegando il busto, fino a sentire un leggero allungamento.",
+    "Mantieni qualche secondo e torna indietro."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Alzare la spalla verso l'orecchio"
+   ],
+   "progressione": "Scivolare anche in diagonale; passare allo scivolamento al muro",
+   "regressione": "Ridurre l'ampiezza",
+   "precauzioni": "Allungamento fastidioso ma non doloroso.",
+   "riferimenti": [
+    "Kelley2013",
+    "AAOS_spalla"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia",
+     "tavolo"
+    ],
+    "A": {
+     "t": 10,
+     "h": 100,
+     "k": 90,
+     "s": [
+      60,
+      55
+     ],
+     "e": [
+      40,
+      40
+     ]
+    },
+    "B": {
+     "t": 40,
+     "h": 130,
+     "k": 90,
+     "s": [
+      110,
+      110
+     ],
+     "e": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "flessione_assistita_bastone",
+   "nome": "Flessione assistita con bastone da supino",
+   "nome_en": "supine wand assisted shoulder flexion",
+   "distretto": "spalla",
+   "tipo": "mobilità",
+   "posizione": "supino",
+   "attrezzi": [
+    "bastone",
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "capsulite adesiva (spalla congelata)",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "artrosi di spalla"
+   ],
+   "obiettivo": "Recuperare l'elevazione del braccio con l'aiuto del braccio sano.",
+   "esecuzione": [
+    "Sdraiato sulla schiena, impugna un bastone (manico di scopa) con le due mani.",
+    "Con il braccio sano spingi il bastone sopra la testa, il più lontano possibile senza dolore forte.",
+    "Mantieni e torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena",
+    "Piegare i gomiti"
+   ],
+   "progressione": "Da seduto o in piedi",
+   "regressione": "Ridurre l'ampiezza, cuscino sotto il gomito",
+   "precauzioni": "Nel post-operatorio rispettare i gradi concessi.",
+   "riferimenti": [
+    "Kelley2013",
+    "AAOS_spalla"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "bastone"
+    ],
+    "A": {
+     "t": 270,
+     "s": 80,
+     "e": 0
+    },
+    "B": {
+     "t": 270,
+     "s": 170,
+     "e": 0
+    }
+   }
+  },
+  {
+   "id": "extrarotazione_assistita_bastone",
+   "nome": "Rotazione esterna assistita con bastone",
+   "nome_en": "supine wand external rotation",
+   "distretto": "spalla",
+   "tipo": "mobilità",
+   "posizione": "supino",
+   "attrezzi": [
+    "bastone",
+    "letto",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "capsulite adesiva (spalla congelata)",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "artrosi di spalla"
+   ],
+   "obiettivo": "Recuperare la rotazione esterna, il movimento più colpito nella spalla congelata.",
+   "esecuzione": [
+    "Sdraiato, gomito del lato dolente piegato a 90° e appoggiato al fianco (asciugamano arrotolato sotto il gomito).",
+    "Tieni il bastone con le due mani e con la mano sana spingi la mano dolente verso l'esterno.",
+    "Il gomito resta attaccato al corpo."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Staccare il gomito dal fianco"
+   ],
+   "progressione": "Gomito a 45° e poi 90° di abduzione",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "Nel post-operatorio di cuffia o instabilità solo se concesso.",
+   "riferimenti": [
+    "Kelley2013"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "bastone"
+    ],
+    "A": {
+     "e": [
+      100,
+      90
+     ],
+     "ef": [
+      0.3,
+      0.3
+     ],
+     "s": [
+      -5,
+      -5
+     ]
+    },
+    "B": {
+     "e": [
+      60,
+      90
+     ],
+     "ef": [
+      0.9,
+      0.9
+     ],
+     "s": [
+      -5,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "id": "scivolamento_muro",
+   "nome": "Scivolamento delle dita sul muro",
+   "nome_en": "wall walk finger ladder",
+   "distretto": "spalla",
+   "tipo": "mobilità",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "capsulite adesiva (spalla congelata)",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "artrosi di spalla"
+   ],
+   "obiettivo": "Recuperare la flessione in modo attivo-assistito.",
+   "esecuzione": [
+    "In piedi di fronte al muro, a un passo di distanza.",
+    "Fai salire le dita sul muro come un ragno, più in alto che puoi senza dolore forte.",
+    "Mantieni e scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Alzare la spalla verso l'orecchio",
+    "Inarcare la schiena"
+   ],
+   "progressione": "Di lato al muro per l'abduzione",
+   "regressione": "Fermarsi più in basso",
+   "precauzioni": "",
+   "riferimenti": [
+    "Kelley2013",
+    "AAOS_spalla"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [
+     "muro_davanti"
+    ],
+    "A": {
+     "s": [
+      0,
+      70
+     ],
+     "e": [
+      0,
+      20
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      160
+     ],
+     "e": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "stretching_posteriore_crossbody",
+   "nome": "Allungamento posteriore (braccio incrociato)",
+   "nome_en": "cross body stretch posterior shoulder",
+   "distretto": "spalla",
+   "tipo": "stretching",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "corpo libero"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "prevenzione nello sportivo overhead",
+    "rigidità posteriore di spalla"
+   ],
+   "obiettivo": "Allungare capsula e muscoli posteriori della spalla.",
+   "esecuzione": [
+    "Porta il braccio dolente davanti al petto, all'altezza della spalla.",
+    "Con l'altra mano tira il gomito verso la spalla opposta.",
+    "Mantieni l'allungamento senza ruotare il busto."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Ruotare il busto",
+    "Alzare la spalla"
+   ],
+   "progressione": "Sdraiato sul fianco dolente (variante supina con scapola bloccata)",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "Evitare dolore anteriore.",
+   "riferimenti": [
+    "McClure2007"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "s": [
+      10,
+      30
+     ],
+     "e": [
+      0,
+      0
+     ]
+    },
+    "B": {
+     "s": [
+      60,
+      -80
+     ],
+     "e": [
+      60,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "sleeper_stretch",
+   "nome": "Sleeper stretch",
+   "nome_en": "sleeper stretch",
+   "distretto": "spalla",
+   "tipo": "stretching",
+   "posizione": "sul fianco",
+   "attrezzi": [
+    "letto",
+    "cuscino"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "prevenzione nello sportivo overhead",
+    "deficit di rotazione interna (GIRD)"
+   ],
+   "obiettivo": "Allungare la parte posteriore della spalla e recuperare la rotazione interna.",
+   "esecuzione": [
+    "Sdraiati sul fianco dolente, braccio davanti a 90°, gomito piegato a 90°.",
+    "Con l'altra mano spingi delicatamente l'avambraccio verso il letto.",
+    "Mantieni."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Rotolare indietro con il busto",
+    "Spingere fino al dolore"
+   ],
+   "progressione": "Mantenere più a lungo",
+   "regressione": "Usare il cross-body stretch",
+   "precauzioni": "Sconsigliato con instabilità posteriore o dolore anteriore.",
+   "riferimenti": [
+    "McClure2007",
+    "Wilk2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "cuscino"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      90,
+      0
+     ],
+     "sf": [
+      0.25,
+      1
+     ],
+     "e": [
+      175,
+      0
+     ]
+    },
+    "B": {
+     "t": 90,
+     "s": [
+      90,
+      0
+     ],
+     "sf": [
+      0.25,
+      1
+     ],
+     "e": [
+      70,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "intrarotazione_asciugamano",
+   "nome": "Rotazione interna con asciugamano dietro la schiena",
+   "nome_en": "towel internal rotation stretch",
+   "distretto": "spalla",
+   "tipo": "stretching",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "capsulite adesiva (spalla congelata)",
+    "artrosi di spalla",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori"
+   ],
+   "obiettivo": "Recuperare la rotazione interna (portare la mano dietro la schiena).",
+   "esecuzione": [
+    "Tieni un asciugamano sopra la spalla con la mano sana e afferra l'altro capo dietro la schiena con la mano dolente.",
+    "Tira l'asciugamano verso l'alto con la mano sana.",
+    "Mantieni e rilascia."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 5,
+    "tenuta_s": 10,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Inclinare il busto di lato"
+   ],
+   "progressione": "Salire più in alto lungo la schiena",
+   "regressione": "Solo mano al gluteo",
+   "precauzioni": "",
+   "riferimenti": [
+    "Kelley2013",
+    "AAOS_spalla"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "asciugamano"
+    ],
+    "A": {
+     "s": [
+      170,
+      20
+     ],
+     "e": [
+      150,
+      -60
+     ],
+     "ef": [
+      1,
+      0.7
+     ]
+    },
+    "B": {
+     "s": [
+      170,
+      10
+     ],
+     "e": [
+      170,
+      -110
+     ],
+     "ef": [
+      1,
+      0.7
+     ]
+    }
+   }
+  },
+  {
+   "id": "stretching_pettorale_porta",
+   "nome": "Allungamento del pettorale sulla porta",
+   "nome_en": "doorway pectoral stretch",
+   "distretto": "spalla",
+   "tipo": "stretching",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "postura con spalle in avanti"
+   ],
+   "obiettivo": "Allungare il piccolo pettorale per migliorare la posizione della scapola.",
+   "esecuzione": [
+    "Appoggia gli avambracci sugli stipiti della porta, gomiti all'altezza delle spalle.",
+    "Fai un piccolo passo avanti finché senti allungare il petto.",
+    "Mantieni con il collo rilassato."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena"
+   ],
+   "progressione": "Gomiti più in alto",
+   "regressione": "Un braccio alla volta",
+   "precauzioni": "",
+   "riferimenti": [
+    "Ellenbecker2010",
+    "Cools2014"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "mani",
+    "props": [
+     "muro_davanti"
+    ],
+    "A": {
+     "s": 90,
+     "e": 90
+    },
+    "B": {
+     "t": -8,
+     "h": [
+      -20,
+      10
+     ],
+     "k": [
+      0,
+      10
+     ],
+     "s": 70,
+     "e": 90
+    }
+   }
+  },
+  {
+   "id": "isometria_extrarotazione",
+   "nome": "Rotazione esterna isometrica contro il muro",
+   "nome_en": "isometric external rotation wall",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "tendinopatia molto dolorosa (fase iniziale)"
+   ],
+   "obiettivo": "Attivare i rotatori esterni senza movimento, utile quando il movimento fa male.",
+   "esecuzione": [
+    "In piedi di fianco al muro, gomito piegato a 90° e attaccato al fianco.",
+    "Premi il dorso del polso contro il muro (o lo stipite) come per ruotare in fuori.",
+    "Spingi al 30-70% della forza, mantieni, rilassa."
+   ],
+   "dosaggio": {
+    "serie": 1,
+    "ripetizioni": 5,
+    "tenuta_s": 30,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Trattenere il respiro",
+    "Staccare il gomito"
+   ],
+   "progressione": "Più forza; passare all'elastico",
+   "regressione": "Meno forza, tenute più brevi",
+   "precauzioni": "Dolore durante l'esercizio fino a 4/10 accettabile se passa entro il giorno dopo.",
+   "riferimenti": [
+    "Littlewood2016",
+    "Kuhn2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "muro_davanti"
+    ],
+    "A": {
+     "s": [
+      0,
+      5
+     ],
+     "e": [
+      0,
+      90
+     ],
+     "ef": [
+      1,
+      0.7
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      5
+     ],
+     "e": [
+      0,
+      90
+     ],
+     "ef": [
+      1,
+      0.7
+     ]
+    }
+   }
+  },
+  {
+   "id": "isometria_abduzione",
+   "nome": "Abduzione isometrica contro il muro",
+   "nome_en": "isometric shoulder abduction wall",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)"
+   ],
+   "obiettivo": "Attivare il deltoide e la cuffia senza muovere la spalla.",
+   "esecuzione": [
+    "In piedi di fianco al muro, gomito piegato a 90°.",
+    "Spingi il gomito contro il muro verso l'esterno.",
+    "Mantieni e rilassa."
+   ],
+   "dosaggio": {
+    "serie": 1,
+    "ripetizioni": 5,
+    "tenuta_s": 30,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Inclinare il busto"
+   ],
+   "progressione": "Più forza",
+   "regressione": "Meno forza",
+   "precauzioni": "",
+   "riferimenti": [
+    "Littlewood2016",
+    "Kuhn2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "muro_davanti"
+    ],
+    "A": {
+     "s": [
+      0,
+      12
+     ],
+     "e": [
+      0,
+      90
+     ],
+     "ef": [
+      1,
+      0.4
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      12
+     ],
+     "e": [
+      0,
+      90
+     ],
+     "ef": [
+      1,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "id": "isometria_flessione",
+   "nome": "Flessione isometrica contro il muro",
+   "nome_en": "isometric shoulder flexion wall",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)"
+   ],
+   "obiettivo": "Attivare i flessori della spalla senza movimento.",
+   "esecuzione": [
+    "Di fronte al muro, gomito piegato a 90°, pugno contro il muro.",
+    "Spingi in avanti con il pugno.",
+    "Mantieni e rilassa."
+   ],
+   "dosaggio": {
+    "serie": 1,
+    "ripetizioni": 5,
+    "tenuta_s": 30,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Spostare il busto in avanti"
+   ],
+   "progressione": "Più forza",
+   "regressione": "Meno forza",
+   "precauzioni": "",
+   "riferimenti": [
+    "Littlewood2016"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "muro_davanti"
+    ],
+    "A": {
+     "s": [
+      0,
+      10
+     ],
+     "e": [
+      0,
+      90
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      10
+     ],
+     "e": [
+      0,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "id": "extrarotazione_elastico",
+   "nome": "Rotazione esterna con elastico (gomito al fianco)",
+   "nome_en": "resistance band external rotation",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "instabilità di spalla",
+    "artrosi di spalla",
+    "prevenzione nello sportivo overhead"
+   ],
+   "obiettivo": "Rinforzare infraspinato e piccolo rotondo.",
+   "esecuzione": [
+    "Elastico fissato alla maniglia della porta all'altezza del gomito, dal lato opposto.",
+    "Asciugamano arrotolato tra gomito e fianco, gomito a 90°.",
+    "Ruota l'avambraccio verso l'esterno in 2 secondi, torna in 3 secondi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Staccare il gomito dal fianco",
+    "Ruotare il busto",
+    "Polso piegato"
+   ],
+   "progressione": "Elastico più duro; poi a 90° di abduzione",
+   "regressione": "Elastico leggero o esercizio isometrico",
+   "precauzioni": "",
+   "riferimenti": [
+    "Reinold2004",
+    "Andersen2010",
+    "Hopewell2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:manoR>@25,95"
+    ],
+    "A": {
+     "s": [
+      0,
+      -5
+     ],
+     "e": [
+      0,
+      90
+     ],
+     "ef": [
+      1,
+      0.3
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      -5
+     ],
+     "e": [
+      0,
+      -60
+     ],
+     "ef": [
+      1,
+      0.8
+     ]
+    }
+   }
+  },
+  {
+   "id": "intrarotazione_elastico",
+   "nome": "Rotazione interna con elastico",
+   "nome_en": "resistance band internal rotation",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "instabilità di spalla",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "prevenzione nello sportivo overhead"
+   ],
+   "obiettivo": "Rinforzare il sottoscapolare.",
+   "esecuzione": [
+    "Elastico fissato alla porta dal lato del braccio che lavora, all'altezza del gomito.",
+    "Gomito a 90° vicino al fianco.",
+    "Porta la mano verso la pancia e torna piano."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Staccare il gomito dal fianco"
+   ],
+   "progressione": "Elastico più duro",
+   "regressione": "Elastico leggero",
+   "precauzioni": "",
+   "riferimenti": [
+    "Hopewell2021",
+    "Kuhn2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:manoR>@-45,95"
+    ],
+    "A": {
+     "s": [
+      0,
+      -5
+     ],
+     "e": [
+      0,
+      -50
+     ],
+     "ef": [
+      1,
+      0.8
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      -5
+     ],
+     "e": [
+      0,
+      90
+     ],
+     "ef": [
+      1,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "id": "extrarotazione_sul_fianco",
+   "nome": "Rotazione esterna sul fianco con bottiglia",
+   "nome_en": "side-lying external rotation",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "sul fianco",
+   "attrezzi": [
+    "bottiglia/peso",
+    "asciugamano",
+    "cuscino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "instabilità di spalla",
+    "discinesia scapolare",
+    "prevenzione nello sportivo overhead"
+   ],
+   "obiettivo": "Uno degli esercizi con la maggiore attivazione di infraspinato e piccolo rotondo.",
+   "esecuzione": [
+    "Sdraiati sul fianco sano, asciugamano arrotolato tra gomito e fianco, gomito a 90°.",
+    "Bottiglia d'acqua (0,5-1 kg) in mano, avambraccio appoggiato sulla pancia.",
+    "Ruota l'avambraccio verso il soffitto e scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ruotare il busto indietro",
+    "Staccare il gomito"
+   ],
+   "progressione": "Peso maggiore, discesa in 3-4 secondi",
+   "regressione": "Senza peso",
+   "precauzioni": "",
+   "riferimenti": [
+    "Reinold2004",
+    "Cools2007"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino",
+     "peso_R"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      160,
+      0
+     ],
+     "e": [
+      30,
+      -90
+     ],
+     "ef": [
+      1,
+      0.95
+     ]
+    },
+    "B": {
+     "t": 90,
+     "s": [
+      160,
+      0
+     ],
+     "e": [
+      30,
+      90
+     ],
+     "ef": [
+      1,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "extrarotazione_90_elastico",
+   "nome": "Rotazione esterna a 90° con elastico",
+   "nome_en": "90/90 external rotation resistance band",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico"
+   ],
+   "livello": 3,
+   "indicazioni": [
+    "prevenzione nello sportivo overhead",
+    "instabilità di spalla",
+    "ritorno allo sport"
+   ],
+   "obiettivo": "Rinforzare i rotatori esterni nella posizione del lancio.",
+   "esecuzione": [
+    "Braccio di lato a 90°, gomito a 90°, elastico fissato davanti all'altezza della spalla.",
+    "Ruota la mano verso l'alto fino a puntare il soffitto.",
+    "Torna lentamente in 3 secondi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Abbassare il gomito",
+    "Inarcare la schiena"
+   ],
+   "progressione": "Elastico più duro, velocità maggiore",
+   "regressione": "Rotazione esterna con gomito al fianco",
+   "precauzioni": "Solo senza dolore e con buona stabilità di spalla.",
+   "riferimenti": [
+    "Wilk2011",
+    "Reinold2004"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:manoR>@-20,110"
+    ],
+    "A": {
+     "s": [
+      0,
+      90
+     ],
+     "e": [
+      0,
+      90
+     ],
+     "ef": [
+      1,
+      0.3
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      90
+     ],
+     "e": [
+      0,
+      90
+     ],
+     "ef": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "full_can",
+   "nome": "Elevazione sul piano della scapola (full can)",
+   "nome_en": "full can scaption",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "bottiglia/peso"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "artrosi di spalla"
+   ],
+   "obiettivo": "Rinforzare sovraspinato e deltoide con il pollice in alto (meno dolore del 'barattolo vuoto').",
+   "esecuzione": [
+    "Braccia lungo i fianchi, pollici in alto.",
+    "Solleva le braccia in diagonale (30° in avanti rispetto al lato) fino all'altezza delle spalle.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Alzare le spalle verso le orecchie",
+    "Inclinare il busto all'indietro"
+   ],
+   "progressione": "Peso maggiore, salire oltre 90° se non c'è dolore",
+   "regressione": "Un braccio alla volta, senza peso",
+   "precauzioni": "",
+   "riferimenti": [
+    "Escamilla2009",
+    "Kuhn2009",
+    "Reinold2004"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "peso"
+    ],
+    "A": {
+     "s": [
+      8,
+      8
+     ],
+     "sf": [
+      1,
+      1
+     ]
+    },
+    "B": {
+     "s": [
+      90,
+      90
+     ],
+     "sf": [
+      0.85,
+      0.85
+     ]
+    }
+   }
+  },
+  {
+   "id": "abduzione_laterale",
+   "nome": "Abduzione di spalla in piedi",
+   "nome_en": "standing shoulder abduction",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "corpo libero",
+    "bottiglia/peso"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "artrosi di spalla",
+    "rigidità di spalla"
+   ],
+   "obiettivo": "Rinforzare il deltoide e recuperare l'elevazione laterale. Il programma lo conta e lo corregge con la webcam.",
+   "esecuzione": [
+    "Braccio lungo il fianco, gomito disteso.",
+    "Alzalo di lato fino all'altezza della spalla.",
+    "Riabbassalo piano."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Inclinare il busto di lato",
+    "Alzare la spalla verso l'orecchio",
+    "Piegare il gomito"
+   ],
+   "progressione": "Bottiglia d'acqua o elastico sotto il piede",
+   "regressione": "Ampiezza minore, sul piano della scapola",
+   "precauzioni": "",
+   "riferimenti": [
+    "Escamilla2009",
+    "Hopewell2021"
+   ],
+   "tracciamento": "shoulder_abduction",
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "s": [
+      5,
+      5
+     ]
+    },
+    "B": {
+     "s": [
+      5,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "id": "flessione_anteriore",
+   "nome": "Flessione anteriore di spalla",
+   "nome_en": "standing front raise shoulder flexion",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "bottiglia/peso"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "artrosi di spalla"
+   ],
+   "obiettivo": "Rinforzare deltoide anteriore e recuperare l'elevazione.",
+   "esecuzione": [
+    "Braccio lungo il fianco, pollice in alto.",
+    "Alza il braccio davanti a te fino all'altezza della spalla (o più su se non fa male).",
+    "Scendi piano."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena",
+    "Alzare la spalla"
+   ],
+   "progressione": "Peso maggiore, salire fino in alto",
+   "regressione": "Senza peso o da supino",
+   "precauzioni": "",
+   "riferimenti": [
+    "Escamilla2009",
+    "Hopewell2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "peso_R"
+    ],
+    "A": {
+     "s": [
+      0,
+      5
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "rematore_elastico",
+   "nome": "Rematore con elastico",
+   "nome_en": "resistance band row",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "discinesia scapolare",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)",
+    "postura con spalle in avanti"
+   ],
+   "obiettivo": "Rinforzare trapezio medio, romboidi e dorsale.",
+   "esecuzione": [
+    "Elastico fissato alla porta all'altezza della pancia, un capo per mano.",
+    "Tira i gomiti indietro vicino al corpo, avvicinando le scapole.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Alzare le spalle",
+    "Inarcare la schiena"
+   ],
+   "progressione": "Elastico più duro, un braccio alla volta",
+   "regressione": "Elastico leggero",
+   "precauzioni": "",
+   "riferimenti": [
+    "Escamilla2009",
+    "Andersen2010",
+    "Cools2014"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:manoR>@70,100"
+    ],
+    "A": {
+     "s": 80,
+     "e": 0
+    },
+    "B": {
+     "s": -15,
+     "e": 95
+    }
+   }
+  },
+  {
+   "id": "low_row",
+   "nome": "Low row (spinta indietro isometrica)",
+   "nome_en": "low row scapular exercise Kibler",
+   "distretto": "spalla",
+   "tipo": "controllo motorio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "tavolo"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)"
+   ],
+   "obiettivo": "Attivare trapezio inferiore e serrato nelle fasi iniziali, con braccio basso.",
+   "esecuzione": [
+    "In piedi accanto a un tavolo, mano appoggiata al bordo con braccio disteso.",
+    "Spingi la mano verso il basso e indietro contro il tavolo, stringendo la scapola verso la colonna.",
+    "Mantieni 5 secondi."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Alzare la spalla",
+    "Inclinare il busto"
+   ],
+   "progressione": "Contro elastico",
+   "regressione": "Senza spinta, solo scapola",
+   "precauzioni": "",
+   "riferimenti": [
+    "Kibler2008"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "s": [
+      0,
+      -5
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      -20
+     ]
+    }
+   }
+  },
+  {
+   "id": "lawnmower",
+   "nome": "Lawnmower (tosaerba)",
+   "nome_en": "lawnmower exercise scapula",
+   "distretto": "spalla",
+   "tipo": "controllo motorio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "corpo libero",
+    "elastico"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)"
+   ],
+   "obiettivo": "Allenare la catena gamba-tronco-scapola con un gesto funzionale.",
+   "esecuzione": [
+    "Gambe leggermente piegate, busto inclinato, mano davanti al ginocchio opposto.",
+    "Raddrizza busto e gambe ruotando, portando il gomito indietro come per avviare un tosaerba.",
+    "Stringi la scapola alla fine."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Movimento solo di braccio"
+   ],
+   "progressione": "Elastico sotto il piede opposto",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Kibler2008"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:manoR>piedeL"
+    ],
+    "A": {
+     "t": 40,
+     "h": 55,
+     "k": 30,
+     "s": [
+      0,
+      50
+     ],
+     "e": [
+      0,
+      0
+     ]
+    },
+    "B": {
+     "t": 0,
+     "h": 0,
+     "k": 0,
+     "s": [
+      0,
+      -20
+     ],
+     "e": [
+      0,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "robbery",
+   "nome": "Robbery (mani in alto)",
+   "nome_en": "robbery exercise scapula Kibler",
+   "distretto": "spalla",
+   "tipo": "controllo motorio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "corpo libero"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori"
+   ],
+   "obiettivo": "Attivare i retrattori della scapola e i rotatori esterni insieme.",
+   "esecuzione": [
+    "Braccia distese davanti, gomiti dritti.",
+    "Porta i gomiti indietro e in basso e ruota le mani in fuori, stringendo le scapole.",
+    "Mantieni 3 secondi e torna."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 3,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Alzare le spalle"
+   ],
+   "progressione": "Con elastico tra le mani",
+   "regressione": "Da seduto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Kibler2008"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "s": [
+      10,
+      10
+     ],
+     "e": [
+      0,
+      0
+     ],
+     "sf": [
+      0.4,
+      0.4
+     ],
+     "ef": [
+      0.4,
+      0.4
+     ]
+    },
+    "B": {
+     "s": [
+      35,
+      35
+     ],
+     "e": [
+      -110,
+      -110
+     ],
+     "ef": [
+      0.9,
+      0.9
+     ]
+    }
+   }
+  },
+  {
+   "id": "retrazione_scapolare",
+   "nome": "Avvicinamento delle scapole",
+   "nome_en": "scapular retraction squeeze",
+   "distretto": "spalla",
+   "tipo": "controllo motorio",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "discinesia scapolare",
+    "postura da ufficio",
+    "cervicalgia aspecifica"
+   ],
+   "obiettivo": "Imparare a controllare la posizione della scapola.",
+   "esecuzione": [
+    "Seduto con la schiena dritta, braccia rilassate.",
+    "Avvicina le scapole tra loro e verso il basso, senza alzare le spalle.",
+    "Mantieni 5 secondi."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "più volte al giorno"
+   },
+   "errori_comuni": [
+    "Alzare le spalle",
+    "Inarcare la schiena"
+   ],
+   "progressione": "In piedi con elastico (rematore)",
+   "regressione": "Con lo specchio come aiuto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Kibler2008",
+    "Cools2014"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      5,
+      5
+     ],
+     "e": [
+      30,
+      30
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      -15,
+      -15
+     ],
+     "e": [
+      30,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "id": "estensione_elastico",
+   "nome": "Estensione di spalla con elastico",
+   "nome_en": "resistance band shoulder extension",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "discinesia scapolare",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)"
+   ],
+   "obiettivo": "Rinforzare dorsale, deltoide posteriore e trapezio inferiore.",
+   "esecuzione": [
+    "Elastico fissato in alto alla porta, braccia distese davanti.",
+    "Porta le braccia tese indietro fino ai fianchi.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Piegare i gomiti",
+    "Inclinare il busto"
+   ],
+   "progressione": "Elastico più duro",
+   "regressione": "Elastico leggero",
+   "precauzioni": "",
+   "riferimenti": [
+    "Escamilla2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:manoR>@70,160"
+    ],
+    "A": {
+     "s": 80
+    },
+    "B": {
+     "s": -10
+    }
+   }
+  },
+  {
+   "id": "prono_T",
+   "nome": "Abduzione orizzontale da prono (T)",
+   "nome_en": "prone horizontal abduction external rotation T",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "prono",
+   "attrezzi": [
+    "letto",
+    "bottiglia/peso"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "prevenzione nello sportivo overhead"
+   ],
+   "obiettivo": "Rinforzare trapezio medio e inferiore con poco trapezio superiore.",
+   "esecuzione": [
+    "A pancia in giù sul bordo del letto, braccio che pende verso il pavimento, pollice in fuori.",
+    "Solleva il braccio teso di lato fino all'altezza del corpo.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Alzare la testa",
+    "Alzare la spalla verso l'orecchio"
+   ],
+   "progressione": "Bottiglia più pesante",
+   "regressione": "Senza peso",
+   "precauzioni": "",
+   "riferimenti": [
+    "Cools2007"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "peso_R"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      0,
+      90
+     ]
+    },
+    "appoggio": "tronco",
+    "B": {
+     "t": 90,
+     "s": [
+      0,
+      90
+     ],
+     "sf": [
+      1,
+      0.15
+     ],
+     "ef": [
+      1,
+      0.15
+     ]
+    }
+   }
+  },
+  {
+   "id": "prono_Y",
+   "nome": "Elevazione da prono (Y)",
+   "nome_en": "prone Y raise",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "prono",
+   "attrezzi": [
+    "corpo libero"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "prevenzione nello sportivo overhead"
+   ],
+   "obiettivo": "Rinforzare il trapezio inferiore.",
+   "esecuzione": [
+    "A pancia in giù, braccia distese sopra la testa a formare una Y, pollici in alto.",
+    "Solleva le braccia da terra di pochi centimetri.",
+    "Mantieni 3 secondi e scendi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 3,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena",
+    "Alzare la testa"
+   ],
+   "progressione": "Bottiglia in mano",
+   "regressione": "Un braccio alla volta",
+   "precauzioni": "",
+   "riferimenti": [
+    "Escamilla2009",
+    "Cools2014"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 90,
+     "s": 180,
+     "e": 0
+    },
+    "B": {
+     "t": 90,
+     "s": 200,
+     "e": 0
+    }
+   }
+  },
+  {
+   "id": "estensione_prono",
+   "nome": "Estensione di spalla da prono",
+   "nome_en": "prone shoulder extension",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "prono",
+   "attrezzi": [
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori"
+   ],
+   "obiettivo": "Rinforzare trapezio inferiore e deltoide posteriore.",
+   "esecuzione": [
+    "A pancia in giù sul bordo del letto, braccio che pende verso il pavimento.",
+    "Porta il braccio teso indietro verso il fianco.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Piegare il gomito",
+    "Ruotare il busto"
+   ],
+   "progressione": "Bottiglia in mano",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Cools2007"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "t": 90,
+     "s": [
+      0,
+      90
+     ]
+    },
+    "appoggio": "tronco",
+    "B": {
+     "t": 90,
+     "s": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "flessione_sul_fianco",
+   "nome": "Flessione anteriore sul fianco",
+   "nome_en": "side-lying forward flexion",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "sul fianco",
+   "attrezzi": [
+    "letto",
+    "bottiglia/peso"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori"
+   ],
+   "obiettivo": "Rinforzare il trapezio inferiore con poco trapezio superiore.",
+   "esecuzione": [
+    "Sdraiato sul fianco sano, braccio di sopra disteso lungo il fianco.",
+    "Porta il braccio teso in avanti e in alto fino sopra la testa.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ruotare il busto"
+   ],
+   "progressione": "Bottiglia in mano",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Cools2007"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      160,
+      0
+     ]
+    },
+    "B": {
+     "t": 90,
+     "s": [
+      160,
+      140
+     ]
+    }
+   }
+  },
+  {
+   "id": "push_up_plus_muro",
+   "nome": "Push-up plus al muro",
+   "nome_en": "wall push up plus serratus",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)"
+   ],
+   "obiettivo": "Rinforzare il dentato anteriore con poca attivazione del trapezio superiore.",
+   "esecuzione": [
+    "Mani al muro all'altezza delle spalle, braccia distese.",
+    "Piega i gomiti avvicinandoti al muro, poi spingi via.",
+    "Alla fine spingi ancora un po' allontanando le scapole (il 'plus')."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena",
+    "Alzare le spalle"
+   ],
+   "progressione": "Push-up plus sulle ginocchia",
+   "regressione": "Meno inclinato",
+   "precauzioni": "",
+   "riferimenti": [
+    "Ludewig2004"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "mani",
+    "props": [
+     "muro_davanti"
+    ],
+    "A": {
+     "t": 18,
+     "h": 18,
+     "s": 72,
+     "e": 0
+    },
+    "B": {
+     "t": 22,
+     "h": 22,
+     "s": 78,
+     "e": 95
+    }
+   }
+  },
+  {
+   "id": "push_up_plus_ginocchia",
+   "nome": "Push-up plus sulle ginocchia",
+   "nome_en": "knee push up plus",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in ginocchio",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 3,
+   "indicazioni": [
+    "discinesia scapolare",
+    "prevenzione nello sportivo overhead",
+    "ritorno allo sport"
+   ],
+   "obiettivo": "Rinforzare il dentato anteriore con carico maggiore.",
+   "esecuzione": [
+    "Mani a terra sotto le spalle, ginocchia appoggiate.",
+    "Piega i gomiti, risali e spingi ancora allontanando le scapole.",
+    "Tieni il corpo in linea."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Bacino che cade",
+    "Testa in avanti"
+   ],
+   "progressione": "Push-up plus completo",
+   "regressione": "Push-up plus al muro",
+   "precauzioni": "Non indicato con dolore al polso.",
+   "riferimenti": [
+    "Ludewig2004"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "mani",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 54,
+     "h": 0,
+     "k": 46,
+     "s": 54,
+     "e": 0
+    },
+    "B": {
+     "t": 70,
+     "h": 0,
+     "k": 30,
+     "s": 20,
+     "e": 109
+    }
+   }
+  },
+  {
+   "id": "punch_serrato_supino",
+   "nome": "Spinta verso il soffitto da supino",
+   "nome_en": "supine serratus punch",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "supino",
+   "attrezzi": [
+    "bottiglia/peso",
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)"
+   ],
+   "obiettivo": "Rinforzare il dentato anteriore in posizione scarica.",
+   "esecuzione": [
+    "Sdraiato sulla schiena, braccio verso il soffitto con gomito disteso, bottiglia in mano.",
+    "Spingi la mano ancora più verso il soffitto staccando la scapola dal letto.",
+    "Torna giù lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Piegare il gomito",
+    "Ruotare il busto"
+   ],
+   "progressione": "Peso maggiore",
+   "regressione": "Senza peso",
+   "precauzioni": "",
+   "riferimenti": [
+    "Ellenbecker2010",
+    "Escamilla2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "peso_R"
+    ],
+    "A": {
+     "t": 270,
+     "s": [
+      0,
+      90
+     ],
+     "e": 0,
+     "sf": [
+      1,
+      0.95
+     ]
+    },
+    "B": {
+     "t": 270,
+     "s": [
+      0,
+      90
+     ],
+     "sf": [
+      1,
+      1.1
+     ]
+    }
+   }
+  },
+  {
+   "id": "wall_slide",
+   "nome": "Scivolamento degli avambracci sul muro",
+   "nome_en": "wall slide serratus",
+   "distretto": "spalla",
+   "tipo": "controllo motorio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori"
+   ],
+   "obiettivo": "Elevare il braccio controllando la scapola (dentato e trapezio inferiore).",
+   "esecuzione": [
+    "Avambracci appoggiati al muro, gomiti all'altezza delle spalle.",
+    "Fai scivolare gli avambracci verso l'alto spingendo leggermente contro il muro.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Alzare le spalle",
+    "Inarcare la schiena"
+   ],
+   "progressione": "Con elastico intorno ai polsi",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Cools2014"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "mani",
+    "props": [
+     "muro_davanti"
+    ],
+    "A": {
+     "t": 8,
+     "h": 8,
+     "s": 80,
+     "e": 80
+    },
+    "B": {
+     "t": 8,
+     "h": 8,
+     "s": 150,
+     "e": 20
+    }
+   }
+  },
+  {
+   "id": "W_elastico",
+   "nome": "Rotazione esterna bilaterale con elastico (W)",
+   "nome_en": "bilateral external rotation band W exercise",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "postura con spalle in avanti"
+   ],
+   "obiettivo": "Rinforzare rotatori esterni e retrattori della scapola insieme.",
+   "esecuzione": [
+    "Gomiti piegati a 90° vicino ai fianchi, elastico tra le mani.",
+    "Apri le mani verso l'esterno avvicinando le scapole.",
+    "Torna piano."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Staccare i gomiti",
+    "Inarcare la schiena"
+   ],
+   "progressione": "Elastico più duro",
+   "regressione": "Elastico leggero",
+   "precauzioni": "",
+   "riferimenti": [
+    "Cools2014"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:manoR>manoL"
+    ],
+    "A": {
+     "s": [
+      -5,
+      -5
+     ],
+     "e": [
+      90,
+      90
+     ],
+     "ef": [
+      0.3,
+      0.3
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      0
+     ],
+     "e": [
+      150,
+      150
+     ],
+     "ef": [
+      0.8,
+      0.8
+     ]
+    }
+   }
+  },
+  {
+   "id": "pull_apart_elastico",
+   "nome": "Apertura orizzontale con elastico",
+   "nome_en": "band pull apart horizontal abduction",
+   "distretto": "spalla",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "discinesia scapolare",
+    "dolore di spalla subacromiale / tendinopatia della cuffia dei rotatori",
+    "prevenzione nello sportivo overhead"
+   ],
+   "obiettivo": "Rinforzare deltoide posteriore, trapezio medio e romboidi.",
+   "esecuzione": [
+    "Braccia distese davanti all'altezza delle spalle, elastico tra le mani.",
+    "Apri le braccia di lato tendendo l'elastico.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Alzare le spalle",
+    "Piegare i gomiti"
+   ],
+   "progressione": "Elastico più duro",
+   "regressione": "Elastico più lungo",
+   "precauzioni": "",
+   "riferimenti": [
+    "Escamilla2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:manoR>manoL"
+    ],
+    "A": {
+     "s": [
+      85,
+      85
+     ],
+     "sf": [
+      0.3,
+      0.3
+     ],
+     "ef": [
+      0.3,
+      0.3
+     ]
+    },
+    "B": {
+     "s": [
+      90,
+      90
+     ],
+     "sf": [
+      1,
+      1
+     ],
+     "ef": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "chin_tuck_seduto",
+   "nome": "Retrazione del mento (chin tuck) da seduto",
+   "nome_en": "seated chin tuck",
+   "distretto": "collo",
+   "tipo": "controllo motorio",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "cervicalgia aspecifica",
+    "cefalea cervicogenica",
+    "postura da ufficio"
+   ],
+   "obiettivo": "Attivare i flessori profondi del collo e ridurre la postura con testa in avanti.",
+   "esecuzione": [
+    "Seduto con la schiena dritta, sguardo in avanti.",
+    "Porta il mento indietro come per fare il 'doppio mento', senza abbassare lo sguardo.",
+    "Mantieni 5 secondi e rilassa."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "più volte al giorno"
+   },
+   "errori_comuni": [
+    "Inclinare la testa in basso",
+    "Alzare le spalle"
+   ],
+   "progressione": "Da supino contro gravità",
+   "regressione": "Con il dito sul mento come guida",
+   "precauzioni": "",
+   "riferimenti": [
+    "Falla2007",
+    "Blanpied2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "n": -10,
+     "s": 5,
+     "e": 40
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "n": 12,
+     "s": 5,
+     "e": 40
+    }
+   }
+  },
+  {
+   "id": "flessori_profondi_supino",
+   "nome": "Flessione cranio-cervicale da supino",
+   "nome_en": "craniocervical flexion exercise supine",
+   "distretto": "collo",
+   "tipo": "controllo motorio",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "cervicalgia aspecifica",
+    "cefalea cervicogenica"
+   ],
+   "obiettivo": "Allenare la resistenza dei flessori profondi del collo (protocollo di Jull).",
+   "esecuzione": [
+    "Supino, ginocchia piegate, asciugamano piegato sotto la testa.",
+    "Fai un piccolo 'sì' con la testa, come per annuire, senza sollevarla.",
+    "Mantieni 10 secondi respirando normalmente."
+   ],
+   "dosaggio": {
+    "serie": 1,
+    "ripetizioni": 10,
+    "tenuta_s": 10,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare la testa",
+    "Usare i muscoli superficiali (sternocleidomastoideo)"
+   ],
+   "progressione": "Tenute più lunghe; sollevare la testa di 1 cm",
+   "regressione": "Tenute più brevi",
+   "precauzioni": "",
+   "riferimenti": [
+    "Jull2002",
+    "Blanpied2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "cuscino"
+    ],
+    "A": {
+     "t": 270,
+     "h": 45,
+     "k": 95
+    },
+    "B": {
+     "t": 270,
+     "h": 45,
+     "k": 95,
+     "n": 15
+    }
+   }
+  },
+  {
+   "id": "rotazione_cervicale",
+   "nome": "Rotazione attiva del collo",
+   "nome_en": "active cervical rotation",
+   "distretto": "collo",
+   "tipo": "mobilità",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "cervicalgia aspecifica",
+    "postura da ufficio",
+    "rigidità cervicale"
+   ],
+   "obiettivo": "Mantenere e recuperare la rotazione del collo.",
+   "esecuzione": [
+    "Seduto con la schiena dritta.",
+    "Gira la testa lentamente da un lato fino a sentire un leggero allungamento, poi dall'altro.",
+    "Mantieni qualche secondo per lato."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 3,
+    "frequenza": "più volte al giorno"
+   },
+   "errori_comuni": [
+    "Ruotare anche il busto",
+    "Inclinare la testa"
+   ],
+   "progressione": "Leggera pressione della mano a fine movimento",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "Fermarsi se compaiono vertigini, disturbi della vista o formicolii.",
+   "riferimenti": [
+    "Blanpied2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "h": [
+      0,
+      0
+     ],
+     "hf": [
+      0.12,
+      0.12
+     ],
+     "s": [
+      8,
+      8
+     ]
+    },
+    "B": {
+     "h": [
+      0,
+      0
+     ],
+     "hf": [
+      0.12,
+      0.12
+     ],
+     "s": [
+      8,
+      8
+     ],
+     "n": 0
+    }
+   }
+  },
+  {
+   "id": "inclinazione_laterale_collo",
+   "nome": "Inclinazione laterale del collo",
+   "nome_en": "neck side bend lateral flexion stretch",
+   "distretto": "collo",
+   "tipo": "stretching",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "cervicalgia aspecifica",
+    "postura da ufficio"
+   ],
+   "obiettivo": "Allungare trapezio superiore e scaleni.",
+   "esecuzione": [
+    "Seduto, spalle rilassate.",
+    "Porta l'orecchio verso la spalla senza alzarla.",
+    "Mantieni l'allungamento e cambia lato."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 5,
+    "tenuta_s": 20,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Alzare la spalla verso l'orecchio",
+    "Ruotare la testa"
+   ],
+   "progressione": "Mano sulla testa per accompagnare",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Blanpied2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "hf": [
+      0.12,
+      0.12
+     ],
+     "s": [
+      8,
+      8
+     ]
+    },
+    "B": {
+     "hf": [
+      0.12,
+      0.12
+     ],
+     "s": [
+      8,
+      8
+     ],
+     "n": -30
+    }
+   }
+  },
+  {
+   "id": "stretching_trapezio",
+   "nome": "Allungamento del trapezio superiore",
+   "nome_en": "upper trapezius stretch",
+   "distretto": "collo",
+   "tipo": "stretching",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "cervicalgia aspecifica",
+    "cefalea cervicogenica",
+    "postura da ufficio"
+   ],
+   "obiettivo": "Ridurre la tensione del trapezio superiore.",
+   "esecuzione": [
+    "Seduto, tieni il bordo della sedia con la mano del lato da allungare.",
+    "Inclina la testa dal lato opposto e ruotala leggermente in basso.",
+    "Con l'altra mano accompagna la testa senza tirare."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 3,
+    "tenuta_s": 30,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Tirare forte con la mano"
+   ],
+   "progressione": "Tenute più lunghe",
+   "regressione": "Senza la mano",
+   "precauzioni": "",
+   "riferimenti": [
+    "Blanpied2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "hf": [
+      0.12,
+      0.12
+     ],
+     "s": [
+      8,
+      150
+     ],
+     "e": [
+      0,
+      100
+     ]
+    },
+    "B": {
+     "hf": [
+      0.12,
+      0.12
+     ],
+     "s": [
+      8,
+      150
+     ],
+     "e": [
+      0,
+      110
+     ],
+     "n": 30
+    }
+   }
+  },
+  {
+   "id": "isometria_cervicale",
+   "nome": "Isometria del collo con la mano",
+   "nome_en": "neck isometric exercise",
+   "distretto": "collo",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "cervicalgia aspecifica",
+    "cefalea cervicogenica"
+   ],
+   "obiettivo": "Rinforzare i muscoli del collo senza movimento.",
+   "esecuzione": [
+    "Seduto, appoggia il palmo sulla fronte.",
+    "Spingi la testa contro la mano senza muoverla (poi dietro e di lato).",
+    "Spingi al 30-50% della forza, mantieni e rilassa."
+   ],
+   "dosaggio": {
+    "serie": 1,
+    "ripetizioni": 5,
+    "tenuta_s": 10,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Trattenere il respiro",
+    "Muovere la testa"
+   ],
+   "progressione": "Contro elastico",
+   "regressione": "Forza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Blanpied2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      5,
+      120
+     ],
+     "e": [
+      30,
+      135
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      5,
+      120
+     ],
+     "e": [
+      30,
+      135
+     ]
+    }
+   }
+  },
+  {
+   "id": "estensione_toracica_sedia",
+   "nome": "Estensione del dorso sullo schienale",
+   "nome_en": "seated thoracic extension over chair",
+   "distretto": "dorso",
+   "tipo": "mobilità",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "postura da ufficio",
+    "cervicalgia aspecifica",
+    "rigidità dorsale (ipercifosi)"
+   ],
+   "obiettivo": "Mobilizzare la colonna dorsale in estensione.",
+   "esecuzione": [
+    "Seduto con la schiena contro lo schienale, mani dietro la testa.",
+    "Piega all'indietro la parte alta della schiena sopra lo schienale.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 3,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Inarcare la zona lombare"
+   ],
+   "progressione": "Con asciugamano arrotolato più in alto",
+   "regressione": "Senza mani dietro la testa",
+   "precauzioni": "",
+   "riferimenti": [
+    "Blanpied2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": 150,
+     "e": 150
+    },
+    "B": {
+     "t": -20,
+     "h": 70,
+     "k": 90,
+     "s": 170,
+     "e": 150
+    }
+   }
+  },
+  {
+   "id": "open_book",
+   "nome": "Rotazione del dorso sul fianco (libro aperto)",
+   "nome_en": "open book thoracic rotation",
+   "distretto": "dorso",
+   "tipo": "mobilità",
+   "posizione": "sul fianco",
+   "attrezzi": [
+    "tappetino",
+    "cuscino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "postura da ufficio",
+    "lombalgia aspecifica",
+    "rigidità dorsale"
+   ],
+   "obiettivo": "Recuperare la rotazione della colonna dorsale.",
+   "esecuzione": [
+    "Sdraiato sul fianco, anche e ginocchia piegate a 90°, braccia distese davanti.",
+    "Apri il braccio di sopra come un libro, ruotando il busto e seguendo la mano con lo sguardo.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 3,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Staccare le ginocchia"
+   ],
+   "progressione": "Tenere più a lungo in apertura",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "George2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino",
+     "cuscino"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      90,
+      90
+     ],
+     "sf": [
+      0.3,
+      0.3
+     ],
+     "hf": [
+      0.5,
+      0.5
+     ],
+     "kf": [
+      0.6,
+      0.6
+     ]
+    },
+    "B": {
+     "t": 90,
+     "s": [
+      90,
+      140
+     ],
+     "sf": [
+      0.3,
+      1
+     ],
+     "hf": [
+      0.5,
+      0.5
+     ],
+     "kf": [
+      0.6,
+      0.6
+     ]
+    }
+   }
+  },
+  {
+   "id": "gatto_cammello",
+   "nome": "Gatto-cammello",
+   "nome_en": "cat camel exercise",
+   "distretto": "lombare",
+   "tipo": "mobilità",
+   "posizione": "quadrupedia",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "lombalgia cronica",
+    "postura da ufficio"
+   ],
+   "obiettivo": "Muovere la colonna in flessione ed estensione senza carico.",
+   "esecuzione": [
+    "A quattro zampe, mani sotto le spalle e ginocchia sotto le anche.",
+    "Inarca la schiena verso l'alto abbassando la testa (gatto).",
+    "Poi abbassa la pancia e alza lo sguardo (cammello)."
+   ],
+   "dosaggio": {
+    "serie": 1,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Movimento troppo rapido",
+    "Piegare i gomiti"
+   ],
+   "progressione": "Più lentamente, respirando",
+   "regressione": "Da seduto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Hayden2021",
+    "George2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 82,
+     "h": 82,
+     "k": 90,
+     "s": 98,
+     "n": 30
+    },
+    "B": {
+     "t": 97,
+     "h": 97,
+     "k": 90,
+     "s": 83,
+     "n": -25
+    }
+   }
+  },
+  {
+   "id": "tilt_pelvico",
+   "nome": "Basculamento del bacino da supino",
+   "nome_en": "supine pelvic tilt",
+   "distretto": "lombare",
+   "tipo": "controllo motorio",
+   "posizione": "supino",
+   "attrezzi": [
+    "tappetino",
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "lombalgia cronica",
+    "gravidanza / post partum"
+   ],
+   "obiettivo": "Imparare a muovere il bacino e attivare gli addominali profondi.",
+   "esecuzione": [
+    "Supino con le ginocchia piegate e i piedi appoggiati.",
+    "Schiaccia la zona lombare contro il pavimento ruotando il bacino indietro.",
+    "Mantieni 5 secondi e rilassa."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare il bacino",
+    "Trattenere il respiro"
+   ],
+   "progressione": "Con marcia delle gambe",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "George2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 270,
+     "h": 50,
+     "k": 100
+    },
+    "B": {
+     "t": 268,
+     "h": 55,
+     "k": 100
+    }
+   }
+  },
+  {
+   "id": "ginocchia_al_petto",
+   "nome": "Ginocchia al petto",
+   "nome_en": "double knee to chest stretch",
+   "distretto": "lombare",
+   "tipo": "stretching",
+   "posizione": "supino",
+   "attrezzi": [
+    "tappetino",
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "lombalgia cronica",
+    "stenosi lombare"
+   ],
+   "obiettivo": "Allungare la zona lombare e ridurre la rigidità mattutina.",
+   "esecuzione": [
+    "Supino, porta un ginocchio poi l'altro verso il petto.",
+    "Abbraccia le ginocchia e tirale dolcemente.",
+    "Mantieni respirando."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 5,
+    "tenuta_s": 20,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare la testa"
+   ],
+   "progressione": "Tenute più lunghe",
+   "regressione": "Un ginocchio alla volta",
+   "precauzioni": "Dopo protesi d'anca rispettare i limiti di flessione.",
+   "riferimenti": [
+    "George2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 270,
+     "h": 50,
+     "k": 100
+    },
+    "B": {
+     "t": 270,
+     "h": 120,
+     "k": 130,
+     "s": 60,
+     "e": 40
+    }
+   }
+  },
+  {
+   "id": "rotazione_lombare_supino",
+   "nome": "Rotazione delle ginocchia da supino",
+   "nome_en": "supine lumbar rotation knee rocking",
+   "distretto": "lombare",
+   "tipo": "mobilità",
+   "posizione": "supino",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "lombalgia cronica"
+   ],
+   "obiettivo": "Mobilizzare la colonna lombare in rotazione.",
+   "esecuzione": [
+    "Supino con ginocchia piegate e unite, braccia aperte.",
+    "Lascia cadere le ginocchia da un lato senza staccare le spalle.",
+    "Torna al centro e vai dall'altro lato."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Staccare le spalle"
+   ],
+   "progressione": "Ampiezza maggiore",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "George2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      90,
+      90
+     ],
+     "hf": [
+      0.4,
+      0.4
+     ],
+     "kf": [
+      0.4,
+      0.4
+     ]
+    },
+    "B": {
+     "t": 90,
+     "s": [
+      90,
+      90
+     ],
+     "h": [
+      35,
+      -35
+     ],
+     "hf": [
+      0.9,
+      0.9
+     ],
+     "kf": [
+      0.4,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "id": "estensione_da_prono",
+   "nome": "Estensione da prono (press-up)",
+   "nome_en": "prone press up McKenzie extension",
+   "distretto": "lombare",
+   "tipo": "mobilità",
+   "posizione": "prono",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "lombalgia con preferenza in estensione"
+   ],
+   "obiettivo": "Ridurre il dolore lombare nei pazienti che migliorano con l'estensione.",
+   "esecuzione": [
+    "A pancia in giù, mani sotto le spalle.",
+    "Spingi con le braccia sollevando il busto, il bacino resta appoggiato.",
+    "Mantieni 2 secondi e scendi."
+   ],
+   "dosaggio": {
+    "serie": 1,
+    "ripetizioni": 10,
+    "tenuta_s": 2,
+    "frequenza": "più volte al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare il bacino",
+    "Contrarre i glutei"
+   ],
+   "progressione": "Tenere più a lungo in alto",
+   "regressione": "Appoggio sui gomiti",
+   "precauzioni": "Interrompere se il dolore scende nella gamba.",
+   "riferimenti": [
+    "George2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "mani",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 90,
+     "s": 220,
+     "e": -100
+    },
+    "B": {
+     "t": 62,
+     "h": -28,
+     "s": 62,
+     "e": 0
+    }
+   }
+  },
+  {
+   "id": "bird_dog",
+   "nome": "Bird dog (braccio e gamba opposti)",
+   "nome_en": "bird dog exercise",
+   "distretto": "lombare",
+   "tipo": "controllo motorio",
+   "posizione": "quadrupedia",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "lombalgia cronica",
+    "decondizionamento"
+   ],
+   "obiettivo": "Stabilità del tronco con buona attivazione dei paravertebrali e poco carico sulla colonna.",
+   "esecuzione": [
+    "A quattro zampe, schiena neutra.",
+    "Distendi un braccio in avanti e la gamba opposta indietro, senza ruotare il bacino.",
+    "Mantieni 5 secondi e cambia lato."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 8,
+    "tenuta_s": 5,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ruotare il bacino",
+    "Inarcare la schiena"
+   ],
+   "progressione": "Tenute più lunghe, cerchi con la mano",
+   "regressione": "Solo gamba o solo braccio",
+   "precauzioni": "",
+   "riferimenti": [
+    "Ekstrom2007",
+    "Hayden2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 90,
+     "h": 90,
+     "k": 90,
+     "s": 90
+    },
+    "B": {
+     "t": 90,
+     "h": [
+      90,
+      0
+     ],
+     "k": [
+      90,
+      0
+     ],
+     "s": [
+      180,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "id": "dead_bug",
+   "nome": "Dead bug",
+   "nome_en": "dead bug exercise",
+   "distretto": "lombare",
+   "tipo": "controllo motorio",
+   "posizione": "supino",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "lombalgia cronica",
+    "decondizionamento"
+   ],
+   "obiettivo": "Controllo degli addominali profondi mentre si muovono gli arti.",
+   "esecuzione": [
+    "Supino, anche e ginocchia a 90°, braccia verso il soffitto.",
+    "Distendi lentamente una gamba e il braccio opposto senza inarcare la schiena.",
+    "Torna e cambia lato."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 8,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Inarcare la zona lombare"
+   ],
+   "progressione": "Gamba più vicina al pavimento",
+   "regressione": "Muovere solo le gambe",
+   "precauzioni": "",
+   "riferimenti": [
+    "Hayden2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 270,
+     "h": 90,
+     "k": 90,
+     "s": 90
+    },
+    "B": {
+     "t": 270,
+     "h": [
+      90,
+      15
+     ],
+     "k": [
+      90,
+      5
+     ],
+     "s": [
+      170,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "id": "ponte_glutei",
+   "nome": "Ponte per i glutei",
+   "nome_en": "glute bridge",
+   "distretto": "lombare",
+   "tipo": "rinforzo",
+   "posizione": "supino",
+   "attrezzi": [
+    "tappetino",
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "artrosi d'anca",
+    "artrosi di ginocchio",
+    "dolore femoro-rotuleo",
+    "tendinopatia glutea",
+    "dopo allettamento / ricovero"
+   ],
+   "obiettivo": "Rinforzare glutei e muscoli della schiena.",
+   "esecuzione": [
+    "Supino, ginocchia piegate, piedi appoggiati alla larghezza delle anche.",
+    "Solleva il bacino fino ad allineare spalle, anche e ginocchia.",
+    "Mantieni 3 secondi e scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 3,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena",
+    "Ginocchia che si aprono o chiudono"
+   ],
+   "progressione": "Ponte su una gamba",
+   "regressione": "Sollevare meno",
+   "precauzioni": "",
+   "riferimenti": [
+    "Ekstrom2007",
+    "Distefano2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 270,
+     "h": 55,
+     "k": 115
+    },
+    "B": {
+     "t": 248,
+     "h": 12,
+     "k": 110
+    }
+   }
+  },
+  {
+   "id": "plank_laterale_ginocchia",
+   "nome": "Plank laterale sulle ginocchia",
+   "nome_en": "side plank from knees",
+   "distretto": "lombare",
+   "tipo": "rinforzo",
+   "posizione": "sul fianco",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "lombalgia cronica",
+    "tendinopatia glutea"
+   ],
+   "obiettivo": "Rinforzare il quadrato dei lombi, gli obliqui e il medio gluteo.",
+   "esecuzione": [
+    "Sul fianco, appoggiato sull'avambraccio con il gomito sotto la spalla, ginocchia piegate.",
+    "Solleva il bacino fino ad allineare il corpo.",
+    "Mantieni e scendi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 5,
+    "tenuta_s": 10,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Bacino che cade indietro",
+    "Spalla che sale"
+   ],
+   "progressione": "Plank laterale sui piedi",
+   "regressione": "Tenute più brevi",
+   "precauzioni": "Dolore di spalla: ridurre il tempo.",
+   "riferimenti": [
+    "Ekstrom2007"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      90,
+      0
+     ],
+     "e": [
+      0,
+      0
+     ],
+     "ef": [
+      0.2,
+      1
+     ]
+    },
+    "B": {
+     "t": 72,
+     "s": [
+      72,
+      0
+     ],
+     "e": [
+      0,
+      0
+     ],
+     "ef": [
+      0.2,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": "curl_up",
+   "nome": "Curl-up (McGill)",
+   "nome_en": "McGill curl up",
+   "distretto": "lombare",
+   "tipo": "rinforzo",
+   "posizione": "supino",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "lombalgia cronica",
+    "decondizionamento"
+   ],
+   "obiettivo": "Rinforzare gli addominali con poco carico sulla colonna lombare.",
+   "esecuzione": [
+    "Supino, una gamba piegata e una distesa, mani sotto la zona lombare.",
+    "Solleva di pochi centimetri testa e spalle tenendo il collo fermo.",
+    "Mantieni 8-10 secondi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 6,
+    "tenuta_s": 10,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Piegare il collo",
+    "Appiattire la schiena"
+   ],
+   "progressione": "Tenute più lunghe",
+   "regressione": "Solo attivazione senza sollevare",
+   "precauzioni": "",
+   "riferimenti": [
+    "Hayden2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 270,
+     "h": [
+      50,
+      0
+     ],
+     "k": [
+      100,
+      0
+     ],
+     "s": 10,
+     "e": 20
+    },
+    "B": {
+     "t": 258,
+     "h": [
+      38,
+      -12
+     ],
+     "k": [
+      100,
+      0
+     ],
+     "s": 10,
+     "e": 20
+    }
+   }
+  },
+  {
+   "id": "stretching_ischiocrurali",
+   "nome": "Allungamento dei muscoli posteriori della coscia",
+   "nome_en": "supine hamstring stretch with towel",
+   "distretto": "anca",
+   "tipo": "stretching",
+   "posizione": "supino",
+   "attrezzi": [
+    "asciugamano",
+    "tappetino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "artrosi di ginocchio",
+    "decondizionamento"
+   ],
+   "obiettivo": "Allungare gli ischiocrurali.",
+   "esecuzione": [
+    "Supino, asciugamano intorno alla pianta del piede.",
+    "Solleva la gamba tesa tirando l'asciugamano fino a sentire l'allungamento dietro la coscia.",
+    "Mantieni e cambia gamba."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Piegare il ginocchio",
+    "Sollevare il bacino"
+   ],
+   "progressione": "Tenute più lunghe",
+   "regressione": "Gamba meno alta",
+   "precauzioni": "Se compaiono formicolii nella gamba ridurre l'ampiezza.",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino",
+     "cinghia:manoR>punta_R"
+    ],
+    "A": {
+     "t": 270,
+     "h": [
+      0,
+      30
+     ],
+     "s": [
+      0,
+      60
+     ],
+     "e": [
+      0,
+      30
+     ]
+    },
+    "B": {
+     "t": 270,
+     "h": [
+      0,
+      75
+     ],
+     "s": [
+      0,
+      75
+     ],
+     "e": [
+      0,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "id": "stretching_flessori_anca",
+   "nome": "Allungamento dei flessori dell'anca in ginocchio",
+   "nome_en": "half kneeling hip flexor stretch",
+   "distretto": "anca",
+   "tipo": "stretching",
+   "posizione": "in ginocchio",
+   "attrezzi": [
+    "cuscino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "artrosi d'anca",
+    "postura da ufficio"
+   ],
+   "obiettivo": "Allungare ileopsoas e retto femorale.",
+   "esecuzione": [
+    "In ginocchio su un cuscino, l'altra gamba davanti con il piede appoggiato.",
+    "Contrai il gluteo e porta il bacino in avanti senza inarcare la schiena.",
+    "Mantieni e cambia lato."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena"
+   ],
+   "progressione": "Braccio in alto",
+   "regressione": "Con appoggio alla sedia",
+   "precauzioni": "",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {
+     "h": [
+      90,
+      -10
+     ],
+     "k": [
+      90,
+      80
+     ]
+    },
+    "B": {
+     "h": [
+      70,
+      -30
+     ],
+     "k": [
+      70,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "id": "clamshell",
+   "nome": "Conchiglia (clamshell)",
+   "nome_en": "clamshell exercise",
+   "distretto": "anca",
+   "tipo": "rinforzo",
+   "posizione": "sul fianco",
+   "attrezzi": [
+    "tappetino",
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "tendinopatia glutea",
+    "artrosi d'anca",
+    "dolore femoro-rotuleo",
+    "lombalgia aspecifica"
+   ],
+   "obiettivo": "Rinforzare il medio gluteo e i rotatori esterni dell'anca.",
+   "esecuzione": [
+    "Sul fianco, anche a 45° e ginocchia a 90°, piedi uniti.",
+    "Apri il ginocchio di sopra senza ruotare il bacino indietro.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ruotare il bacino indietro",
+    "Staccare i piedi"
+   ],
+   "progressione": "Elastico sopra le ginocchia",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Distefano2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      160,
+      0
+     ],
+     "e": [
+      30,
+      60
+     ],
+     "hf": [
+      0.4,
+      0.4
+     ],
+     "kf": [
+      0.5,
+      0.5
+     ]
+    },
+    "B": {
+     "t": 90,
+     "s": [
+      160,
+      0
+     ],
+     "e": [
+      30,
+      60
+     ],
+     "h": [
+      0,
+      50
+     ],
+     "hf": [
+      0.4,
+      0.6
+     ],
+     "kf": [
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  {
+   "id": "abduzione_anca_fianco",
+   "nome": "Abduzione dell'anca sul fianco",
+   "nome_en": "side lying hip abduction",
+   "distretto": "anca",
+   "tipo": "rinforzo",
+   "posizione": "sul fianco",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "tendinopatia glutea",
+    "artrosi d'anca",
+    "dolore femoro-rotuleo",
+    "post protesi d'anca"
+   ],
+   "obiettivo": "Rinforzare il medio gluteo, uno degli esercizi con maggiore attivazione.",
+   "esecuzione": [
+    "Sul fianco, gamba di sotto piegata, gamba di sopra tesa in linea con il corpo.",
+    "Solleva la gamba tesa con la punta del piede in avanti.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Portare la gamba in avanti",
+    "Ruotare il bacino"
+   ],
+   "progressione": "Cavigliera o elastico",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "Dopo protesi d'anca: solo se concesso, con cuscino tra le gambe all'inizio.",
+   "riferimenti": [
+    "Distefano2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 90,
+     "s": [
+      160,
+      0
+     ],
+     "e": [
+      30,
+      0
+     ]
+    },
+    "B": {
+     "t": 90,
+     "s": [
+      160,
+      0
+     ],
+     "e": [
+      30,
+      0
+     ],
+     "h": [
+      0,
+      35
+     ]
+    }
+   }
+  },
+  {
+   "id": "abduzione_anca_in_piedi",
+   "nome": "Abduzione dell'anca in piedi",
+   "nome_en": "standing hip abduction",
+   "distretto": "anca",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "sedia",
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "artrosi d'anca",
+    "post protesi d'anca",
+    "tendinopatia glutea",
+    "prevenzione delle cadute (anziani)"
+   ],
+   "obiettivo": "Rinforzare il medio gluteo in carico, con appoggio alla sedia.",
+   "esecuzione": [
+    "In piedi, mani sullo schienale di una sedia.",
+    "Porta la gamba tesa di lato senza inclinare il busto.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Inclinare il busto",
+    "Ruotare il piede in fuori"
+   ],
+   "progressione": "Elastico alle caviglie",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Cibulka2017",
+    "Campbell1997"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "s": [
+      10,
+      10
+     ]
+    },
+    "B": {
+     "s": [
+      10,
+      10
+     ],
+     "h": [
+      0,
+      30
+     ],
+     "t": 4
+    }
+   }
+  },
+  {
+   "id": "estensione_anca_in_piedi",
+   "nome": "Estensione dell'anca in piedi",
+   "nome_en": "standing hip extension",
+   "distretto": "anca",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "sedia",
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "artrosi d'anca",
+    "post protesi d'anca",
+    "lombalgia aspecifica",
+    "prevenzione delle cadute (anziani)"
+   ],
+   "obiettivo": "Rinforzare il grande gluteo.",
+   "esecuzione": [
+    "In piedi con le mani sullo schienale di una sedia.",
+    "Porta la gamba tesa indietro senza inarcare la schiena.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena",
+    "Piegare il busto in avanti"
+   ],
+   "progressione": "Elastico alle caviglie",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Cibulka2017",
+    "Campbell1997"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tavolo"
+    ],
+    "A": {
+     "t": 5,
+     "h": 5,
+     "s": [
+      55,
+      55
+     ]
+    },
+    "B": {
+     "t": 8,
+     "h": [
+      8,
+      -22
+     ],
+     "s": [
+      55,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "id": "ponte_monopodalico",
+   "nome": "Ponte su una gamba",
+   "nome_en": "single leg bridge",
+   "distretto": "anca",
+   "tipo": "rinforzo",
+   "posizione": "supino",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 3,
+   "indicazioni": [
+    "tendinopatia glutea",
+    "dolore femoro-rotuleo",
+    "lombalgia aspecifica",
+    "post ricostruzione LCA (fase avanzata)"
+   ],
+   "obiettivo": "Rinforzare grande e medio gluteo con carico maggiore.",
+   "esecuzione": [
+    "Supino, un piede appoggiato e l'altra gamba distesa in alto.",
+    "Solleva il bacino spingendo con il tallone, senza farlo cadere di lato.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Bacino che ruota",
+    "Inarcare la schiena"
+   ],
+   "progressione": "Piede su un rialzo",
+   "regressione": "Ponte a due gambe",
+   "precauzioni": "",
+   "riferimenti": [
+    "Distefano2009",
+    "Ekstrom2007"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 270,
+     "h": [
+      60,
+      55
+     ],
+     "k": [
+      0,
+      115
+     ]
+    },
+    "B": {
+     "t": 248,
+     "h": [
+      0,
+      12
+     ],
+     "k": [
+      0,
+      110
+     ]
+    }
+   }
+  },
+  {
+   "id": "stretching_piriforme",
+   "nome": "Allungamento del piriforme (figura 4)",
+   "nome_en": "supine piriformis stretch figure 4",
+   "distretto": "anca",
+   "tipo": "stretching",
+   "posizione": "supino",
+   "attrezzi": [
+    "tappetino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "lombalgia aspecifica",
+    "dolore gluteo profondo",
+    "artrosi d'anca"
+   ],
+   "obiettivo": "Allungare i rotatori esterni dell'anca.",
+   "esecuzione": [
+    "Supino, appoggia la caviglia sul ginocchio opposto.",
+    "Tira verso il petto la coscia della gamba di sotto.",
+    "Mantieni e cambia lato."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare la testa"
+   ],
+   "progressione": "Tenute più lunghe",
+   "regressione": "Senza tirare, solo il peso della gamba",
+   "precauzioni": "Evitare dopo protesi d'anca.",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino"
+    ],
+    "A": {
+     "t": 270,
+     "h": [
+      50,
+      60
+     ],
+     "k": [
+      100,
+      120
+     ]
+    },
+    "B": {
+     "t": 270,
+     "h": [
+      95,
+      80
+     ],
+     "k": [
+      95,
+      120
+     ],
+     "s": 50,
+     "e": 60
+    }
+   }
+  },
+  {
+   "id": "abduzione_anca_supino",
+   "nome": "Abduzione dell'anca da supino (a letto)",
+   "nome_en": "supine hip abduction slide",
+   "distretto": "anca",
+   "tipo": "mobilità",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "post protesi d'anca",
+    "dopo allettamento / ricovero",
+    "artrosi d'anca"
+   ],
+   "obiettivo": "Mantenere il movimento dell'anca nei primi giorni dopo l'intervento o a letto.",
+   "esecuzione": [
+    "Supino con le gambe distese.",
+    "Fai scivolare la gamba di lato tenendo la rotula verso il soffitto.",
+    "Torna al centro senza incrociare."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "2-3 volte al giorno"
+   },
+   "errori_comuni": [
+    "Ruotare la gamba",
+    "Superare la linea di mezzo al ritorno"
+   ],
+   "progressione": "Sollevare leggermente il tallone",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "Dopo protesi d'anca non incrociare le gambe.",
+   "riferimenti": [
+    "Cibulka2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "t": 90,
+     "s": [
+      150,
+      0
+     ]
+    },
+    "B": {
+     "t": 90,
+     "s": [
+      150,
+      0
+     ],
+     "h": [
+      0,
+      25
+     ]
+    }
+   }
+  },
+  {
+   "id": "contrazione_quadricipite",
+   "nome": "Contrazione del quadricipite (a letto)",
+   "nome_en": "quadriceps setting exercise",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "post protesi di ginocchio",
+    "artrosi di ginocchio",
+    "dopo allettamento / ricovero",
+    "post ricostruzione LCA (fase avanzata)"
+   ],
+   "obiettivo": "Riattivare il quadricipite e recuperare l'estensione completa.",
+   "esecuzione": [
+    "Supino o seduto con le gambe distese, asciugamano arrotolato sotto il ginocchio.",
+    "Schiaccia il ginocchio contro l'asciugamano contraendo la coscia.",
+    "Mantieni 5 secondi e rilassa."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "2-3 volte al giorno"
+   },
+   "errori_comuni": [
+    "Trattenere il respiro"
+   ],
+   "progressione": "Sollevamento della gamba tesa",
+   "regressione": "Tenute più brevi",
+   "precauzioni": "",
+   "riferimenti": [
+    "Fransen2015"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "rullo_ginocchia"
+    ],
+    "A": {
+     "t": 270,
+     "h": [
+      0,
+      8
+     ],
+     "k": [
+      0,
+      12
+     ]
+    },
+    "B": {
+     "t": 270,
+     "h": [
+      0,
+      3
+     ],
+     "k": [
+      0,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "id": "slr",
+   "nome": "Sollevamento della gamba tesa",
+   "nome_en": "straight leg raise",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto",
+    "tappetino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "post protesi di ginocchio",
+    "artrosi di ginocchio",
+    "dolore femoro-rotuleo",
+    "dopo allettamento / ricovero",
+    "post ricostruzione LCA (fase avanzata)"
+   ],
+   "obiettivo": "Rinforzare il quadricipite senza caricare il ginocchio.",
+   "esecuzione": [
+    "Supino, l'altra gamba piegata con il piede appoggiato.",
+    "Contrai la coscia e solleva la gamba tesa fino all'altezza dell'altro ginocchio.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 2,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Piegare il ginocchio durante la salita"
+   ],
+   "progressione": "Cavigliera",
+   "regressione": "Contrazione del quadricipite",
+   "precauzioni": "",
+   "riferimenti": [
+    "Fransen2015"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "t": 270,
+     "h": [
+      50,
+      0
+     ],
+     "k": [
+      100,
+      0
+     ]
+    },
+    "B": {
+     "t": 270,
+     "h": [
+      50,
+      45
+     ],
+     "k": [
+      100,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "scivolamento_tallone",
+   "nome": "Scivolamento del tallone (a letto)",
+   "nome_en": "heel slide",
+   "distretto": "ginocchio",
+   "tipo": "mobilità",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "post protesi di ginocchio",
+    "artrosi di ginocchio",
+    "dopo allettamento / ricovero",
+    "post ricostruzione LCA (fase avanzata)"
+   ],
+   "obiettivo": "Recuperare la flessione del ginocchio.",
+   "esecuzione": [
+    "Supino con le gambe distese, eventualmente un sacchetto liscio sotto il tallone.",
+    "Fai scivolare il tallone verso il gluteo piegando il ginocchio.",
+    "Mantieni e torna disteso."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "2-3 volte al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare il bacino"
+   ],
+   "progressione": "Aiutarsi con un asciugamano intorno al piede",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Fransen2015"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "t": 270
+    },
+    "B": {
+     "t": 270,
+     "h": [
+      0,
+      70
+     ],
+     "k": [
+      0,
+      110
+     ]
+    }
+   }
+  },
+  {
+   "id": "estensione_arco_corto",
+   "nome": "Estensione del ginocchio su rullo",
+   "nome_en": "short arc quad",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto",
+    "asciugamano"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "post protesi di ginocchio",
+    "artrosi di ginocchio",
+    "dolore femoro-rotuleo",
+    "dopo allettamento / ricovero"
+   ],
+   "obiettivo": "Rinforzare il quadricipite nell'ultimo tratto di estensione.",
+   "esecuzione": [
+    "Supino, asciugamano arrotolato (o rullo) sotto il ginocchio.",
+    "Solleva il piede distendendo del tutto il ginocchio.",
+    "Mantieni 3 secondi e scendi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 3,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare la coscia dal rullo"
+   ],
+   "progressione": "Cavigliera",
+   "regressione": "Senza tenuta",
+   "precauzioni": "",
+   "riferimenti": [
+    "Fransen2015"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "rullo_ginocchia"
+    ],
+    "A": {
+     "t": 270,
+     "h": [
+      0,
+      25
+     ],
+     "k": [
+      0,
+      45
+     ]
+    },
+    "B": {
+     "t": 270,
+     "h": [
+      0,
+      25
+     ],
+     "k": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "estensione_ginocchio_seduto",
+   "nome": "Estensione del ginocchio da seduto",
+   "nome_en": "seated knee extension",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia",
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "artrosi di ginocchio",
+    "post protesi di ginocchio",
+    "dolore femoro-rotuleo",
+    "decondizionamento"
+   ],
+   "obiettivo": "Rinforzare il quadricipite. Il programma lo conta e lo corregge con la webcam.",
+   "esecuzione": [
+    "Seduto con la schiena appoggiata.",
+    "Distendi il ginocchio fino a tenere la gamba dritta, tieni un secondo.",
+    "Torna giù lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 1,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Sollevare la coscia dalla sedia",
+    "Inclinarsi indietro"
+   ],
+   "progressione": "Cavigliera o elastico",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Fransen2015",
+    "Bannuru2019"
+   ],
+   "tracciamento": "knee_extension",
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": 10
+    },
+    "B": {
+     "h": 90,
+     "k": [
+      90,
+      0
+     ],
+     "s": 10
+    }
+   }
+  },
+  {
+   "id": "tke_elastico",
+   "nome": "Estensione terminale del ginocchio con elastico",
+   "nome_en": "terminal knee extension band",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "dolore femoro-rotuleo",
+    "post ricostruzione LCA (fase avanzata)",
+    "post protesi di ginocchio",
+    "artrosi di ginocchio"
+   ],
+   "obiettivo": "Rinforzare il quadricipite nell'estensione completa in carico.",
+   "esecuzione": [
+    "Elastico fissato davanti all'altezza del ginocchio, passato dietro il ginocchio.",
+    "Partendo con il ginocchio un po' piegato, distendilo tirando l'elastico.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 2,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Spostare il bacino indietro"
+   ],
+   "progressione": "Elastico più duro",
+   "regressione": "Elastico leggero",
+   "precauzioni": "",
+   "riferimenti": [
+    "Willy2019"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "elastico:ginocchioR>@55,45"
+    ],
+    "A": {
+     "h": [
+      0,
+      25
+     ],
+     "k": [
+      0,
+      30
+     ]
+    },
+    "B": {
+     "h": [
+      0,
+      0
+     ],
+     "k": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "alzarsi_sedia",
+   "nome": "Alzarsi e sedersi dalla sedia",
+   "nome_en": "sit to stand",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "artrosi di ginocchio",
+    "artrosi d'anca",
+    "prevenzione delle cadute (anziani)",
+    "decondizionamento",
+    "post protesi di ginocchio",
+    "post protesi d'anca"
+   ],
+   "obiettivo": "Rinforzare quadricipite e glutei con un gesto di tutti i giorni (anche come test 30 s).",
+   "esecuzione": [
+    "Seduto su una sedia stabile senza braccioli, piedi alla larghezza delle anche, braccia incrociate sul petto.",
+    "Porta il busto in avanti e alzati del tutto.",
+    "Siediti piano, controllando la discesa."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ginocchia che si avvicinano",
+    "Usare le mani",
+    "Lasciarsi cadere sulla sedia"
+   ],
+   "progressione": "Sedia più bassa, discesa in 3 secondi",
+   "regressione": "Sedia più alta o aiuto delle mani",
+   "precauzioni": "Sedia appoggiata al muro.",
+   "riferimenti": [
+    "Campbell1997",
+    "Sherrington2019",
+    "Bannuru2019"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "piedi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "t": 10,
+     "h": 100,
+     "k": 90,
+     "s": 40,
+     "e": 100
+    },
+    "B": {
+     "g": "terra",
+     "s": 40,
+     "e": 100
+    }
+   }
+  },
+  {
+   "id": "squat",
+   "nome": "Squat",
+   "nome_en": "bodyweight squat",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "corpo libero",
+    "sedia"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "artrosi di ginocchio",
+    "dolore femoro-rotuleo",
+    "post ricostruzione LCA (fase avanzata)",
+    "decondizionamento"
+   ],
+   "obiettivo": "Rinforzare cosce e glutei. Il programma lo conta e lo corregge con la webcam.",
+   "esecuzione": [
+    "Piedi alla larghezza delle spalle.",
+    "Scendi lentamente come per sederti, con il busto dritto.",
+    "Risali spingendo con i talloni."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ginocchia verso l'interno",
+    "Busto troppo inclinato",
+    "Talloni che si staccano"
+   ],
+   "progressione": "Più profondo, con peso",
+   "regressione": "Mini squat o squat verso la sedia",
+   "precauzioni": "",
+   "riferimenti": [
+    "Willy2019",
+    "Fransen2015"
+   ],
+   "tracciamento": "squat",
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {
+     "s": 20
+    },
+    "B": {
+     "t": 35,
+     "h": 115,
+     "k": 100,
+     "a": -25,
+     "s": 125
+    }
+   }
+  },
+  {
+   "id": "wall_sit",
+   "nome": "Squat isometrico al muro",
+   "nome_en": "wall sit",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "dolore femoro-rotuleo",
+    "artrosi di ginocchio",
+    "tendinopatia rotulea"
+   ],
+   "obiettivo": "Rinforzare il quadricipite senza movimento (utile anche contro il dolore tendineo).",
+   "esecuzione": [
+    "Schiena appoggiata al muro, piedi un passo avanti.",
+    "Scivola giù fino a piegare le ginocchia di 45-60°.",
+    "Mantieni."
+   ],
+   "dosaggio": {
+    "serie": 5,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ginocchia oltre le punte",
+    "Ginocchia verso l'interno"
+   ],
+   "progressione": "Più in basso, tenute più lunghe",
+   "regressione": "Piegare meno",
+   "precauzioni": "",
+   "riferimenti": [
+    "Willy2019"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "muro_dietro"
+    ],
+    "A": {},
+    "B": {
+     "h": 60,
+     "k": 60
+    }
+   }
+  },
+  {
+   "id": "step_up",
+   "nome": "Salita sul gradino",
+   "nome_en": "step up",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "gradino"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "dolore femoro-rotuleo",
+    "artrosi di ginocchio",
+    "post ricostruzione LCA (fase avanzata)",
+    "prevenzione delle cadute (anziani)"
+   ],
+   "obiettivo": "Rinforzare quadricipite e glutei in un gesto funzionale (salire le scale).",
+   "esecuzione": [
+    "Di fronte al primo gradino delle scale, tieni il corrimano se serve.",
+    "Appoggia un piede e sali spingendo con quella gamba.",
+    "Scendi lentamente con l'altra."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ginocchio verso l'interno",
+    "Spingere con la gamba di sotto"
+   ],
+   "progressione": "Gradino più alto",
+   "regressione": "Gradino più basso",
+   "precauzioni": "Usare il corrimano se l'equilibrio è incerto.",
+   "riferimenti": [
+    "Willy2019",
+    "Sherrington2019"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedeR",
+    "props": [
+     "gradino"
+    ],
+    "A": {
+     "h": [
+      0,
+      55
+     ],
+     "k": [
+      0,
+      60
+     ]
+    },
+    "B": {
+     "g": "gradino",
+     "h": [
+      0,
+      0
+     ],
+     "k": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "affondo",
+   "nome": "Affondo",
+   "nome_en": "forward lunge",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "corpo libero"
+   ],
+   "livello": 3,
+   "indicazioni": [
+    "post ricostruzione LCA (fase avanzata)",
+    "dolore femoro-rotuleo",
+    "decondizionamento"
+   ],
+   "obiettivo": "Rinforzare cosce e glutei e il controllo su una gamba.",
+   "esecuzione": [
+    "In piedi, fai un passo avanti.",
+    "Scendi piegando entrambe le ginocchia, busto dritto.",
+    "Risali e torna al centro."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 8,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Ginocchio davanti verso l'interno",
+    "Busto inclinato"
+   ],
+   "progressione": "Con peso, affondo camminato",
+   "regressione": "Affondo statico più corto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Willy2019"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {
+     "h": [
+      -15,
+      25
+     ],
+     "k": [
+      0,
+      5
+     ]
+    },
+    "B": {
+     "h": [
+      -15,
+      80
+     ],
+     "k": [
+      95,
+      85
+     ]
+    }
+   }
+  },
+  {
+   "id": "flessione_ginocchio_in_piedi",
+   "nome": "Flessione del ginocchio in piedi",
+   "nome_en": "standing hamstring curl",
+   "distretto": "ginocchio",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "sedia",
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "post protesi di ginocchio",
+    "artrosi di ginocchio",
+    "post ricostruzione LCA (fase avanzata)",
+    "prevenzione delle cadute (anziani)"
+   ],
+   "obiettivo": "Rinforzare i flessori del ginocchio e recuperare la flessione.",
+   "esecuzione": [
+    "In piedi con le mani sullo schienale di una sedia.",
+    "Piega il ginocchio portando il tallone verso il gluteo.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Portare la coscia in avanti"
+   ],
+   "progressione": "Cavigliera",
+   "regressione": "Ampiezza minore",
+   "precauzioni": "",
+   "riferimenti": [
+    "Campbell1997"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tavolo"
+    ],
+    "A": {
+     "t": 5,
+     "h": 5,
+     "s": [
+      55,
+      55
+     ]
+    },
+    "B": {
+     "t": 5,
+     "h": 5,
+     "k": [
+      0,
+      90
+     ],
+     "s": [
+      55,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "id": "stretching_quadricipite",
+   "nome": "Allungamento del quadricipite in piedi",
+   "nome_en": "standing quadriceps stretch",
+   "distretto": "ginocchio",
+   "tipo": "stretching",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dolore femoro-rotuleo",
+    "lombalgia aspecifica",
+    "decondizionamento"
+   ],
+   "obiettivo": "Allungare il quadricipite.",
+   "esecuzione": [
+    "In piedi, una mano al muro.",
+    "Afferra la caviglia e porta il tallone verso il gluteo, ginocchia vicine.",
+    "Mantieni e cambia lato."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Inarcare la schiena"
+   ],
+   "progressione": "Spingere il bacino in avanti",
+   "regressione": "Da prono con asciugamano",
+   "precauzioni": "",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "h": [
+      0,
+      0
+     ],
+     "k": [
+      0,
+      30
+     ],
+     "s": [
+      70,
+      -20
+     ]
+    },
+    "B": {
+     "h": [
+      0,
+      -10
+     ],
+     "k": [
+      0,
+      140
+     ],
+     "s": [
+      70,
+      -50
+     ]
+    }
+   }
+  },
+  {
+   "id": "pompa_caviglia",
+   "nome": "Pompa della caviglia (a letto)",
+   "nome_en": "ankle pumps",
+   "distretto": "caviglia",
+   "tipo": "mobilità",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dopo allettamento / ricovero",
+    "post protesi di ginocchio",
+    "post protesi d'anca",
+    "distorsione di caviglia",
+    "prevenzione della trombosi (dopo intervento)"
+   ],
+   "obiettivo": "Mantenere la circolazione e il movimento della caviglia.",
+   "esecuzione": [
+    "Supino o seduto con le gambe distese.",
+    "Porta le punte dei piedi verso di te, poi spingile lontano.",
+    "Ripeti con ritmo."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 20,
+    "tenuta_s": 0,
+    "frequenza": "ogni ora da sveglio dopo un intervento"
+   },
+   "errori_comuni": [],
+   "progressione": "Contro elastico",
+   "regressione": "",
+   "precauzioni": "",
+   "riferimenti": [
+    "Martin2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "t": 270,
+     "a": -20
+    },
+    "B": {
+     "t": 270,
+     "a": 35
+    }
+   }
+  },
+  {
+   "id": "alfabeto_caviglia",
+   "nome": "Alfabeto con la caviglia",
+   "nome_en": "ankle alphabet",
+   "distretto": "caviglia",
+   "tipo": "mobilità",
+   "posizione": "seduto",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "distorsione di caviglia",
+    "rigidità di caviglia"
+   ],
+   "obiettivo": "Recuperare il movimento della caviglia in tutte le direzioni.",
+   "esecuzione": [
+    "Seduto con la gamba distesa o accavallata.",
+    "Disegna con l'alluce le lettere dell'alfabeto, muovendo solo la caviglia."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 1,
+    "tenuta_s": 0,
+    "frequenza": "2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Muovere tutta la gamba"
+   ],
+   "progressione": "Lettere più grandi",
+   "regressione": "",
+   "precauzioni": "",
+   "riferimenti": [
+    "Martin2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "h": 90,
+     "k": [
+      90,
+      10
+     ],
+     "a": [
+      0,
+      -20
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": [
+      90,
+      10
+     ],
+     "a": [
+      0,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "id": "sollevamento_talloni",
+   "nome": "Sollevamento sui talloni (polpacci)",
+   "nome_en": "calf raise",
+   "distretto": "caviglia",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "distorsione di caviglia",
+    "tendinopatia achillea",
+    "prevenzione delle cadute (anziani)",
+    "artrosi di ginocchio"
+   ],
+   "obiettivo": "Rinforzare i polpacci, importanti per il cammino e l'equilibrio.",
+   "esecuzione": [
+    "In piedi con le mani sullo schienale di una sedia.",
+    "Sali sulle punte il più in alto possibile.",
+    "Scendi lentamente in 3 secondi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 0,
+    "frequenza": "3-5 volte a settimana"
+   },
+   "errori_comuni": [
+    "Spostare il peso sulle dita esterne"
+   ],
+   "progressione": "Su una gamba sola, sul gradino",
+   "regressione": "Da seduto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Campbell1997",
+    "Martin2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tavolo"
+    ],
+    "A": {
+     "t": 3,
+     "h": 3,
+     "s": [
+      55,
+      55
+     ]
+    },
+    "B": {
+     "t": 3,
+     "h": 3,
+     "a": 35,
+     "s": [
+      55,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "id": "eccentrico_achilleo",
+   "nome": "Discesa del tallone dal gradino (Alfredson)",
+   "nome_en": "Alfredson eccentric heel drop",
+   "distretto": "caviglia",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "gradino"
+   ],
+   "livello": 3,
+   "indicazioni": [
+    "tendinopatia achillea"
+   ],
+   "obiettivo": "Carico eccentrico del tendine d'Achille, protocollo di riferimento per la tendinopatia.",
+   "esecuzione": [
+    "In punta di piedi sul bordo di un gradino, tieniti al corrimano.",
+    "Sposta il peso su una gamba e scendi lentamente con il tallone sotto il gradino.",
+    "Risali aiutandoti con l'altra gamba."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 0,
+    "frequenza": "2 volte al giorno per 12 settimane"
+   },
+   "errori_comuni": [
+    "Scendere velocemente"
+   ],
+   "progressione": "Con zaino pesante; anche a ginocchio piegato",
+   "regressione": "Su due gambe",
+   "precauzioni": "Un dolore moderato durante l'esercizio è accettato nel protocollo originale.",
+   "riferimenti": [
+    "Alfredson1998"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "gradino",
+    "anc": "pelvi",
+    "props": [
+     "gradino"
+    ],
+    "A": {
+     "a": 30
+    },
+    "B": {
+     "a": -15
+    }
+   }
+  },
+  {
+   "id": "stretching_polpaccio",
+   "nome": "Allungamento del polpaccio al muro",
+   "nome_en": "wall calf stretch",
+   "distretto": "caviglia",
+   "tipo": "stretching",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "tendinopatia achillea",
+    "fascite plantare",
+    "distorsione di caviglia",
+    "rigidità di caviglia"
+   ],
+   "obiettivo": "Allungare gastrocnemio e soleo.",
+   "esecuzione": [
+    "Mani al muro, una gamba avanti piegata e l'altra indietro tesa.",
+    "Tallone posteriore a terra, porta il bacino verso il muro.",
+    "Mantieni; ripeti con il ginocchio posteriore piegato per il soleo."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Staccare il tallone",
+    "Piede ruotato in fuori"
+   ],
+   "progressione": "Tenute più lunghe",
+   "regressione": "Passo più corto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Martin2021",
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "mani",
+    "props": [
+     "muro_davanti"
+    ],
+    "A": {
+     "t": 15,
+     "h": [
+      45,
+      -15
+     ],
+     "k": [
+      25,
+      0
+     ],
+     "a": [
+      -10,
+      -15
+     ],
+     "s": 75
+    },
+    "B": {
+     "t": 25,
+     "h": [
+      50,
+      -25
+     ],
+     "k": [
+      40,
+      0
+     ],
+     "a": [
+      -15,
+      -30
+     ],
+     "s": 65
+    }
+   }
+  },
+  {
+   "id": "elastico_flessione_plantare",
+   "nome": "Spinta del piede contro l'elastico",
+   "nome_en": "resistance band ankle plantar flexion",
+   "distretto": "caviglia",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "elastico",
+    "tappetino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "distorsione di caviglia",
+    "tendinopatia achillea",
+    "dopo allettamento / ricovero"
+   ],
+   "obiettivo": "Rinforzare i flessori plantari.",
+   "esecuzione": [
+    "Seduto con la gamba distesa, elastico intorno alla pianta del piede, capi in mano.",
+    "Spingi la punta del piede in avanti contro l'elastico.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Piegare il ginocchio"
+   ],
+   "progressione": "Elastico più duro",
+   "regressione": "Elastico leggero",
+   "precauzioni": "",
+   "riferimenti": [
+    "Martin2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tappetino",
+     "elastico:punta_R>manoR"
+    ],
+    "A": {
+     "h": 90,
+     "s": [
+      0,
+      50
+     ],
+     "a": -5
+    },
+    "B": {
+     "h": 90,
+     "s": [
+      0,
+      50
+     ],
+     "e": [
+      0,
+      10
+     ],
+     "a": 35
+    }
+   }
+  },
+  {
+   "id": "elastico_eversione",
+   "nome": "Eversione della caviglia con elastico",
+   "nome_en": "resistance band ankle eversion",
+   "distretto": "caviglia",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "elastico",
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "distorsione di caviglia"
+   ],
+   "obiettivo": "Rinforzare i peronieri, importanti contro le distorsioni ripetute.",
+   "esecuzione": [
+    "Seduto, elastico intorno ai due avampiedi.",
+    "Tieni fermo un piede e ruota l'altro verso l'esterno contro l'elastico.",
+    "Torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Muovere il ginocchio invece della caviglia"
+   ],
+   "progressione": "Elastico più duro",
+   "regressione": "Senza elastico",
+   "precauzioni": "",
+   "riferimenti": [
+    "Martin2021",
+    "Doherty2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia",
+     "elastico:piedeL>piedeR"
+    ],
+    "A": {
+     "hf": [
+      0.12,
+      0.12
+     ],
+     "s": [
+      10,
+      10
+     ]
+    },
+    "B": {
+     "hf": [
+      0.12,
+      0.12
+     ],
+     "h": [
+      0,
+      8
+     ],
+     "s": [
+      10,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "id": "raccolta_asciugamano",
+   "nome": "Raccogliere l'asciugamano con le dita",
+   "nome_en": "towel scrunches toe curls",
+   "distretto": "piede",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "asciugamano",
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "fascite plantare",
+    "piede piatto",
+    "distorsione di caviglia"
+   ],
+   "obiettivo": "Rinforzare i muscoli intrinseci del piede.",
+   "esecuzione": [
+    "Seduto, piede nudo su un asciugamano steso a terra.",
+    "Arriccia le dita per tirare l'asciugamano verso di te, senza alzare il tallone."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Alzare il tallone"
+   ],
+   "progressione": "Peso sull'asciugamano",
+   "regressione": "",
+   "precauzioni": "",
+   "riferimenti": [
+    "Rathleff2015"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "a": [
+      0,
+      0
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "a": [
+      0,
+      8
+     ]
+    }
+   }
+  },
+  {
+   "id": "sollevamento_tallone_fascia",
+   "nome": "Sollevamento del tallone con dita in estensione",
+   "nome_en": "high load heel raise plantar fasciitis towel under toes",
+   "distretto": "piede",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "gradino",
+    "asciugamano"
+   ],
+   "livello": 3,
+   "indicazioni": [
+    "fascite plantare"
+   ],
+   "obiettivo": "Carico progressivo della fascia plantare (protocollo di Rathleff).",
+   "esecuzione": [
+    "Su una gamba, asciugamano arrotolato sotto le dita per tenerle sollevate.",
+    "Sali sulla punta in 3 secondi, resta 2 secondi, scendi in 3 secondi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 2,
+    "frequenza": "a giorni alterni"
+   },
+   "errori_comuni": [
+    "Movimento veloce"
+   ],
+   "progressione": "Zaino con libri",
+   "regressione": "Su due gambe",
+   "precauzioni": "",
+   "riferimenti": [
+    "Rathleff2015"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tavolo"
+    ],
+    "A": {
+     "t": 3,
+     "h": [
+      30,
+      3
+     ],
+     "k": [
+      60,
+      0
+     ],
+     "s": [
+      55,
+      55
+     ]
+    },
+    "B": {
+     "t": 3,
+     "h": [
+      30,
+      3
+     ],
+     "k": [
+      60,
+      0
+     ],
+     "a": [
+      0,
+      35
+     ],
+     "s": [
+      55,
+      55
+     ]
+    }
+   }
+  },
+  {
+   "id": "stazione_monopodalica",
+   "nome": "Stare in equilibrio su una gamba",
+   "nome_en": "single leg stance balance",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio",
+    "distorsione di caviglia",
+    "post ricostruzione LCA (fase avanzata)"
+   ],
+   "obiettivo": "Allenare l'equilibrio statico e i muscoli della caviglia.",
+   "esecuzione": [
+    "In piedi accanto allo schienale di una sedia, tieniti con una mano.",
+    "Solleva un piede e resta in equilibrio.",
+    "Quando ci riesci, lascia la mano."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Inclinare il busto"
+   ],
+   "progressione": "Senza mani, occhi chiusi, su cuscino",
+   "regressione": "Con due mani alla sedia",
+   "precauzioni": "Sempre vicino a un appoggio sicuro.",
+   "riferimenti": [
+    "Campbell1997",
+    "Sherrington2019",
+    "Doherty2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "tavolo"
+    ],
+    "A": {
+     "s": [
+      40,
+      40
+     ]
+    },
+    "B": {
+     "h": [
+      45,
+      0
+     ],
+     "k": [
+      70,
+      0
+     ],
+     "s": [
+      40,
+      40
+     ]
+    }
+   }
+  },
+  {
+   "id": "tandem_stance",
+   "nome": "Piedi in fila (tandem)",
+   "nome_en": "tandem stance",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "sedia",
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio"
+   ],
+   "obiettivo": "Allenare l'equilibrio con base d'appoggio stretta.",
+   "esecuzione": [
+    "Vicino a un appoggio, metti un piede davanti all'altro, tallone contro la punta.",
+    "Resta in equilibrio guardando avanti."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 10,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Guardare i piedi"
+   ],
+   "progressione": "Senza appoggio, occhi chiusi",
+   "regressione": "Piedi solo sfalsati (semi-tandem)",
+   "precauzioni": "",
+   "riferimenti": [
+    "Campbell1997",
+    "Sherrington2019"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {
+     "h": [
+      8,
+      -8
+     ],
+     "s": [
+      20,
+      20
+     ]
+    },
+    "B": {
+     "h": [
+      8,
+      -8
+     ],
+     "s": [
+      30,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "id": "tandem_walk",
+   "nome": "Camminare in fila (tallone-punta)",
+   "nome_en": "tandem walk heel to toe",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio"
+   ],
+   "obiettivo": "Allenare l'equilibrio dinamico.",
+   "esecuzione": [
+    "Vicino a un muro o a un piano di lavoro.",
+    "Cammina in avanti mettendo il tallone subito davanti alla punta dell'altro piede.",
+    "Fai 10 passi, girati e torna."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Guardare i piedi",
+    "Andare veloce"
+   ],
+   "progressione": "Senza appoggio, all'indietro",
+   "regressione": "Passi semi-tandem",
+   "precauzioni": "",
+   "riferimenti": [
+    "Campbell1997"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {
+     "h": [
+      10,
+      -10
+     ],
+     "s": [
+      20,
+      -10
+     ]
+    },
+    "B": {
+     "h": [
+      -10,
+      25
+     ],
+     "k": [
+      10,
+      20
+     ],
+     "s": [
+      -10,
+      20
+     ]
+    }
+   }
+  },
+  {
+   "id": "cammino_talloni",
+   "nome": "Camminare sui talloni",
+   "nome_en": "heel walking",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio",
+    "distorsione di caviglia"
+   ],
+   "obiettivo": "Rinforzare i muscoli anteriori della gamba e l'equilibrio.",
+   "esecuzione": [
+    "Vicino a un appoggio, solleva le punte dei piedi.",
+    "Cammina sui talloni per 10 passi."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Piegarsi in avanti"
+   ],
+   "progressione": "Senza appoggio",
+   "regressione": "Sul posto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Campbell1997"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {},
+    "B": {
+     "a": -28,
+     "t": -3,
+     "h": -3
+    }
+   }
+  },
+  {
+   "id": "cammino_punte",
+   "nome": "Camminare sulle punte",
+   "nome_en": "toe walking",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio"
+   ],
+   "obiettivo": "Rinforzare i polpacci e l'equilibrio.",
+   "esecuzione": [
+    "Vicino a un appoggio, sali sulle punte.",
+    "Cammina sulle punte per 10 passi."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Scendere con i talloni"
+   ],
+   "progressione": "Senza appoggio",
+   "regressione": "Sul posto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Campbell1997"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {},
+    "B": {
+     "a": 35
+    }
+   }
+  },
+  {
+   "id": "cammino_laterale",
+   "nome": "Camminare di lato",
+   "nome_en": "sideways walking",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "elastico",
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio",
+    "tendinopatia glutea",
+    "artrosi d'anca"
+   ],
+   "obiettivo": "Allenare l'equilibrio laterale e il medio gluteo.",
+   "esecuzione": [
+    "Ginocchia leggermente piegate, piedi in avanti.",
+    "Fai 10 passi di lato, poi torna dall'altra parte."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Incrociare i piedi",
+    "Inclinare il busto"
+   ],
+   "progressione": "Elastico sopra le ginocchia",
+   "regressione": "Passi più corti",
+   "precauzioni": "",
+   "riferimenti": [
+    "Campbell1997",
+    "Distefano2009"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "h": [
+      3,
+      3
+     ],
+     "k": [
+      0,
+      0
+     ],
+     "s": [
+      10,
+      10
+     ]
+    },
+    "B": {
+     "h": [
+      3,
+      22
+     ],
+     "s": [
+      10,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "id": "marcia_sul_posto",
+   "nome": "Marcia sul posto",
+   "nome_en": "marching in place",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio",
+    "decondizionamento",
+    "dopo allettamento / ricovero"
+   ],
+   "obiettivo": "Allenare l'equilibrio dinamico e i flessori dell'anca.",
+   "esecuzione": [
+    "In piedi, vicino a un appoggio.",
+    "Solleva un ginocchio alla volta come per marciare, con ritmo."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 20,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Inclinare il busto indietro"
+   ],
+   "progressione": "Ginocchia più alte, senza appoggio",
+   "regressione": "Da seduto",
+   "precauzioni": "",
+   "riferimenti": [
+    "Campbell1997"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [],
+    "A": {
+     "s": [
+      -20,
+      20
+     ],
+     "e": [
+      30,
+      30
+     ]
+    },
+    "B": {
+     "h": [
+      0,
+      75
+     ],
+     "k": [
+      0,
+      85
+     ],
+     "s": [
+      25,
+      -20
+     ],
+     "e": [
+      30,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "id": "cammino_indietro",
+   "nome": "Camminare all'indietro",
+   "nome_en": "backwards walking",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio"
+   ],
+   "obiettivo": "Allenare l'equilibrio e la coordinazione.",
+   "esecuzione": [
+    "Vicino a un piano di lavoro, cammina all'indietro per 10 passi.",
+    "Girati e ripeti."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Guardare indietro girando il busto"
+   ],
+   "progressione": "Senza appoggio",
+   "regressione": "Passi più corti",
+   "precauzioni": "Spazio libero da ostacoli.",
+   "riferimenti": [
+    "Campbell1997"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {},
+    "B": {
+     "h": [
+      0,
+      -20
+     ],
+     "k": [
+      0,
+      15
+     ]
+    }
+   }
+  },
+  {
+   "id": "equilibrio_cuscino",
+   "nome": "Equilibrio su cuscino",
+   "nome_en": "balance on cushion unstable surface",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "cuscino",
+    "sedia"
+   ],
+   "livello": 3,
+   "indicazioni": [
+    "distorsione di caviglia",
+    "post ricostruzione LCA (fase avanzata)",
+    "deficit di equilibrio"
+   ],
+   "obiettivo": "Allenare la propriocezione della caviglia su una superficie instabile.",
+   "esecuzione": [
+    "In piedi su un cuscino, vicino a un appoggio.",
+    "Resta in equilibrio su due piedi, poi su uno.",
+    "Prova anche a occhi chiusi."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 1,
+    "tenuta_s": 30,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Bloccare il ginocchio"
+   ],
+   "progressione": "Una gamba, occhi chiusi, lanciare una palla",
+   "regressione": "Su due gambe sul pavimento",
+   "precauzioni": "Sempre con un appoggio vicino.",
+   "riferimenti": [
+    "Doherty2017",
+    "Martin2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "fronte",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "cuscino_piedi"
+    ],
+    "A": {
+     "s": [
+      20,
+      20
+     ]
+    },
+    "B": {
+     "s": [
+      35,
+      35
+     ],
+     "h": [
+      0,
+      0
+     ],
+     "t": 3
+    }
+   }
+  },
+  {
+   "id": "raggiungimento_avanti",
+   "nome": "Raggiungere in avanti",
+   "nome_en": "functional reach forward",
+   "distretto": "equilibrio",
+   "tipo": "equilibrio",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "muro"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "prevenzione delle cadute (anziani)",
+    "deficit di equilibrio"
+   ],
+   "obiettivo": "Allenare il controllo dell'equilibrio spostando il peso in avanti.",
+   "esecuzione": [
+    "In piedi di fianco a un muro, braccia in avanti.",
+    "Allunga le braccia in avanti il più possibile senza muovere i piedi.",
+    "Torna dritto."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Alzare i talloni"
+   ],
+   "progressione": "Raggiungere anche di lato",
+   "regressione": "Mano al muro",
+   "precauzioni": "",
+   "riferimenti": [
+    "Sherrington2019"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "piedi",
+    "props": [],
+    "A": {
+     "s": 90
+    },
+    "B": {
+     "t": 25,
+     "h": 20,
+     "s": 110
+    }
+   }
+  },
+  {
+   "id": "flessione_gomito_bottiglia",
+   "nome": "Flessione del gomito con bottiglia",
+   "nome_en": "biceps curl",
+   "distretto": "gomito",
+   "tipo": "rinforzo",
+   "posizione": "in piedi",
+   "attrezzi": [
+    "bottiglia/peso",
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "decondizionamento",
+    "rigidità di polso e mano dopo frattura o immobilizzazione",
+    "post-operatorio di spalla (fase di rinforzo, su indicazione del chirurgo)"
+   ],
+   "obiettivo": "Rinforzare i flessori del gomito.",
+   "esecuzione": [
+    "Braccio lungo il fianco, bottiglia in mano, palmo in avanti.",
+    "Piega il gomito portando la mano verso la spalla.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Dondolare il busto",
+    "Portare il gomito in avanti"
+   ],
+   "progressione": "Peso maggiore",
+   "regressione": "Senza peso",
+   "precauzioni": "",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "terra",
+    "anc": "pelvi",
+    "props": [
+     "peso_R"
+    ],
+    "A": {
+     "s": [
+      0,
+      3
+     ],
+     "e": [
+      0,
+      5
+     ]
+    },
+    "B": {
+     "s": [
+      0,
+      3
+     ],
+     "e": [
+      0,
+      135
+     ]
+    }
+   }
+  },
+  {
+   "id": "estensione_gomito_sopra_testa",
+   "nome": "Estensione del gomito sopra la testa",
+   "nome_en": "overhead triceps extension",
+   "distretto": "gomito",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "bottiglia/peso",
+    "sedia"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "decondizionamento"
+   ],
+   "obiettivo": "Rinforzare il tricipite.",
+   "esecuzione": [
+    "Seduto, braccio in alto con il gomito piegato e la bottiglia dietro la testa.",
+    "Distendi il gomito verso il soffitto.",
+    "Scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 12,
+    "tenuta_s": 0,
+    "frequenza": "3 volte a settimana"
+   },
+   "errori_comuni": [
+    "Gomito che si apre di lato",
+    "Inarcare la schiena"
+   ],
+   "progressione": "Peso maggiore",
+   "regressione": "Da supino",
+   "precauzioni": "Evitare con dolore di spalla in elevazione.",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia",
+     "peso_R"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      165
+     ],
+     "e": [
+      30,
+      150
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      170
+     ],
+     "e": [
+      30,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "id": "prono_supinazione",
+   "nome": "Prono-supinazione con martello",
+   "nome_en": "forearm pronation supination hammer",
+   "distretto": "gomito",
+   "tipo": "mobilità",
+   "posizione": "seduto",
+   "attrezzi": [
+    "bottiglia/peso",
+    "tavolo",
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "rigidità di polso e mano dopo frattura o immobilizzazione",
+    "epicondilalgia laterale (gomito del tennista)",
+    "rigidità di gomito"
+   ],
+   "obiettivo": "Recuperare e rinforzare la rotazione dell'avambraccio.",
+   "esecuzione": [
+    "Seduto, avambraccio appoggiato sul tavolo con il polso fuori dal bordo.",
+    "Impugna un martello (o una bottiglia) e ruota il palmo in alto e in basso lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Muovere la spalla"
+   ],
+   "progressione": "Impugnare più lontano dal peso",
+   "regressione": "Senza peso",
+   "precauzioni": "",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia",
+     "peso_R"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      15
+     ],
+     "e": [
+      0,
+      85
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      15
+     ],
+     "e": [
+      0,
+      85
+     ]
+    }
+   }
+  },
+  {
+   "id": "eccentrico_estensori_polso",
+   "nome": "Estensori del polso in eccentrico",
+   "nome_en": "eccentric wrist extension tennis elbow",
+   "distretto": "gomito",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "bottiglia/peso",
+    "tavolo",
+    "sedia"
+   ],
+   "livello": 2,
+   "indicazioni": [
+    "epicondilalgia laterale (gomito del tennista)"
+   ],
+   "obiettivo": "Carico eccentrico degli estensori del polso per l'epicondilalgia.",
+   "esecuzione": [
+    "Seduto, avambraccio sul tavolo con il palmo in giù e il polso fuori dal bordo.",
+    "Con l'altra mano porta il polso in alto, poi lascia scendere lentamente in 4 secondi con il solo braccio dolente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Scendere veloce"
+   ],
+   "progressione": "Bottiglia più pesante",
+   "regressione": "Senza peso",
+   "precauzioni": "Un dolore lieve è accettabile.",
+   "riferimenti": [
+    "Tyler2010"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia",
+     "peso_R"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      15
+     ],
+     "e": [
+      0,
+      85
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      15
+     ],
+     "e": [
+      0,
+      80
+     ]
+    }
+   }
+  },
+  {
+   "id": "flessione_polso_bottiglia",
+   "nome": "Flessione del polso con bottiglia",
+   "nome_en": "wrist curl",
+   "distretto": "polso",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "bottiglia/peso",
+    "tavolo",
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "rigidità di polso e mano dopo frattura o immobilizzazione",
+    "epicondilalgia mediale (gomito del golfista)"
+   ],
+   "obiettivo": "Rinforzare i flessori del polso.",
+   "esecuzione": [
+    "Seduto, avambraccio sul tavolo con il palmo in alto e il polso fuori dal bordo.",
+    "Piega il polso verso l'alto e scendi lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare l'avambraccio"
+   ],
+   "progressione": "Peso maggiore",
+   "regressione": "Senza peso",
+   "precauzioni": "",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia",
+     "peso_R"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      15
+     ],
+     "e": [
+      0,
+      85
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      15
+     ],
+     "e": [
+      0,
+      90
+     ]
+    }
+   }
+  },
+  {
+   "id": "tendon_gliding",
+   "nome": "Scivolamento dei tendini della mano",
+   "nome_en": "tendon gliding exercises",
+   "distretto": "mano",
+   "tipo": "mobilità",
+   "posizione": "seduto",
+   "attrezzi": [
+    "corpo libero"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "rigidità di polso e mano dopo frattura o immobilizzazione",
+    "artrosi della mano",
+    "dopo intervento alla mano (su indicazione)"
+   ],
+   "obiettivo": "Far scorrere i tendini flessori e ridurre la rigidità delle dita.",
+   "esecuzione": [
+    "Parti con la mano aperta e le dita dritte.",
+    "Passa in sequenza: pugno a uncino, pugno completo, dita a 'tavola', pugno dritto.",
+    "Tieni ogni posizione 3 secondi."
+   ],
+   "dosaggio": {
+    "serie": 2,
+    "ripetizioni": 10,
+    "tenuta_s": 3,
+    "frequenza": "2-3 volte al giorno"
+   },
+   "errori_comuni": [
+    "Movimenti bruschi"
+   ],
+   "progressione": "",
+   "regressione": "",
+   "precauzioni": "",
+   "riferimenti": [
+    "Wehbe1987"
+   ],
+   "tracciamento": null,
+   "figura": null
+  },
+  {
+   "id": "presa_pallina",
+   "nome": "Stringere la pallina",
+   "nome_en": "grip strengthening ball squeeze",
+   "distretto": "mano",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "palla",
+    "sedia"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "rigidità di polso e mano dopo frattura o immobilizzazione",
+    "artrosi della mano",
+    "epicondilalgia laterale (gomito del tennista)"
+   ],
+   "obiettivo": "Rinforzare la presa.",
+   "esecuzione": [
+    "Tieni una pallina morbida (o un asciugamano arrotolato) nel palmo.",
+    "Stringi per 3-5 secondi e rilascia."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 3,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [
+    "Piegare il polso"
+   ],
+   "progressione": "Pallina più dura",
+   "regressione": "Pallina più morbida",
+   "precauzioni": "Nell'artrosi della mano evitare prese forti e prolungate.",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "sedia",
+    "anc": "pelvi",
+    "props": [
+     "sedia",
+     "palla_mano"
+    ],
+    "A": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      10
+     ],
+     "e": [
+      0,
+      80
+     ]
+    },
+    "B": {
+     "h": 90,
+     "k": 90,
+     "s": [
+      0,
+      10
+     ],
+     "e": [
+      0,
+      80
+     ]
+    }
+   }
+  },
+  {
+   "id": "apertura_dita_elastico",
+   "nome": "Apertura delle dita con elastico",
+   "nome_en": "finger extension rubber band",
+   "distretto": "mano",
+   "tipo": "rinforzo",
+   "posizione": "seduto",
+   "attrezzi": [
+    "elastico"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "artrosi della mano",
+    "rigidità di polso e mano dopo frattura o immobilizzazione"
+   ],
+   "obiettivo": "Rinforzare gli estensori delle dita, utile per equilibrare la presa.",
+   "esecuzione": [
+    "Metti un elastico per capelli intorno alle dita unite.",
+    "Apri le dita contro l'elastico e torna lentamente."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 15,
+    "tenuta_s": 0,
+    "frequenza": "1 volta al giorno"
+   },
+   "errori_comuni": [],
+   "progressione": "Due elastici",
+   "regressione": "",
+   "precauzioni": "",
+   "riferimenti": [
+    "Garber2011"
+   ],
+   "tracciamento": null,
+   "figura": null
+  },
+  {
+   "id": "glutei_isometrici",
+   "nome": "Contrazione dei glutei (a letto)",
+   "nome_en": "gluteal sets",
+   "distretto": "anca",
+   "tipo": "rinforzo",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dopo allettamento / ricovero",
+    "post protesi d'anca",
+    "post protesi di ginocchio"
+   ],
+   "obiettivo": "Mantenere attivi i glutei quando non si può ancora camminare molto.",
+   "esecuzione": [
+    "Supino con le gambe distese.",
+    "Stringi i glutei tra loro, mantieni 5 secondi e rilassa."
+   ],
+   "dosaggio": {
+    "serie": 3,
+    "ripetizioni": 10,
+    "tenuta_s": 5,
+    "frequenza": "2-3 volte al giorno"
+   },
+   "errori_comuni": [
+    "Trattenere il respiro"
+   ],
+   "progressione": "Ponte",
+   "regressione": "",
+   "precauzioni": "",
+   "riferimenti": [
+    "Cibulka2017"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "cuscino"
+    ],
+    "A": {
+     "t": 270
+    },
+    "B": {
+     "t": 270
+    }
+   }
+  },
+  {
+   "id": "respirazione_diaframmatica",
+   "nome": "Respirazione diaframmatica",
+   "nome_en": "diaphragmatic breathing",
+   "distretto": "generale",
+   "tipo": "controllo motorio",
+   "posizione": "supino",
+   "attrezzi": [
+    "letto",
+    "cuscino"
+   ],
+   "livello": 1,
+   "indicazioni": [
+    "dopo allettamento / ricovero",
+    "lombalgia cronica",
+    "cervicalgia aspecifica",
+    "ansia e tensione muscolare"
+   ],
+   "obiettivo": "Rilassare e coordinare il respiro; utile prima e dopo gli esercizi.",
+   "esecuzione": [
+    "Supino con le ginocchia piegate, una mano sulla pancia.",
+    "Inspira dal naso gonfiando la pancia, espira lentamente dalla bocca."
+   ],
+   "dosaggio": {
+    "serie": 1,
+    "ripetizioni": 10,
+    "tenuta_s": 0,
+    "frequenza": "1-2 volte al giorno"
+   },
+   "errori_comuni": [
+    "Sollevare le spalle inspirando"
+   ],
+   "progressione": "Da seduto",
+   "regressione": "",
+   "precauzioni": "",
+   "riferimenti": [
+    "George2021"
+   ],
+   "tracciamento": null,
+   "figura": {
+    "v": "lato",
+    "base": "letto",
+    "anc": "pelvi",
+    "props": [
+     "cuscino"
+    ],
+    "A": {
+     "t": 270,
+     "h": 45,
+     "k": 95,
+     "s": 35,
+     "e": 80
+    },
+    "B": {
+     "t": 270,
+     "h": 45,
+     "k": 95,
+     "s": 38,
+     "e": 80
+    }
+   }
+  }
+ ]
+}
