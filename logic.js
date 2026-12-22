@@ -73,7 +73,7 @@ export const ERROR_IT = { ok: "Corretta", shallow: "Poco profondo", partial: "RO
 const bget = (b, k, d) => (b && k in b ? b[k] : d);
 export const EXERCISES = {
   squat: {
-    name: "squat", label: "Squat", view: "Telefono in verticale a 2-3 metri, di fronte o di tre quarti. Devi vederti dalla testa ai piedi.",
+    name: "squat", label: "Squat", view: "Telefono in verticale a 2-3 metri. Mettiti di tre quarti, girato di circa 30 gradi: così si vede bene quanto pieghi le ginocchia e vedi ancora lo schermo. Devi vederti dalla testa ai piedi.",
     unilateral: false, target: 90, start: 20, end: 12, minDur: 0.5, hold: 0,
     primary: (f) => (f.knee_flex_L + f.knee_flex_R) / 2,
     channels: () => ["knee_flex_L", "knee_flex_R", "hip_flex_L", "hip_flex_R", "trunk_flex"],
@@ -120,6 +120,20 @@ export const EXERCISES = {
       { key: "too_fast", msg: "Più lentamente, controlla il movimento", check: r => r.duration_s < 1.4 },
     ],
     intro: "Seduto con la schiena appoggiata. Distendi il ginocchio fino a tenere la gamba dritta, tieni un secondo, e torna giù.",
+  },
+  sit_to_stand: {
+    name: "sit_to_stand", label: "Alzarsi dalla sedia", view: "Sedia senza ruote contro il muro. Telefono di lato (o di tre quarti) a 2-3 metri: devi vederti dalla testa ai piedi anche in piedi.",
+    unilateral: false, target: 85, start: 20, end: 12, minDur: 0.8, hold: 0,
+    primary: (f) => 90 - (f.knee_flex_L + f.knee_flex_R) / 2,
+    channels: () => ["knee_flex_L", "knee_flex_R", "hip_flex_L", "hip_flex_R", "trunk_flex"],
+    frameRules: [
+      { key: "trunk_lean", msg: "Non piegarti troppo in avanti", check: f => f.trunk_flex > 65, joints: () => "trunk" },
+    ],
+    repRules: [
+      { key: "partial", msg: "Alzati del tutto, con ginocchia e anche distese", check: (r, e) => r.peak < 0.85 * e.target },
+      { key: "too_fast", msg: "Siediti piano, non lasciarti cadere", check: r => r.duration_s < 1.8 },
+    ],
+    intro: "Seduto sul bordo della sedia, piedi appoggiati un po' indietro, braccia incrociate sul petto. Porta il busto in avanti, alzati fino a stare dritto, poi siediti piano.",
   },
 };
 
