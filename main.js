@@ -3,7 +3,11 @@
 import { dotnet } from "./_framework/dotnet.js";
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
-const VERSION = "web 0.10";
+const VERSION = "web 0.12";
+const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
+// dalla seconda apertura i file grandi si prendono dal telefono (vedi sw.js)
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}   // si sente anche con l'iPhone in silenzioso
 const $ = id => document.getElementById(id);
 const canvas = $("screen");
 let ctx = null;   // contesto 2D, solo se manca WebGL
@@ -12,8 +16,13 @@ const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform 
 
 // ------------------------------------------------------------------ voce: le frasi registrate con la voce di Antonio, altrimenti la voce del telefono
 // elenco delle frasi registrate (voce/elenco.json: nomi dei file presenti)
-let clips = new Set();
-fetch("voce/elenco.json").then(r => (r.ok ? r.json() : [])).then(j => (clips = new Set(j))).catch(() => {});
+const clips = new Map();   // nome -> indirizzo dell'audio già scaricato: parte subito
+async function loadVoice() {
+  const r = await fetch("voce/elenco.json"); if (!r.ok) return;
+  const { v, file } = await r.json(), todo = [...file];
+  const one = async () => { for (let f; (f = todo.shift());) { try { const a = await fetch(`voce/${f}?v=${v}`); if (a.ok) clips.set(f, URL.createObjectURL(await a.blob())); } catch {} } };
+  await Promise.all([one(), one(), one(), one()]); log("voce pronta", clips.size);
+}
 let player = new Audio(), ttsVoice = null;
 function pickVoice() {
   const it = speechSynthesis.getVoices().filter(v => /^it/i.test(v.lang));
@@ -25,7 +34,7 @@ function speak(text, clip, live) {
   // a esercizio finito l'app non parla più
   if (!live) return;
   hush();
-  if (clips.has(clip)) { player.src = "voce/" + clip; player.play().catch(() => tts(text)); return; }
+  if (clips.has(clip)) { player.src = clips.get(clip); player.play().catch(() => tts(text)); return; }
   tts(text);
 }
 function hush() { player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
@@ -61,9 +70,32 @@ function unlockAudio() {
   }
 }
 
+// ------------------------------------------------------------------ riconoscimento del corpo
+let landmarker = null, loadingModel = null;
+async function loadModel() {
+  if (landmarker) return landmarker;
+  loadingModel ??= (async () => {
+    const fileset = await FilesetResolver.forVisionTasks("./vendor/wasm");
+    const source = await modelFile.then(b => ({ modelAssetBuffer: b.slice() }), () => ({ modelAssetPath: "./models/pose_landmarker_full.task" }));
+    const opts = d => ({ baseOptions: { ...source, delegate: d }, runningMode: "VIDEO", numPoses: 1,
+      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
+    catch { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
+    // la prima immagine è lenta perché prepara la scheda grafica: si fa ora, a vuoto
+    try { const c = document.createElement("canvas"); c.width = 640; c.height = 360; const g = c.getContext("2d"); g.fillRect(0, 0, 640, 360); landmarker.detectForVideo(c, performance.now()); } catch (e) { console.warn("prova", e); }
+    log("riconoscimento pronto"); return landmarker;
+  })();
+  return loadingModel;
+}
+
 // ------------------------------------------------------------------ avvio di .NET
 bootText("Apro Fisio...");
-const runtime = await dotnet.withApplicationArguments().create();
+// i file del riconoscimento si scaricano appena finiti quelli dell'app (insieme si rallentano a vicenda) e si accendono dopo la prima schermata
+let appLoaded; const afterApp = new Promise(r => (appLoaded = r));
+const modelFile = afterApp.then(() => fetch("models/pose_landmarker_full.task")).then(r => r.arrayBuffer()).then(b => new Uint8Array(b));
+modelFile.catch(() => {}); afterApp.then(() => fetch("vendor/wasm/vision_wasm_internal.wasm")).then(r => r.arrayBuffer()).catch(() => {});
+const runtime = await dotnet.withApplicationArguments().withModuleConfig({ onDownloadResourceProgress: (n, tot) => { if (tot) bootText(n < tot ? `Apro Fisio... ${Math.round(100 * n / tot)}%` : "Ci siamo quasi..."); } }).create();
+appLoaded(); log(".NET pronto");
 const { setModuleImports, getAssemblyExports, getConfig, runMain } = runtime;
 let H = null;   // funzioni esportate da C#
 
@@ -106,7 +138,9 @@ try {
 } catch (e) { console.warn("WebGL", e); }
 if (!gpu) ctx = canvas.getContext("2d", { alpha: false });
 if (location.search.includes("prova")) window.__fisio = H;   // solo per le prove automatiche
-$("boot").remove();
+$("boot").remove(); log("prima schermata");
+setTimeout(() => loadModel().catch(e => { loadingModel = null; console.warn("modello", e); }), 150);
+setTimeout(() => loadVoice().catch(() => {}), 300);
 
 // ------------------------------------------------------------------ disegno
 const probe = document.createElement("div");
@@ -137,19 +171,30 @@ requestAnimationFrame(loop);
 
 // ------------------------------------------------------------------ tocchi
 const kinds = { pointerdown: 0, pointermove: 1, pointerup: 2, pointercancel: 3 };
-let down = false;
+let down = false, downX = 0, downY = 0;
 for (const ev of Object.keys(kinds)) canvas.addEventListener(ev, e => {
   if (ev === "pointerdown") { down = true; unlockAudio(); canvas.setPointerCapture?.(e.pointerId); }
-  if (ev === "pointermove" && !down && e.pointerType !== "mouse") return;
+  const r = canvas.getBoundingClientRect(), x = e.clientX - r.left; let y = e.clientY - r.top;
+  if (e.pointerType === "mouse") {
+    if (ev === "pointerdown" && e.button !== 0) return;
+    if (ev === "pointermove") canvas.style.cursor = down || H.Hot(x, y) ? "pointer" : "default";
+    // con il mouse si scorre con la rotellina: trascinare vale solo in orizzontale (cursori e corpo da girare)
+    if (ev === "pointerdown") { downX = x; downY = y; }
+    if (ev === "pointermove") { if (Math.abs(x - downX) < 14) return; y = downY; }
+  }
+  if (ev === "pointermove" && !down) return;
+  if (ev === "pointerup" && !down) return;
   if (ev === "pointerup" || ev === "pointercancel") down = false;
-  const r = canvas.getBoundingClientRect();
-  H.Touch(kinds[ev], e.clientX - r.left, e.clientY - r.top);
+  H.Touch(kinds[ev], x, y);
   // il tocco va elaborato subito: su iPhone file, voce e condivisione funzionano solo dentro il gesto
   if (ev === "pointerup") draw();
   e.preventDefault();
 }, { passive: false });
-canvas.addEventListener("wheel", e => { H.Wheel(e.deltaY); e.preventDefault(); }, { passive: false });
-document.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Backspace") H.Back(); });
+canvas.addEventListener("wheel", e => { H.Wheel(e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight * 0.8 : 1)); e.preventDefault(); }, { passive: false });
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Backspace") { H.Back(); return; }
+  const go = { ArrowDown: 80, ArrowUp: -80, PageDown: innerHeight * 0.8, PageUp: -innerHeight * 0.8 }[e.key]; if (go) H.Wheel(go);
+});
 history.pushState({ fisio: 1 }, "");
 window.addEventListener("popstate", () => { H.Back(); history.pushState({ fisio: 1 }, ""); });
 
@@ -179,35 +224,24 @@ function listenMotion() {
 
 // ------------------------------------------------------------------ fotocamera e riconoscimento
 const video = $("cam");
-let stream = null, wantCamera = false, camFront = false, landmarker = null, loadingModel = null, frameCb = 0;
+let stream = null, wantCamera = false, camFront = false, frameCb = 0;
 const work = document.createElement("canvas"), wctx = work.getContext("2d", { willReadFrequently: true });
 // da MediaPipe (33 punti) ai 17 punti COCO usati da YOLO e quindi da Fisio
 const COCO = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
 
-async function loadModel() {
-  if (landmarker) return landmarker;
-  loadingModel ??= (async () => {
-    const fileset = await FilesetResolver.forVisionTasks("./vendor/wasm");
-    const opts = d => ({ baseOptions: { modelAssetPath: "./models/pose_landmarker_full.task", delegate: d }, runningMode: "VIDEO", numPoses: 1,
-      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-    try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
-    catch { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
-    return landmarker;
-  })();
-  return loadingModel;
-}
-loadModel().catch(e => console.warn("modello", e));
-
 async function startCamera(front) {
   wantCamera = true; camFront = front;
   try {
-    stopCameraTracks();
+    clearTimeout(offTimer); const t = performance.now();
+    if (stream && streamFront === front && stream.getVideoTracks()[0]?.readyState === "live") { if (!frameCb) scheduleFrame(); return; }   // ancora accesa dalla serie prima
+    stopCameraTracks(); streamFront = front;
     stream = await navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: front ? "user" : "environment", width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30 } } });
     if (!wantCamera) { stopCameraTracks(); return; }
     video.srcObject = stream; await video.play();
+    log("fotocamera aperta in", Math.round(performance.now() - t), "ms");
+    scheduleFrame();   // si vede subito; il giudizio parte appena il riconoscimento è pronto
     await loadModel();
-    scheduleFrame();
   } catch (e) {
     console.warn("fotocamera", e);
     if (e.name === "NotAllowedError") H.CameraDenied();
@@ -215,17 +249,19 @@ async function startCamera(front) {
   }
 }
 function stopCameraTracks() { stream?.getTracks().forEach(t => t.stop()); stream = null; if (frameCb && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(frameCb); frameCb = 0; }
-function stopCamera() { wantCamera = false; stopCameraTracks(); }
+// fra una serie e l'altra resta aperta pochi secondi: riaprirla è lento
+let offTimer = 0, streamFront = null;
+function stopCamera() { wantCamera = false; clearTimeout(offTimer); offTimer = setTimeout(stopCameraTracks, 15000); }
 function scheduleFrame() {
-  if (!stream) return;
+  frameCb = 0; if (!stream || !wantCamera) return;
   if (video.requestVideoFrameCallback) frameCb = video.requestVideoFrameCallback(onFrame);
-  else setTimeout(() => onFrame(performance.now()), 33);
+  else frameCb = setTimeout(() => onFrame(performance.now()), 33);
 }
 let lastVideoT = -1;
 function onFrame(now) {
   if (!stream) return;
   try {
-    if (video.readyState >= 2 && video.currentTime !== lastVideoT && landmarker) {
+    if (video.readyState >= 2 && video.currentTime !== lastVideoT) {
       lastVideoT = video.currentTime;
       // immagine ridotta a 640 px sul lato lungo: abbastanza per il riconoscimento e veloce da passare a Fisio
       const vw = video.videoWidth, vh = video.videoHeight, k = Math.min(1, 640 / Math.max(vw, vh));
@@ -233,6 +269,7 @@ function onFrame(now) {
       if (work.width !== w || work.height !== h) { work.width = w; work.height = h; }
       wctx.drawImage(video, 0, 0, w, h);
       const taken = performance.now(), t0 = taken;
+      if (!landmarker) { H.Preview(new Uint8Array(wctx.getImageData(0, 0, w, h).data.buffer), w, h); scheduleFrame(); return; }
       const res = landmarker.detectForVideo(work, t0);
       const ms = performance.now() - t0;
       const lm = res.landmarks?.[0];
