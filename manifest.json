@@ -1,1 +1,2 @@
-{"name":"Fisio AI","short_name":"Fisio AI","start_url":"./index.html","display":"standalone","background_color":"#0d3b3a","theme_color":"#0d3b3a","lang":"it"}
+{ "name": "Fisio", "short_name": "Fisio", "start_url": "./", "display": "standalone", "orientation": "any",
+  "background_color": "#0b0f12", "theme_color": "#0b0f12", "icons": [{ "src": "icon.png", "sizes": "432x432", "type": "image/png" }] }

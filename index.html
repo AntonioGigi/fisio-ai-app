@@ -1,122 +1,30 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d3b3a">
-<title>Fisio AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fisio">
+<title>Fisio</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f12; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #screen { position: fixed; inset: 0; width: 100vw; height: 100dvh; touch-action: none; display: block; }
+  #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e8f2ef; font: 500 17px -apple-system, system-ui, sans-serif; gap: 14px; text-align: center; padding: 30px; }
+  #boot .ring { width: 56px; height: 56px; border-radius: 50%; border: 4px solid #1d3b36; border-top-color: #5ce0b4; animation: r 1s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+</style>
 </head>
 <body>
-<!-- HOME -->
-<section id="home" class="screen on">
-  <header class="hero">
-    <h1>Fisio AI</h1>
-    <p>Il telefono ti guarda e ti corregge a voce mentre fai gli esercizi.</p>
-  </header>
-  <div class="cards" id="cards"></div>
-  <details id="settings">
-    <summary>Impostazioni</summary>
-    <div class="form">
-      <label>Nome del paziente<input id="patient" type="text" value="paziente" autocomplete="off"></label>
-      <label>Lato che lavora
-        <select id="side"><option value="auto">Automatico</option><option value="R">Destro</option><option value="L">Sinistro</option></select></label>
-      <label>Obiettivo di movimento (gradi, vuoto = standard)<input id="target" type="number" inputmode="numeric" min="20" max="170" placeholder="standard"></label>
-      <label>Fotocamera
-        <select id="camera"><option value="environment">Posteriore (telefono appoggiato)</option><option value="user">Anteriore (ti vedi sullo schermo)</option></select></label>
-      <label>Precisione
-        <select id="model"><option value="lite">Veloce (consigliata sul telefono)</option><option value="full">Precisa (telefoni recenti o PC)</option></select></label>
-      <label>Ripetizioni per serie<input id="setReps" type="number" inputmode="numeric" min="1" max="50" value="10"></label>
-      <label class="check"><input id="voice" type="checkbox" checked> Assistente vocale (consigli a voce)</label>
-      <label>Voce<select id="voiceName"><option value="">La migliore disponibile</option></select></label>
-      <button type="button" id="voiceTest">Prova la voce</button>
-      <p class="small">Su iPhone una voce più naturale si scarica in Impostazioni, Accessibilità, Contenuti letti ad alta voce, Voci, Italiano (scegli una voce "Migliorata"). Poi riapri questa pagina e sceglila qui sopra, se compare.</p>
-      <label class="check"><input id="commands" type="checkbox"> Comandi vocali: "inizia", "pausa", "riprendi", "fine", "quante"</label>
-      <label class="check"><input id="ghost" type="checkbox" checked> Sagoma guida da seguire (mostra il movimento giusto al ritmo giusto)</label>
-      <label class="check"><input id="countreps" type="checkbox" checked> Conta le ripetizioni ad alta voce</label>
-    </div>
-  </details>
-  <button class="link" id="openHistory">Storico delle sedute</button>
-  <p class="small" id="status">Carico il modello di visione...</p>
-</section>
-
-<!-- PREPARAZIONE -->
-<section id="prep" class="screen">
-  <button class="back" data-go="home">Indietro</button>
-  <h2 id="prepTitle"></h2>
-  <ol class="steps">
-    <li id="prepView"></li>
-    <li id="prepIntro"></li>
-    <li id="prepGo">Premi Inizia e appoggia il telefono. La voce ti dice se avvicinarti o allontanarti; quando ti vede bene resta fermo 2 secondi e si parte da solo.</li>
-  </ol>
-  <button class="primary" id="startBtn">Inizia</button>
-</section>
-
-<!-- ESERCIZIO -->
-<section id="run" class="screen">
-  <div class="stage">
-    <video id="video" playsinline muted></video>
-    <canvas id="canvas"></canvas>
-  </div>
-  <div class="hud">
-    <div class="topbar">
-      <div class="count"><span id="reps">0</span><small id="exLabel"></small></div>
-      <div class="chips"><span id="quality" class="chip">Qualità -</span><span id="ref" class="chip">Terapista -</span><span id="follow" class="chip">Sagoma -</span></div>
-      <div class="buttons">
-        <button id="flipBtn" aria-label="Cambia fotocamera">Gira</button>
-        <button id="pauseBtn">Pausa</button>
-        <button id="stopBtn" class="stop">Fine</button>
-      </div>
-    </div>
-    <div class="meter"><div id="meterFill"></div><div id="meterTarget"></div><span id="meterVal">0</span></div>
-    <div id="countdown" class="countdown"></div>
-    <div id="setupBar" class="setupbar"><i></i></div>
-    <div id="msg" class="msg"></div>
-    <div id="hint" class="hint"></div>
-  </div>
-</section>
-
-<!-- DOLORE -->
-<section id="pain" class="screen">
-  <h2>Quanto dolore hai sentito?</h2>
-  <p class="small">Da 0 (nessun dolore) a 10 (il peggiore immaginabile). Puoi anche dirlo a voce.</p>
-  <div class="painval"><b id="painNum">-</b><span id="painWord">Tocca la barra</span></div>
-  <input id="painRange" type="range" min="0" max="10" step="1" value="0">
-  <div class="scale"><span>0</span><span>5</span><span>10</span></div>
-  <h3>La seduta è stata</h3>
-  <div class="row effort" id="effort">
-    <button data-v="facile">Facile</button><button data-v="giusta">Giusta</button><button data-v="faticosa">Faticosa</button>
-  </div>
-  <p class="small" id="painAlert"></p>
-  <button class="primary" id="painOk">Continua</button>
-  <button class="link" id="painSkip">Salta</button>
-</section>
-
-<!-- RIEPILOGO -->
-<section id="summary" class="screen">
-  <h2 id="sumTitle">Riepilogo</h2>
-  <div id="sumStats" class="stats"></div>
-  <div id="sumNotes"></div>
-  <div id="sumReps" class="reps"></div>
-  <div class="row">
-    <button class="primary" id="againBtn">Altra serie</button>
-    <button id="saveBtn">Scarica il file</button>
-    <button id="pcBtn" hidden>Salva sul PC</button>
-  </div>
-  <p class="small" id="saveMsg"></p>
-  <button class="link" data-go="home">Torna alla home</button>
-</section>
-
-<!-- STORICO -->
-<section id="history" class="screen">
-  <button class="back" data-go="home">Indietro</button>
-  <h2>Storico delle sedute</h2>
-  <p class="small">Salvato solo su questo telefono. Ogni seduta si può scaricare e aprire nella dashboard del PC.</p>
-  <div id="histList"></div>
-</section>
-
-<script type="module" src="app.js"></script>
+<canvas id="screen"></canvas>
+<div id="boot"><div class="ring"></div><div id="bootText">Apro Fisio...</div></div>
+<video id="cam" playsinline muted></video>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<script type="module" src="main.js"></script>
 </body>
 </html>

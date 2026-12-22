@@ -1,5 +1,9 @@
-# Fisio AI, app per telefono
+# Fisio per iPhone (versione web)
 
-Prototipo di tesi: correzione in tempo reale di esercizi di fisioterapia nel browser del telefono (MediaPipe Pose, consigli vocali). La stima della posa avviene sul dispositivo: nessun video viene inviato a un server.
+È la stessa app Android "Fisio" (codice C# di FisioComune, versione 0.11) compilata in WebAssembly: stesse schermate, stesso corpo a puntini, stessa sagoma guida e stessi controlli (compreso il gomito). La posa viene stimata sul telefono con MediaPipe; nessuna immagine esce dal telefono.
 
-MediaPipe Tasks Vision (Apache 2.0), vedi vendor/LICENSE-mediapipe.txt.
+Apri https://antoniogigi.github.io/fisio-ai-app/ con Safari, poi Condividi > Aggiungi alla schermata Home.
+
+I dati del paziente restano nel browser del telefono (cifrati come nell'app Android).
+
+Voce: frasi generate con XTTS v2 (Coqui Public Model License, uso non commerciale) a partire dalla voce di Antonio.
