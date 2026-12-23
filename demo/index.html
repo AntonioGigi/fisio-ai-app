@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fisio">
+<title>Fisio</title>
+<link rel="modulepreload" href="_framework/dotnet.js">
+<link rel="modulepreload" href="vendor/vision_bundle.mjs">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f12; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #screen { position: fixed; inset: 0; width: 100vw; height: 100dvh; touch-action: none; display: block; }
+  #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e8f2ef; font: 500 17px -apple-system, system-ui, sans-serif; gap: 14px; text-align: center; padding: 30px; }
+  #boot .ring { width: 56px; height: 56px; border-radius: 50%; border: 4px solid #1d3b36; border-top-color: #5ce0b4; animation: r 1s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<div id="boot"><div class="ring"></div><div id="bootText">Apro Fisio...</div></div>
+<video id="cam" playsinline muted></video>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<script type="module" src="main.js"></script>
+</body>
+</html>
