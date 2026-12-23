@@ -176,6 +176,14 @@ $("boot").remove(); log("prima schermata");
 setTimeout(() => loadModel().catch(e => { loadingModel = null; console.warn("modello", e); }), 150);
 setTimeout(() => loadVoice().catch(() => {}), 300);
 
+// ------------------------------------------------------------------ seduta in diretta: solo se l'indirizzo porta il codice dell'invito
+let diretta = null;
+const invito = location.hash.match(/^#diretta=([A-HJ-NP-Z2-9]{10})$/)?.[1];
+if (invito) {
+  history.replaceState(history.state, "", location.pathname + location.search);
+  import("./diretta/app.js").then(m => m.apri(invito, H, () => camFront)).then(f => (diretta = f)).catch(e => { console.warn("diretta", e); H.Notice("Non riesco ad aprire la seduta in diretta. Riapri l'invito."); });
+}
+
 // ------------------------------------------------------------------ disegno
 const probe = document.createElement("div");
 probe.style.cssText = "position:fixed;left:env(safe-area-inset-left);top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);pointer-events:none;visibility:hidden";
@@ -311,6 +319,7 @@ function onFrame(now) {
       const img = wctx.getImageData(0, 0, w, h);
       const tf = performance.now();
       H.Frame(new Uint8Array(img.data.buffer), w, h, pts, 0.75, ms, (performance.now() - taken) / 1000);
+      diretta?.(work, w, h, pts);
       // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
       if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
         const a = seg.getAsFloat32Array(), sw = seg.width, sh = seg.height, st = Math.max(1, Math.round(Math.max(sw, sh) / 320)), mw = Math.floor(sw / st), mh = Math.floor(sh / st), m = new Uint8Array(mw * mh);

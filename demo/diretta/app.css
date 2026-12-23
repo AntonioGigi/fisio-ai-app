@@ -1,0 +1,29 @@
+@font-face { font-family: "Fisio Inter"; font-weight: 400; src: url(font/Inter_400Regular.woff2); }
+@font-face { font-family: "Fisio Inter"; font-weight: 600; src: url(font/Inter_600SemiBold.woff2); }
+#diretta { font: 400 18px/1.45 "Fisio Inter", system-ui, sans-serif; color: #f5f5f7; }
+#diretta [hidden] { display: none !important; }
+#diretta h1, #diretta h2, #diretta p { margin: 0; text-wrap: balance; }
+#diretta h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 600; line-height: 1.12; letter-spacing: -.02em; }
+#diretta h2 { font-size: 21px; font-weight: 600; }
+#diretta button { font: inherit; font-weight: 600; color: inherit; background: rgb(28 28 30 / .94); border: 1px solid #48484e; border-radius: 14px; min-height: 48px; padding: 8px 16px; cursor: pointer; touch-action: manipulation; }
+#diretta button:focus-visible { outline: 3px solid #8af5cf; outline-offset: 2px; }
+.d-invito { position: fixed; inset: 0; z-index: 5; background: #070708; overflow: auto; display: grid; place-items: center; padding: 24px 20px; }
+.d-invito > div { width: min(100%, 640px); display: grid; gap: 18px; }
+.d-scelte { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+#diretta .d-scelte button { text-align: left; font-size: 20px; padding: 16px 18px; border-radius: 20px; display: grid; gap: 6px; align-content: start; }
+.d-scelte small { font-size: 16px; font-weight: 400; color: #a9a9b0; }
+.d-tenue { color: #a9a9b0; }
+#diretta .d-dopo { justify-self: start; }
+.d-barra { position: fixed; z-index: 4; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: 190px; display: grid; gap: 8px; font-size: 16px; }
+#diretta .d-barra button { padding: 6px 10px; }
+#diretta .d-barra .d-stato { padding: 9px 14px; text-align: left; background: rgb(7 7 8 / .85); min-height: 44px; }
+@media (orientation: landscape) and (min-height: 481px) { #diretta .d-barra .d-stato { pointer-events: none; border-color: transparent; } }
+.d-stato { display: flex; align-items: center; gap: 9px; line-height: 1.25; }
+.d-stato::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ff5b38; }
+.d-stato[data-viva=true]::before { background: #8af5cf; }
+#diretta .d-faccia { position: static; width: 100%; height: auto; opacity: 1; aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; background: #1c1c1e; }
+/* fuori dall'esercizio restano libere le schermate dell'app: solo lo stato e la chiusura */
+.d-fuori .d-video, .d-fuori .d-voce { display: none; }
+@media (orientation: portrait) { .d-barra { bottom: auto; top: 168px; width: 132px; font-size: 15px; justify-items: end; } #diretta .d-faccia { width: 92px; } #diretta .d-barra button { width: 100%; } }
+@media (orientation: portrait), (max-height: 480px) { #diretta:not(.d-aperta) .d-video, #diretta:not(.d-aperta) .d-voce, #diretta:not(.d-aperta) .d-esci { display: none; } }
+@media (max-height: 480px) { #diretta .d-faccia { position: absolute; right: calc(100% + 8px); bottom: 0; width: 120px; } #diretta .d-barra button { min-height: 44px; } }

@@ -1,0 +1,87 @@
+// Collega i due dispositivi. Il servizio (o, in prova, il browser stesso) serve solo a farli incontrare;
+// video, voce e dati viaggiano poi cifrati con WebRTC, di solito direttamente fra i due.
+import { SERVIZIO } from "./config.js";
+
+export const locale = !SERVIZIO;
+const LETTERE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function nuovoCodice() { return Array.from(crypto.getRandomValues(new Uint32Array(10)), n => LETTERE[n % LETTERE.length]).join(""); }
+export const pulisciCodice = t => (t || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+
+/** Messaggi fra i due prima che siano collegati. */
+function incontro(codice, ruolo, chiave, ricevi, stato) {
+  if (locale) {
+    const c = new BroadcastChannel("fisio-diretta-" + codice); c.onmessage = e => { if (e.data.da !== ruolo) ricevi(e.data.m); };
+    queueMicrotask(() => stato("aperto")); return { manda: m => c.postMessage({ da: ruolo, m }), chiudi: () => c.close() };
+  }
+  const chi = nuovoCodice();   // riconosce questo dispositivo se la rete cade e rientra
+  let ws, vivo = true, attesa = 1000, coda = [];
+  const apri = () => {
+    ws = new WebSocket(`${SERVIZIO.replace(/^http/, "ws")}/stanza/${codice}?ruolo=${ruolo}`); let ping;
+    // la chiave del fisioterapista viaggia nel primo messaggio, mai nell'indirizzo
+    ws.onopen = () => { ws.send(JSON.stringify({ t: "entra", chi, chiave })); ping = setInterval(() => ws.send("ping"), 30000); };
+    ws.onmessage = e => { if (e.data === "pong") return; const m = JSON.parse(e.data); if (m.t === "entrato") { attesa = 1000; stato("aperto"); coda.splice(0).forEach(x => ws.send(x)); } else ricevi(m); };
+    ws.onclose = e => { clearInterval(ping); if (!vivo) return; if (e.code >= 4000) { vivo = false; stato("rifiutato", e.reason); return; } stato("chiuso"); setTimeout(apri, attesa); attesa = Math.min(15000, attesa * 2); };
+  };
+  apri();
+  return { manda: m => { const s = JSON.stringify(m); if (ws.readyState === 1) ws.send(s); else coda.push(s); }, chiudi: () => { vivo = false; ws.close(); } };
+}
+
+/**
+ * Un capo della diretta. ruolo: "fisio" o "paziente". tracce: MediaStreamTrack da mandare.
+ * Il paziente dichiara di essere pronto (dopo aver scelto che cosa mostrare) e il fisioterapista apre il collegamento;
+ * se la rete cade il paziente si dichiara pronto di nuovo e si riparte da capo.
+ */
+export class Diretta {
+  constructor({ codice, ruolo, chiave, tracce, suTraccia, suMessaggio, suStato }) {
+    Object.assign(this, { ruolo, tracce, suTraccia, suMessaggio, suStato }); this.n = 0; this.ice = locale ? [] : [{ urls: "stun:stun.cloudflare.com:3478" }]; this.chiusa = false;
+    this.inc = incontro(codice, ruolo, chiave, m => this.lavori = (this.lavori || Promise.resolve()).then(() => this.#ricevi(m)).catch(e => console.warn("diretta", e)), (s, perche) => {
+      if (s === "aperto") { if (this.collegata) return; this.suStato("attesa"); this.inc.manda({ t: ruolo === "fisio" ? "eccomi" : "pronto" }); }
+      else if (!this.collegata) this.suStato(s, perche);
+    });
+  }
+  async #ricevi(m) {
+    if (this.chiusa) return;
+    if (m.t === "ice") { this.ice = m.server; return; }
+    if (m.t === "uscito") { this.#cade(); this.suStato("uscito"); return; }
+    if (this.ruolo === "paziente") {
+      if (m.t === "eccomi") this.inc.manda({ t: "pronto" });
+      if (m.t === "offerta") {
+        this.#nuovo(m.n); await this.pc.setRemoteDescription(m.sdp);
+        for (const t of this.tracce) this.pc.addTrack(t, this.flusso);
+        await this.pc.setLocalDescription(); this.inc.manda({ t: "risposta", n: m.n, sdp: this.pc.localDescription.toJSON() }); await this.#candidati();
+      }
+    } else {
+      if (m.t === "pronto") {
+        this.#nuovo(++this.n);
+        this.#canale(this.pc.createDataChannel("comandi")); this.#canale(this.pc.createDataChannel("punti", { ordered: false, maxRetransmits: 0 }));
+        this.pc.addTransceiver("video", { direction: "recvonly" });
+        for (const t of this.tracce) this.pc.addTrack(t, this.flusso);
+        await this.pc.setLocalDescription(); this.inc.manda({ t: "offerta", n: this.n, sdp: this.pc.localDescription.toJSON() });
+      }
+      if (m.t === "risposta" && m.n === this.n) { await this.pc.setRemoteDescription(m.sdp); await this.#candidati(); }
+    }
+    if (m.t === "candidato" && m.n === this.n && this.pc) { if (this.pc.remoteDescription) await this.pc.addIceCandidate(m.c); else this.attesi.push(m.c); }
+  }
+  async #candidati() { for (const c of this.attesi.splice(0)) await this.pc.addIceCandidate(c); }
+  #nuovo(n) {
+    this.#cade(); this.n = n; this.attesi = []; this.canali = {}; this.flusso = new MediaStream();
+    const pc = this.pc = new RTCPeerConnection({ iceServers: this.ice });
+    pc.onicecandidate = e => { if (e.candidate) this.inc.manda({ t: "candidato", n, c: e.candidate.toJSON() }); };
+    pc.ontrack = e => this.suTraccia(e.track);
+    pc.ondatachannel = e => this.#canale(e.channel);
+    pc.onconnectionstatechange = () => {
+      if (pc !== this.pc) return; clearTimeout(this.timer);
+      if (pc.connectionState === "connected") { this.collegata = true; this.suStato("collegata"); }
+      if (pc.connectionState === "disconnected") { this.suStato("incerta"); this.timer = setTimeout(() => this.#riprova(), 6000); }
+      if (pc.connectionState === "failed") this.#riprova();
+    };
+  }
+  #riprova() { this.#cade(); if (this.chiusa) return; this.suStato("attesa"); this.inc.manda({ t: this.ruolo === "fisio" ? "eccomi" : "pronto" }); }
+  #cade() { clearTimeout(this.timer); this.collegata = false; const p = this.pc; this.pc = null; p?.close(); }
+  #canale(c) { this.canali[c.label] = c; c.onmessage = e => this.suMessaggio(JSON.parse(e.data)); c.onopen = () => { if (c.label === "comandi") this.suStato("dati"); }; }
+  /** Messaggio che deve arrivare di sicuro. Restituisce false se non si è collegati. */
+  manda(m) { const c = this.canali?.comandi; if (c?.readyState !== "open") return false; c.send(JSON.stringify(m)); return true; }
+  /** Dati di un'immagine: se la rete è lenta si perdono, vale solo l'ultima. */
+  punti(m) { const c = this.canali?.punti; if (c?.readyState === "open" && c.bufferedAmount < 4000) c.send(JSON.stringify(m)); }
+  chiudi() { if (this.chiusa) return; this.chiusa = true; this.inc.manda({ t: "uscito" }); this.#cade(); setTimeout(() => this.inc.chiudi(), 200); }
+}

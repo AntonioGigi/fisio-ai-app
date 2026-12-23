@@ -1,0 +1,105 @@
+// Schermo del fisioterapista: vede il paziente (o la sola figura), le misure, gli parla e tocca la parte da correggere.
+import { Diretta, locale, nuovoCodice } from "./collegamento.js";
+import { ESERCIZI, PARTI, COLORI, frasi, parteToccata, statura, disegnaIndicazione } from "./corpo.js";
+
+const $ = id => document.getElementById(id), tela = $("tela"), g = tela.getContext("2d"), paz = $("paz");
+let codice, rete = null, mio = null, viva = false, inizio = 0, info = { video: true, microfono: true }, foto = null, scelta = null, preso = null, esercizio = "squat", serie = [], ultimaVista = "";
+
+function invito() { codice = nuovoCodice(); $("invito").textContent = new URL("../", location.href).href + "#diretta=" + codice; }
+invito(); $("altro").onclick = invito;
+$("copia").onclick = async () => { try { await navigator.clipboard.writeText($("invito").textContent); $("copia").textContent = "Copiato"; } catch { getSelection().selectAllChildren($("invito")); $("copia").textContent = "Selezionato: ora copialo"; } setTimeout(() => ($("copia").textContent = "Copia l'indirizzo"), 2500); };
+$("chiediChiave").hidden = locale;
+
+for (const [id, e] of Object.entries(ESERCIZI)) { const b = document.createElement("button"); b.textContent = e.nome; b.dataset.id = id; b.onclick = () => cambia(id); $("esercizi").append(b); }
+function cambia(id) { rete?.manda({ t: "esercizio", id }); scegli(id); }
+function scegli(id) { esercizio = id; serie = []; for (const b of $("esercizi").children) b.setAttribute("aria-pressed", b.dataset.id === id); $("nomeMisura").textContent = ESERCIZI[id].misura; }
+cambia("squat");
+
+$("entra").onclick = async () => {
+  $("entra").disabled = true; $("avviso").hidden = true;
+  const audio = { echoCancellation: true, noiseSuppression: true };
+  try { mio = await navigator.mediaDevices.getUserMedia({ audio, video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 20 } } }); }
+  catch { try { mio = await navigator.mediaDevices.getUserMedia({ audio }); } catch { mio = new MediaStream(); } }   // senza permessi può comunque guardare e toccare
+  const mic = mio.getAudioTracks()[0], cam = mio.getVideoTracks()[0]; $("bMic").hidden = !mic; $("bCam").hidden = !cam;
+  if (cam) { $("io").srcObject = new MediaStream([cam]); $("io").hidden = false; }
+  $("prima").hidden = true; $("sala").hidden = false; stato("attesa"); inizio = 0;
+  rete = new Diretta({ codice, ruolo: "fisio", chiave: $("chiave").value, tracce: mio.getTracks(), suStato: stato, suMessaggio: arrivo,
+    suTraccia: t => { if (t.kind === "video") { paz.srcObject = new MediaStream([t]); paz.play().catch(() => {}); } else { $("voce").srcObject = new MediaStream([t]); $("voce").play().catch(() => {}); } } });
+  requestAnimationFrame(disegna);
+};
+const STATI = { attesa: "Aspetto il paziente", collegata: "In diretta", incerta: "Collegamento debole", chiuso: "Senza rete, riprovo", uscito: "Il paziente è uscito" };
+function stato(s, perche) {
+  if (s === "dati") { rete.manda({ t: "esercizio", id: esercizio }); mostrami(); return; }
+  if (s === "rifiutato") { esci(); $("avviso").textContent = perche || "Il servizio non ti ha fatto entrare. Controlla la chiave."; $("avviso").hidden = false; return; }
+  viva = s === "collegata" || (viva && s === "incerta"); if (s === "collegata") inizio ||= Date.now();
+  $("stato").textContent = STATI[s] || s; $("stato").className = "spia" + (s === "collegata" ? " viva" : s === "attesa" ? "" : " male");
+  $("attesa").textContent = s === "attesa" ? "Quando il paziente apre l'indirizzo che gli hai mandato, lo vedi qui." : s === "uscito" ? "Il paziente è uscito dalla seduta. Se riapre l'indirizzo vi ricollegate." : ""; $("attesa").hidden = viva;
+  if (!viva) { foto = null; $("sola").hidden = true; evidenzia(null); }
+}
+function arrivo(m) {
+  if (m.t === "info") { info = m; $("sola").hidden = m.video; $("sezEs").hidden = !!m.fisio;
+    const fuori = m.fisio && !m.inEsercizio; if (fuori) { foto = null; evidenzia(null); } $("attesa").textContent = fuori ? "Il paziente è fra un esercizio e l'altro. Vi sentite comunque." : ""; $("attesa").hidden = !fuori; }
+  if (m.t === "spenta") evidenzia(null);
+  if (m.t !== "p") return;
+  if (m.e && m.e !== esercizio) scegli(m.e);   // dentro Fisio l'esercizio lo decide il programma
+  $("app").hidden = !m.e; if (m.e) $("app").textContent = `${ESERCIZI[m.e]?.nome || m.e}. ${m.f === "Setup" ? "Si sta posizionando" : m.c ? "L'app corregge: " + m.c : "Esercizio in corso"}`;
+  foto = { w: m.w, h: m.h, m: m.m, p: m.p && Array.from({ length: m.p.length / 3 }, (_, i) => [m.p[3 * i], m.p[3 * i + 1], m.p[3 * i + 2] / 100]) };
+  const gradi = x => x === undefined ? "–" : x + "°", e = ESERCIZI[esercizio], v = e.valore(m.m), k = e.misura.toLowerCase(), t = performance.now();
+  $("adesso").textContent = gradi(v); $("rip").textContent = m.r; $("ultima").textContent = gradi(m.u); $("busto").textContent = gradi(m.m.busto);
+  const righe = [...new Set([k, "ginocchio", "anca", "spalla"])].map(n => `<tr><td>${n[0].toUpperCase() + n.slice(1)}</td><td>${gradi(m.m[n + "_s"])}</td><td>${gradi(m.m[n + "_d"])}</td></tr>`).join("");
+  if (righe !== ultimaVista) $("lati").innerHTML = ultimaVista = righe;
+  serie.push([t, v]); while (serie.length && serie[0][0] < t - 20000) serie.shift(); grafico(t, e);
+}
+function grafico(t, e) {
+  const c = $("grafico"), d = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight, q = c.getContext("2d"); if (c.width !== Math.round(W * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); }
+  q.setTransform(d, 0, 0, d, 0, 0); q.clearRect(0, 0, W, H); const max = Math.max(100, ...serie.map(s => s[1] || 0)), y = v => H - 4 - (H - 10) * v / max;
+  q.strokeStyle = "#333338"; q.lineWidth = 1; q.beginPath(); q.moveTo(0, y(0)); q.lineTo(W, y(0)); q.stroke();
+  q.strokeStyle = COLORI.menta; q.lineWidth = 2; q.lineJoin = "round"; q.beginPath(); let su = false;
+  for (const [a, v] of serie) { if (v === undefined) { su = false; continue; } const x = W - (t - a) / 20000 * W; su ? q.lineTo(x, y(v)) : q.moveTo(x, y(v)); su = true; } q.stroke();
+}
+
+// ------------------------------------------------------------------ immagine e tocco
+let vista = { k: 1, x: 0, y: 0 };
+function disegna() {
+  if (!rete) return; requestAnimationFrame(disegna);
+  const d = Math.min(devicePixelRatio || 1, 2), W = Math.round(tela.clientWidth * d), H = Math.round(tela.clientHeight * d); if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; }
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H); if (!viva || !foto) return;
+  const { w, h } = foto, k = Math.min(W / w, H / h); vista = { k: k / d, x: (W - w * k) / 2 / d, y: (H - h * k) / 2 / d };
+  g.save(); g.translate((W - w * k) / 2, (H - h * k) / 2); g.scale(k, k);
+  if (paz.readyState >= 2) g.drawImage(paz, 0, 0, w, h);   // scheletro e parte accesa sono già nell'immagine: si vede ciò che vede il paziente
+  if (preso) disegnaIndicazione(g, foto.p || [], { parte: preso.parte, freccia: freccia(preso) }, performance.now() / 1000);
+  g.restore();
+  const s = inizio ? Math.floor((Date.now() - inizio) / 1000) : 0; $("durata").textContent = inizio ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "";
+}
+const dove = e => { const r = tela.getBoundingClientRect(); return [(e.clientX - r.left - vista.x) / vista.k, (e.clientY - r.top - vista.y) / vista.k]; };
+const freccia = p => { const dx = p.x1 - p.x0, dy = p.y1 - p.y0, n = Math.hypot(dx, dy); return n > p.h * 0.07 ? [+(dx / n).toFixed(2), +(dy / n).toFixed(2)] : undefined; };
+tela.addEventListener("pointerdown", e => {
+  if (e.button || !foto?.p) return; const [x, y] = dove(e), parte = parteToccata(foto.p, x, y); if (!parte) return;
+  tela.setPointerCapture(e.pointerId); preso = { parte, x0: x, y0: y, x1: x, y1: y, h: statura(foto.p) };
+});
+tela.addEventListener("pointermove", e => { if (preso) [preso.x1, preso.y1] = dove(e); });
+tela.addEventListener("pointercancel", () => (preso = null));
+tela.addEventListener("pointerup", () => {
+  if (!preso) return; const p = preso, f = freccia(p); preso = null;
+  if (!f && scelta?.parte === p.parte) { rete.manda({ t: "togli" }); evidenzia(null); return; }   // un secondo tocco spegne
+  indica({ parte: p.parte, freccia: f }, foto?.p);
+});
+function indica(i, punti = i.punti) { delete i.punti; if (!rete.manda({ t: "indica", ...i })) return; evidenzia({ ...i, punti }); storia(PARTI[i.parte].nome + (i.testo ? ": " + i.testo.toLowerCase() : i.freccia ? ", con direzione" : ""), i.parte); }
+function evidenzia(i) {
+  scelta = i; $("parte").hidden = !i; $("aiuto").hidden = !!i; $("togli").disabled = !i; $("frasi").replaceChildren();
+  if (!i) return; $("parte").textContent = PARTI[i.parte].nome;
+  for (const t of frasi(i.parte, i.punti, i.freccia)) { const b = document.createElement("button"); b.textContent = t; b.setAttribute("aria-pressed", t === i.testo); b.onclick = () => indica({ ...i, testo: t }); $("frasi").append(b); }
+}
+function storia(t, parte) {
+  const s = Math.floor((Date.now() - inizio) / 1000), l = $("storia"), prima = l.firstElementChild; $("sezStoria").hidden = false;
+  if (prima?.dataset.parte === parte && s - prima.dataset.s < 8) prima.remove();   // tocco e frase subito dopo sono la stessa correzione
+  const li = document.createElement("li"), o = document.createElement("time"); li.dataset.parte = parte; li.dataset.s = s; o.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; li.append(o, t); l.prepend(li);
+}
+$("bene").onclick = () => { if (rete.manda({ t: "bene" })) evidenzia(null); };
+$("togli").onclick = () => { rete.manda({ t: "togli" }); evidenzia(null); };
+$("bMic").onclick = () => { const t = mio.getAudioTracks()[0]; t.enabled = !t.enabled; $("bMic").setAttribute("aria-pressed", t.enabled); $("bMic").textContent = t.enabled ? "Microfono acceso" : "Microfono spento"; };
+$("bCam").onclick = () => { const t = mio.getVideoTracks()[0]; t.enabled = !t.enabled; $("bCam").setAttribute("aria-pressed", t.enabled); $("bCam").textContent = t.enabled ? "Mi vede" : "Non mi vede"; $("io").hidden = !t.enabled; mostrami(); };
+function mostrami() { rete?.manda({ t: "fisio", video: !!mio?.getVideoTracks()[0]?.enabled }); }
+function esci() { rete?.chiudi(); rete = null; viva = false; mio?.getTracks().forEach(t => t.stop()); mio = null; $("sala").hidden = true; $("prima").hidden = false; $("entra").disabled = false; $("storia").replaceChildren(); $("sezStoria").hidden = true; evidenzia(null); }
+$("esci").onclick = () => { esci(); invito(); };
+addEventListener("pagehide", () => rete?.chiudi());

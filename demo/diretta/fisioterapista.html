@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Diretta, fisioterapista</title>
+<link rel="stylesheet" href="stile.css">
+<style>
+  .foglio { width: min(100% - 40px, 600px); margin: 0 auto; padding: 48px 0; display: grid; gap: 20px; }
+  .foglio h1 { font-size: clamp(30px, 5vw, 42px); }
+  #invito { font-weight: 600; overflow-wrap: anywhere; background: var(--piano); border-radius: 12px; padding: 14px 16px; user-select: all; }
+  .riga { display: flex; gap: 10px; flex-wrap: wrap; }
+  #sala { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr); }
+  header { grid-column: 1 / -1; display: flex; gap: 10px 20px; align-items: center; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--riga); }
+  header .riga { margin-left: auto; }
+  #quadro { position: relative; background: #000; display: grid; place-items: center; overflow: hidden; }
+  #tela { width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; }
+  #attesa { position: absolute; text-align: center; max-width: 420px; padding: 20px; font-size: 18px; }
+  #sola { position: absolute; left: 16px; top: 16px; background: rgb(7 7 8 / .82); border-radius: 99px; padding: 8px 16px; font-weight: 600; }
+  #io { position: absolute; right: 16px; bottom: 16px; width: clamp(100px, 13vw, 180px); aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; transform: scaleX(-1); background: var(--piano); }
+  aside { border-left: 1px solid var(--riga); overflow: auto; padding: 18px 20px; display: grid; gap: 22px; align-content: start; }
+  aside h2 { font-size: 19px; margin-bottom: 10px; }
+  #esercizi { display: grid; gap: 8px; } #esercizi button { text-align: left; }
+  .grande { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .grande .numero { font-size: 64px; font-variant-numeric: tabular-nums; }
+  #grafico { width: 100%; height: 84px; display: block; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th { font-weight: 400; color: var(--tenue); text-align: right; } td, th { padding: 6px 0; border-top: 1px solid var(--riga); } td { text-align: right; font-weight: 600; } td:first-child, th:first-child { text-align: left; font-weight: 400; } thead th { border: 0; }
+  #frasi { display: grid; gap: 8px; margin-top: 12px; } #frasi button { text-align: left; }
+  #parte { color: var(--errore); font-weight: 600; font-size: 19px; }
+  #storia { margin: 0; padding: 0; list-style: none; } #storia li { display: flex; gap: 12px; padding: 6px 0; border-top: 1px solid var(--riga); } #storia time { color: var(--tenue); font-variant-numeric: tabular-nums; }
+  @media (max-width: 860px) { #sala { height: auto; grid-template-columns: 1fr; grid-template-rows: auto 56vh auto; } aside { border-left: 0; } }
+</style>
+</head>
+<body>
+<main id="prima" class="foglio">
+  <h1>Entra nella seduta del paziente</h1>
+  <p>Manda questo indirizzo al paziente per l'orario dell'appuntamento. Usane uno nuovo per ogni seduta.</p>
+  <p id="invito"></p>
+  <div class="riga"><button id="copia">Copia l'indirizzo</button><button id="altro">Creane un altro</button></div>
+  <label id="chiediChiave" hidden>La tua chiave di fisioterapista<input id="chiave" type="password" autocomplete="current-password"></label>
+  <button id="entra" class="primo">Entra nella seduta</button>
+  <p class="tenue">Ti chiederà il permesso per fotocamera e microfono: il paziente ti vede in un angolo e ti sente. La seduta non viene registrata.</p>
+  <p id="avviso" role="alert" style="color:var(--errore)" hidden></p>
+</main>
+
+<div id="sala" hidden>
+  <header><span id="stato" class="spia" role="status"></span><span id="durata" class="tenue"></span>
+    <div class="riga"><button id="bMic" aria-pressed="true">Microfono acceso</button><button id="bCam" aria-pressed="true">Mi vede</button><button id="esci">Chiudi la seduta</button></div></header>
+  <div id="quadro"><canvas id="tela" aria-label="Il paziente. Tocca una parte del corpo per accenderla sul suo schermo, trascina per aggiungere una freccia."></canvas>
+    <span id="sola" hidden>Il paziente mostra solo la figura</span><p id="attesa"></p><video id="io" playsinline autoplay muted hidden></video></div>
+  <aside>
+    <section><h2>Correggi</h2><p id="aiuto" class="tenue">Tocca una parte del corpo: si accende sullo schermo del paziente. Trascina per mostrare anche la direzione.</p>
+      <p id="parte" hidden></p><div id="frasi"></div><div class="riga" style="margin-top:12px"><button id="bene">Bene così</button><button id="togli" disabled>Spegni</button></div></section>
+    <section><h2>Misure</h2><p id="app" class="tenue" hidden></p><div class="grande"><span><span id="nomeMisura"></span><br><span class="tenue">adesso</span></span><span id="adesso" class="numero">–</span></div><canvas id="grafico" aria-hidden="true"></canvas>
+      <table><thead><tr><th></th><th>Sinistra</th><th>Destra</th></tr></thead><tbody id="lati"></tbody></table>
+      <table><tbody><tr><td>Busto inclinato</td><td id="busto">–</td></tr><tr><td>Ripetizioni</td><td id="rip">0</td></tr><tr><td>Punto massimo dell'ultima</td><td id="ultima">–</td></tr></tbody></table></section>
+    <section id="sezEs"><h2>Esercizio</h2><div id="esercizi"></div></section>
+    <section id="sezStoria" hidden><h2>Correzioni date</h2><ul id="storia"></ul></section>
+  </aside>
+</div>
+<video id="paz" playsinline muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video><audio id="voce" autoplay></audio>
+<script type="module" src="fisioterapista.js"></script>
+</body>
+</html>
