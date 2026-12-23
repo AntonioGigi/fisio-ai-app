@@ -3,7 +3,7 @@
 import { dotnet } from "./_framework/dotnet.js";
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
-const VERSION = "web 0.17";
+const VERSION = "web 0.18";
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
 // dalla seconda apertura i file grandi si prendono dal telefono (vedi sw.js)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
@@ -81,6 +81,7 @@ async function loadEar() {
   const model = await window.Vosk.createModel(new URL("models/voce-it.tar.gz", location.href).href, -1);
   return model;
 }
+function warmEar() { ear ??= loadEar(); ear.catch(e => { console.warn("preparazione ascolto", e); ear = null; }); }
 async function listen(on) {
   wantEar = on;
   if (!on) { earNode?.disconnect(); earStream?.getTracks().forEach(t => t.stop()); earNode = earStream = null; earCtx?.suspend(); try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {} return; }
@@ -92,7 +93,8 @@ async function listen(on) {
     ear ??= loadEar(); const model = await ear; if (!wantEar || earStream !== s) return;
     earCtx ??= new (window.AudioContext || window.webkitAudioContext)(); await earCtx.resume();
     const rec = new model.KaldiRecognizer(earCtx.sampleRate, H.Grammar()); rec.setWords(true);
-    rec.on("result", m => { const r = m.result; if (r?.text) { log("sentito", r.text); H.Heard(JSON.stringify(r)); } });
+    rec.on("result", m => { const r = m.result; if (r?.text) log("sentito", r.text); if (r) H.Heard(JSON.stringify(r)); });
+    rec.on("partialresult", m => H.Hearing(m.result?.partial ?? ""));
     const node = earCtx.createScriptProcessor(4096, 1, 1); node.onaudioprocess = e => { try { rec.acceptWaveform(e.inputBuffer); } catch (x) { console.warn("ascolto", x); } };
     const src = earCtx.createMediaStreamSource(s); src.connect(node); node.connect(earCtx.destination);
     earNode = { disconnect() { src.disconnect(); node.disconnect(); node.onaudioprocess = null; rec.remove(); } };
@@ -133,7 +135,7 @@ const { setModuleImports, getAssemblyExports, getConfig, runMain } = runtime;
 let H = null;   // funzioni esportate da C#
 
 setModuleImports("fisio", {
-  speak, hush, sound, listen: on => { listen(on); },
+  speak, hush, sound, listen: on => { listen(on); }, warmEar,
   startCamera: front => startCamera(front),
   stopCamera: () => stopCamera(),
   keepAwake: on => keepAwake(on),
@@ -269,7 +271,7 @@ const video = $("cam");
 let stream = null, wantCamera = false, camFront = false, frameCb = 0;
 const work = document.createElement("canvas"), wctx = work.getContext("2d", { willReadFrequently: true });
 // da MediaPipe (33 punti) ai 17 punti COCO usati da YOLO e quindi da Fisio
-const COCO = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+const COCO = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28], FEET = [29, 30, 31, 32];   // talloni e punte
 
 async function startCamera(front) {
   wantCamera = true; camFront = front;
@@ -315,7 +317,7 @@ function onFrame(now) {
       const res = landmarker.detectForVideo(work, t0);
       const ms = performance.now() - t0;
       const lm = res.landmarks?.[0], seg = res.segmentationMasks?.[0];
-      const pts = lm ? COCO.flatMap(i => [lm[i].x * w, lm[i].y * h, Math.max(0, Math.min(1, lm[i].visibility ?? 0.9))]) : [];
+      const pts = lm ? [...COCO, ...FEET].flatMap(i => [lm[i].x * w, lm[i].y * h, Math.max(0, Math.min(1, lm[i].visibility ?? 0.9))]) : [];
       const img = wctx.getImageData(0, 0, w, h);
       const tf = performance.now();
       H.Frame(new Uint8Array(img.data.buffer), w, h, pts, 0.75, ms, (performance.now() - taken) / 1000);
