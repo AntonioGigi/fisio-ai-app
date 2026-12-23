@@ -22,6 +22,9 @@
   #sola { position: absolute; left: 16px; top: 16px; background: rgb(7 7 8 / .82); border-radius: 99px; padding: 8px 16px; font-weight: 600; }
   #io { position: absolute; right: 16px; bottom: 16px; width: clamp(100px, 13vw, 180px); aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; transform: scaleX(-1); background: var(--piano); }
   aside { border-left: 1px solid var(--riga); overflow: auto; padding: 18px 20px; display: grid; gap: 22px; align-content: start; }
+  #riepilogo { position: absolute; inset: 0; z-index: 2; overflow: auto; background: #070708; padding: clamp(20px, 4vw, 44px); display: grid; gap: 22px; align-content: start; }
+  #riepilogo > * { width: min(100%, 780px); margin: 0 auto; } #riepilogo h2 { font-size: 30px; } #riepilogo h3 { margin: 0 0 4px; font-size: 19px; } #riepilogo button { justify-self: start; width: auto; }
+  #riepilogo td:not(:first-child), #riepilogo th:not(:first-child) { width: 25%; padding-left: 12px; } #riepilogo tr.spesso td:first-child { font-weight: 600; } #riepilogo small { display: block; color: var(--tenue); font-weight: 400; } #riepilogo .avviso { color: var(--errore); font-weight: 600; margin-block: 0; }
   aside h2 { font-size: 19px; margin-bottom: 10px; }
   #esercizi { display: grid; gap: 8px; } #esercizi button { text-align: left; }
   .grande { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -48,9 +51,9 @@
 
 <div id="sala" hidden>
   <header><span id="stato" class="spia" role="status"></span><span id="durata" class="tenue"></span>
-    <div class="riga"><button id="bMic" aria-pressed="true">Microfono acceso</button><button id="bCam" aria-pressed="true">Mi vede</button><button id="esci">Chiudi la seduta</button></div></header>
+    <div class="riga"><button id="bRiep" hidden>Sedute precedenti</button><button id="bMic" aria-pressed="true">Microfono acceso</button><button id="bCam" aria-pressed="true">Mi vede</button><button id="esci">Chiudi la seduta</button></div></header>
   <div id="quadro"><canvas id="tela" aria-label="Il paziente. Tocca una parte del corpo per accenderla sul suo schermo, trascina per aggiungere una freccia."></canvas>
-    <span id="sola" hidden>Il paziente mostra solo la figura</span><p id="attesa"></p><video id="io" playsinline autoplay muted hidden></video></div>
+    <span id="sola" hidden>Il paziente mostra solo la figura</span><p id="attesa"></p><section id="riepilogo" aria-labelledby="rT" hidden></section><video id="io" playsinline autoplay muted hidden></video></div>
   <aside>
     <section><h2>Correggi</h2><p id="aiuto" class="tenue">Tocca una parte del corpo: si accende sullo schermo del paziente. Trascina per mostrare anche la direzione.</p>
       <p id="parte" hidden></p><div id="frasi"></div><div class="riga" style="margin-top:12px"><button id="bene">Bene così</button><button id="togli" disabled>Spegni</button></div></section>

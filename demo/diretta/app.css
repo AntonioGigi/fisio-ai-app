@@ -12,6 +12,7 @@
 .d-scelte { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 #diretta .d-scelte button { text-align: left; font-size: 20px; padding: 16px 18px; border-radius: 20px; display: grid; gap: 6px; align-content: start; }
 .d-scelte small { font-size: 16px; font-weight: 400; color: #a9a9b0; }
+.d-riepilogo { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; cursor: pointer; } .d-riepilogo input { width: 26px; height: 26px; margin: 0; accent-color: #8af5cf; } .d-riepilogo small { display: block; font-size: 16px; color: #a9a9b0; }
 .d-tenue { color: #a9a9b0; }
 #diretta .d-dopo { justify-self: start; }
 .d-barra { position: fixed; z-index: 4; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: 190px; display: grid; gap: 8px; font-size: 16px; }

@@ -24,14 +24,17 @@ export async function apri(codice, H, specchiato) {
       <h2>Che cosa vuoi far vedere?</h2>
       <div class="d-scelte"><button data-modo="video">Il video e la figura<small>Ti vede come in una videochiamata.</small></button>
         <button data-modo="figura">Solo la figura<small>Vede una sagoma che si muove come te. Il tuo video non esce da questo dispositivo.</small></button></div>
+      <label class="d-riepilogo" hidden><input type="checkbox" checked><span>Fagli vedere anche com'è andata nelle ultime due sedute<small>Esercizi, ripetizioni, errori, dolore e fatica.</small></span></label>
       <p class="d-tenue">Puoi cambiare idea in ogni momento. La seduta non viene registrata.</p>
       <button class="d-dopo" data-modo="">Oggi faccio da solo</button></div></div>
     <div class="d-barra" hidden><video class="d-faccia" playsinline autoplay muted hidden></video><button class="d-stato" aria-expanded="false"></button><button class="d-video"></button><button class="d-voce"></button><button class="d-esci">Chiudi la diretta</button></div><audio autoplay></audio>`;
   document.body.append(el);
   const $ = s => el.querySelector(s);
+  // un'app più vecchia può non avere il riepilogo
+  const riepilogo = JSON.parse(H.Recap?.() || "null"); $(".d-riepilogo").hidden = !riepilogo;
   const modo = await new Promise(r => el.querySelectorAll("[data-modo]").forEach(b => (b.onclick = () => r(b.dataset.modo))));
   if (!modo) { el.remove(); stile.remove(); return null; }
-  $(".d-invito").remove();
+  const manda = $(".d-riepilogo input").checked; $(".d-invito").remove(); H.Deaf?.(true);
   try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch {}   // su iPhone "playback" spegne il microfono
   const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(s => s.getAudioTracks()[0], () => null);
 
@@ -50,8 +53,10 @@ export async function apri(codice, H, specchiato) {
     let f = ""; if (ind.freccia) { const [dx, dy] = [specchiato() ? -ind.freccia[0] : ind.freccia[0], ind.freccia[1]]; f = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "→" : "←") : dy > 0 ? "↓" : "↑"; }
     H.Mark(PARTI[ind.parte].segmento, [f, s.messaggio || (f && PARTI[ind.parte].nome)].filter(Boolean).join(" "));
   };
-  seduta = new SedutaPaziente({ codice, microfono: mic, mostraVideo: modo === "video", durata: DURATA, dentroFisio: true, suCambio: cambia,
+  seduta = new SedutaPaziente({ codice, microfono: mic, mostraVideo: modo === "video", durata: DURATA, dentroFisio: true, riepilogo: manda ? riepilogo : null, suCambio: cambia,
     suVideo: t => ($(".d-faccia").srcObject = new MediaStream([t])), suAudio: t => { const a = $("audio"); a.srcObject = new MediaStream([t]); a.play().catch(() => {}); } });
+  // se il browser non fa partire la voce da sola (capita su iPhone), parte al primo tocco
+  addEventListener("pointerdown", sblocca); function sblocca() { const a = el.querySelector("audio"); if (a?.srcObject && a.paused) a.play().catch(() => {}); }
   $(".d-barra").hidden = false; cambia(seduta.s);
   $(".d-video").onclick = () => seduta.mostra(!seduta.s.mostraVideo);
   $(".d-voce").onclick = () => seduta.parla(!seduta.s.microfono);
@@ -61,7 +66,7 @@ export async function apri(codice, H, specchiato) {
   giro = setInterval(() => { const live = H.Where() === "Live"; el.classList.toggle("d-fuori", !live); seduta.dove(live); }, 500);
   addEventListener("pagehide", chiudi);
   function chiudi() {
-    if (!seduta) return; const s = seduta; seduta = null; clearInterval(giro); s.chiudi(); H.Quiet(false); H.Mark(-1, ""); el.remove(); stile.remove();
+    if (!seduta) return; const s = seduta; seduta = null; clearInterval(giro); removeEventListener("pointerdown", sblocca); s.chiudi(); H.Quiet(false); H.Deaf?.(false); H.Mark(-1, ""); el.remove(); stile.remove();
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
   }
   /** Chiamata da main.js dopo ogni immagine analizzata. punti: 17 x (x, y, sicurezza) in fila, vuoto se non si vede nessuno. */

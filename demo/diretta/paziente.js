@@ -5,8 +5,8 @@ import { disegnaFigura, disegnaScheletro, disegnaIndicazione, misure, Conteggio,
 
 export class SedutaPaziente {
   /** suCambio(stato) viene chiamata quando cambia qualcosa da mostrare; suAudio(traccia) quando arriva la voce del fisioterapista. */
-  constructor({ codice, microfono, mostraVideo, durata = 12, dentroFisio = false, suCambio, suVideo, suAudio }) {
-    this.durata = durata; this.dentroFisio = dentroFisio;   // durata in secondi: un'indicazione dimenticata si spegne da sola
+  constructor({ codice, microfono, mostraVideo, durata = 12, dentroFisio = false, riepilogo = null, suCambio, suVideo, suAudio }) {
+    this.durata = durata; this.dentroFisio = dentroFisio; this.riepilogo = riepilogo;   // durata in secondi: un'indicazione dimenticata si spegne da sola
     this.s = { stato: "attesa", mostraVideo, microfono: !!microfono, esercizio: "squat", ripetizioni: 0, indicazione: null, messaggio: "", bene: false, fisioVideo: false };
     this.suCambio = suCambio; this.conta = new Conteggio("squat"); this.mic = microfono;
     // al fisioterapista arriva questa tela, non la fotocamera: a video spento le immagini non escono proprio dal dispositivo
@@ -15,7 +15,7 @@ export class SedutaPaziente {
     this.video = this.tela.captureStream(24).getVideoTracks()[0]; this.video.contentHint = "motion";
     this.rete = new Diretta({ codice, ruolo: "paziente", tracce: [this.video, microfono].filter(Boolean),
       suTraccia: t => (t.kind === "video" ? suVideo : suAudio)(t), suMessaggio: m => this.#comando(m),
-      suStato: (x, perche) => { if (x === "dati") this.#info(); else { this.#cambia({ stato: x, perche, ...(x === "collegata" ? {} : { indicazione: null, messaggio: "" }) }); } } });
+      suStato: (x, perche) => { if (x === "dati") { this.#info(); if (this.riepilogo) this.rete.manda({ t: "riepilogo", r: this.riepilogo }); } else { this.#cambia({ stato: x, perche, ...(x === "collegata" ? {} : { indicazione: null, messaggio: "" }) }); } } });
   }
   #cambia(d) { Object.assign(this.s, d); this.suCambio(this.s); }
   #info() { this.rete.manda({ t: "info", video: this.s.mostraVideo, microfono: this.s.microfono, fisio: this.dentroFisio, inEsercizio: this.inEsercizio !== false }); }

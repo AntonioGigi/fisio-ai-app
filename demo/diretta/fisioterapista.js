@@ -40,6 +40,7 @@ function arrivo(m) {
   if (m.t === "info") { info = m; $("sola").hidden = m.video; $("sezEs").hidden = !!m.fisio;
     const fuori = m.fisio && !m.inEsercizio; if (fuori) { foto = null; evidenzia(null); } $("attesa").textContent = fuori ? "Il paziente è fra un esercizio e l'altro. Vi sentite comunque." : ""; $("attesa").hidden = !fuori; }
   if (m.t === "spenta") evidenzia(null);
+  if (m.t === "riepilogo") { const primo = $("bRiep").hidden; $("bRiep").hidden = false; riepiloga(m.r); if (primo) $("riepilogo").hidden = false; }
   if (m.t !== "p") return;
   if (m.e && m.e !== esercizio) scegli(m.e);   // dentro Fisio l'esercizio lo decide il programma
   $("app").hidden = !m.e; if (m.e) $("app").textContent = `${ESERCIZI[m.e]?.nome || m.e}. ${m.f === "Setup" ? "Si sta posizionando" : m.c ? "L'app corregge: " + m.c : "Esercizio in corso"}`;
@@ -50,6 +51,18 @@ function arrivo(m) {
   if (righe !== ultimaVista) $("lati").innerHTML = ultimaVista = righe;
   serie.push([t, v]); while (serie.length && serie[0][0] < t - 20000) serie.shift(); grafico(t, e);
 }
+/** Che cosa non è andato nelle ultime due sedute: si apre da solo quando il paziente entra, poi resta sotto "Sedute precedenti". */
+function riepiloga(r) {
+  const el = (n, testo, classe) => { const x = document.createElement(n); if (testo !== undefined) x.textContent = testo; if (classe) x.className = classe; return x; }, box = $("riepilogo"), titolo = el("h2", r.sessions.length > 1 ? "Com'è andata nelle ultime due sedute" : "Com'è andata nell'ultima seduta"); titolo.id = "rT";
+  const fatica = ["", "facile", "giusta", "faticosa"], tab = (righe, testa) => { const t = el("table"), h = el("thead"), b = el("tbody"), r0 = el("tr"); r0.append(el("th", testa), ...r.sessions.map(s => el("th", s.day))); h.append(r0); b.append(...righe); t.append(h, b); return t; };
+  const riga = (nome, valori, sotto, classe) => { const tr = el("tr", undefined, classe), td = el("td", nome); if (sotto) td.append(el("small", sotto)); tr.append(td, ...valori.map(v => el("td", v ?? "–"))); return tr; };
+  const vai = el("button", "Vai al paziente", "primo"); vai.onclick = () => ($("riepilogo").hidden = true);
+  const errori = el("div"); errori.append(el("h3", "Che cosa correggere"), r.points.length ? tab(r.points.map(p => riga(p.text, p.values, p.exercise + (p.often ? ", in tutte e due le sedute" : ""), p.often ? "spesso" : "")), "") : el("p", "Nessun errore ripetuto e nessun esercizio lasciato a metà.", "tenue"));
+  const generale = el("div"); generale.append(el("h3", "In generale"), tab([riga("Ripetizioni fatte", r.sessions.map(s => `${s.done} su ${s.planned}${s.short ? ", breve" : ""}`)), riga("Corrette", r.sessions.map(s => String(s.correct))),
+    riga("Dolore", r.sessions.map(s => s.pain == null ? "non indicato" : `${s.pain} su 10${s.painHigh ? ", oltre la soglia" : ""}`)), riga("Fatica", r.sessions.map(s => fatica[s.effort] || "non indicata"))], ""));
+  box.replaceChildren(titolo, ...r.alerts.map(a => el("p", a, "avviso")), errori, generale, vai);
+}
+$("bRiep").onclick = () => ($("riepilogo").hidden = !$("riepilogo").hidden);
 function grafico(t, e) {
   const c = $("grafico"), d = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight, q = c.getContext("2d"); if (c.width !== Math.round(W * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); }
   q.setTransform(d, 0, 0, d, 0, 0); q.clearRect(0, 0, W, H); const max = Math.max(100, ...serie.map(s => s[1] || 0)), y = v => H - 4 - (H - 10) * v / max;
@@ -100,6 +113,6 @@ $("togli").onclick = () => { rete.manda({ t: "togli" }); evidenzia(null); };
 $("bMic").onclick = () => { const t = mio.getAudioTracks()[0]; t.enabled = !t.enabled; $("bMic").setAttribute("aria-pressed", t.enabled); $("bMic").textContent = t.enabled ? "Microfono acceso" : "Microfono spento"; };
 $("bCam").onclick = () => { const t = mio.getVideoTracks()[0]; t.enabled = !t.enabled; $("bCam").setAttribute("aria-pressed", t.enabled); $("bCam").textContent = t.enabled ? "Mi vede" : "Non mi vede"; $("io").hidden = !t.enabled; mostrami(); };
 function mostrami() { rete?.manda({ t: "fisio", video: !!mio?.getVideoTracks()[0]?.enabled }); }
-function esci() { rete?.chiudi(); rete = null; viva = false; mio?.getTracks().forEach(t => t.stop()); mio = null; $("sala").hidden = true; $("prima").hidden = false; $("entra").disabled = false; $("storia").replaceChildren(); $("sezStoria").hidden = true; evidenzia(null); }
+function esci() { rete?.chiudi(); rete = null; viva = false; mio?.getTracks().forEach(t => t.stop()); mio = null; $("sala").hidden = true; $("prima").hidden = false; $("entra").disabled = false; $("storia").replaceChildren(); $("sezStoria").hidden = true; $("riepilogo").hidden = $("bRiep").hidden = true; evidenzia(null); }
 $("esci").onclick = () => { esci(); invito(); };
 addEventListener("pagehide", () => rete?.chiudi());

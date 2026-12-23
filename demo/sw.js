@@ -1,5 +1,5 @@
 // Tiene sul telefono i file grandi: dalla seconda volta Fisio si apre senza riscaricarli, anche senza rete.
-const BUILD = "1798023510";   // cambiato a ogni pubblicazione
+const BUILD = "1798032401";   // cambiato a ogni pubblicazione
 // lo stesso indirizzo ospita anche altre versioni: si toccano solo i propri file
 const MINE = "f14-", APP = MINE + "app-" + BUILD, BIG = MINE + "riconoscimento-1", VOICE = MINE + "voce-" + BUILD;
 self.addEventListener("install", () => self.skipWaiting());
