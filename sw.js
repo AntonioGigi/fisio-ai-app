@@ -1,9 +1,9 @@
 // Tiene sul telefono i file grandi: dalla seconda volta Fisio si apre senza riscaricarli, anche senza rete.
-const BUILD = "1797981807";   // cambiato a ogni pubblicazione
+const BUILD = "1797987047";   // cambiato a ogni pubblicazione
 const APP = "app-" + BUILD, BIG = "riconoscimento-1", VOICE = "voce";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (![APP, BIG, VOICE].includes(k)) await caches.delete(k);
+  for (const k of await caches.keys()) if (![APP, BIG].includes(k)) await caches.delete(k);
   await self.clients.claim();
 })()));
 self.addEventListener("fetch", e => {
