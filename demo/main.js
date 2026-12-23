@@ -73,6 +73,36 @@ function unlockAudio() {
   }
 }
 
+// ------------------------------------------------------------------ comandi a voce (Vosk, tutto nel browser: l'audio non esce)
+// il riconoscitore e il modello italiano (37 MB in tutto) si scaricano solo se il paziente attiva i comandi
+let ear = null, wantEar = false, earStream = null, earCtx = null, earNode = null;
+async function loadEar() {
+  if (!window.Vosk) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/vosk.js"; s.onload = ok; s.onerror = () => no(new Error("vosk.js")); document.head.appendChild(s); });
+  const model = await window.Vosk.createModel(new URL("models/voce-it.tar.gz", location.href).href, -1);
+  return model;
+}
+async function listen(on) {
+  wantEar = on;
+  if (!on) { earNode?.disconnect(); earStream?.getTracks().forEach(t => t.stop()); earNode = earStream = null; earCtx?.suspend(); try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {} return; }
+  H.Ear("Loading");
+  try {
+    try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch {}
+    const s = await navigator.mediaDevices.getUserMedia({ video: false, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    if (!wantEar || earStream) { s.getTracks().forEach(t => t.stop()); return; } earStream = s;
+    ear ??= loadEar(); const model = await ear; if (!wantEar || earStream !== s) return;
+    earCtx ??= new (window.AudioContext || window.webkitAudioContext)(); await earCtx.resume();
+    const rec = new model.KaldiRecognizer(earCtx.sampleRate, H.Grammar()); rec.setWords(true);
+    rec.on("result", m => { const r = m.result; if (r?.text) { log("sentito", r.text); H.Heard(JSON.stringify(r)); } });
+    const node = earCtx.createScriptProcessor(4096, 1, 1); node.onaudioprocess = e => { try { rec.acceptWaveform(e.inputBuffer); } catch (x) { console.warn("ascolto", x); } };
+    const src = earCtx.createMediaStreamSource(s); src.connect(node); node.connect(earCtx.destination);
+    earNode = { disconnect() { src.disconnect(); node.disconnect(); node.onaudioprocess = null; rec.remove(); } };
+    log("ascolto pronto"); H.Ear("On");
+  } catch (e) {
+    console.warn("comandi a voce", e); earStream?.getTracks().forEach(t => t.stop()); earStream = null; if (e.name !== "NotAllowedError") ear = null;
+    if (wantEar) H.Ear(e.name === "NotAllowedError" ? "Denied" : "Failed");
+  }
+}
+
 // ------------------------------------------------------------------ riconoscimento del corpo
 let landmarker = null, loadingModel = null;
 async function loadModel() {
@@ -103,7 +133,7 @@ const { setModuleImports, getAssemblyExports, getConfig, runMain } = runtime;
 let H = null;   // funzioni esportate da C#
 
 setModuleImports("fisio", {
-  speak, hush, sound,
+  speak, hush, sound, listen: on => { listen(on); },
   startCamera: front => startCamera(front),
   stopCamera: () => stopCamera(),
   keepAwake: on => keepAwake(on),
