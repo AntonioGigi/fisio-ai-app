@@ -3,7 +3,7 @@
 import { dotnet } from "./_framework/dotnet.js";
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
-const VERSION = "web 0.16";
+const VERSION = "web 0.17";
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
 // dalla seconda apertura i file grandi si prendono dal telefono (vedi sw.js)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
@@ -146,7 +146,7 @@ H = exp.FisioPoseYolo.Web.Host;
 await runMain();
 
 // file del paziente salvati nel browser (cifrati da Fisio stesso)
-const FILES = "fisio_files";
+const FILES = "fisio_files_014";
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem(FILES) || "{}"); } catch {}
 for (const [rel, b64] of Object.entries(stored)) { try { H.PutFile(rel, b64); } catch (e) { console.warn("file", rel, e); } }
@@ -175,6 +175,14 @@ if (location.search.includes("prova")) window.__fisio = H;   // solo per le prov
 $("boot").remove(); log("prima schermata");
 setTimeout(() => loadModel().catch(e => { loadingModel = null; console.warn("modello", e); }), 150);
 setTimeout(() => loadVoice().catch(() => {}), 300);
+
+// ------------------------------------------------------------------ seduta in diretta: solo se l'indirizzo porta il codice dell'invito
+let diretta = null;
+const invito = location.hash.match(/^#diretta=([A-HJ-NP-Z2-9]{10})$/)?.[1];
+if (invito) {
+  history.replaceState(history.state, "", location.pathname + location.search);
+  import("./diretta/app.js").then(m => m.apri(invito, H, () => camFront)).then(f => (diretta = f)).catch(e => { console.warn("diretta", e); H.Notice("Non riesco ad aprire la seduta in diretta. Riapri l'invito."); });
+}
 
 // ------------------------------------------------------------------ disegno
 const probe = document.createElement("div");
@@ -311,6 +319,7 @@ function onFrame(now) {
       const img = wctx.getImageData(0, 0, w, h);
       const tf = performance.now();
       H.Frame(new Uint8Array(img.data.buffer), w, h, pts, 0.75, ms, (performance.now() - taken) / 1000);
+      diretta?.(work, w, h, pts);
       // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
       if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
         const a = seg.getAsFloat32Array(), sw = seg.width, sh = seg.height, st = Math.max(1, Math.round(Math.max(sw, sh) / 320)), mw = Math.floor(sw / st), mh = Math.floor(sh / st), m = new Uint8Array(mw * mh);

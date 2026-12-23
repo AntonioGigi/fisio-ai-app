@@ -1,2 +1,0 @@
-{ "name": "Fisio prova", "short_name": "Fisio prova", "start_url": "./", "display": "standalone", "orientation": "any",
-  "background_color": "#0b0f12", "theme_color": "#0b0f12", "icons": [{ "src": "icon.png", "sizes": "432x432", "type": "image/png" }] }
