@@ -110,7 +110,7 @@ async function loadModel() {
   loadingModel ??= (async () => {
     const fileset = await FilesetResolver.forVisionTasks("./vendor/wasm");
     const source = await modelFile.then(b => ({ modelAssetBuffer: b.slice() }), () => ({ modelAssetPath: "./models/pose_landmarker_full.task" }));
-    const opts = d => ({ baseOptions: { ...source, delegate: d }, runningMode: "VIDEO", numPoses: 1,
+    const opts = d => ({ baseOptions: { ...source, delegate: d }, runningMode: "VIDEO", numPoses: 1, outputSegmentationMasks: true,
       minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
     try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
     catch { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
@@ -235,7 +235,7 @@ window.addEventListener("popstate", () => { H.Back(); history.pushState({ fisio:
 // file di programma scelto dal paziente
 $("file").addEventListener("change", async e => { const f = e.target.files?.[0]; H.Picked(f ? await f.text() : ""); e.target.value = ""; });
 async function shareFile(name, content) {
-  const file = new File([content], name, { type: "application/json" });
+  const file = new File([content], name, { type: name.endsWith(".html") ? "text/html" : name.endsWith(".csv") ? "text/csv" : "application/json" });
   try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -291,7 +291,7 @@ function scheduleFrame() {
   if (video.requestVideoFrameCallback) frameCb = video.requestVideoFrameCallback(onFrame);
   else frameCb = setTimeout(() => onFrame(performance.now()), 33);
 }
-let lastVideoT = -1;
+let lastVideoT = -1, maskTurn = 0;
 function onFrame(now) {
   if (!stream) return;
   try {
@@ -306,11 +306,18 @@ function onFrame(now) {
       if (!landmarker) { H.Preview(new Uint8Array(wctx.getImageData(0, 0, w, h).data.buffer), w, h); scheduleFrame(); return; }
       const res = landmarker.detectForVideo(work, t0);
       const ms = performance.now() - t0;
-      const lm = res.landmarks?.[0];
+      const lm = res.landmarks?.[0], seg = res.segmentationMasks?.[0];
       const pts = lm ? COCO.flatMap(i => [lm[i].x * w, lm[i].y * h, Math.max(0, Math.min(1, lm[i].visibility ?? 0.9))]) : [];
       const img = wctx.getImageData(0, 0, w, h);
       const tf = performance.now();
       H.Frame(new Uint8Array(img.data.buffer), w, h, pts, 0.75, ms, (performance.now() - taken) / 1000);
+      // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
+      if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
+        const a = seg.getAsFloat32Array(), sw = seg.width, sh = seg.height, st = Math.max(1, Math.round(Math.max(sw, sh) / 320)), mw = Math.floor(sw / st), mh = Math.floor(sh / st), m = new Uint8Array(mw * mh);
+        for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) m[y * mw + x] = a[y * st * sw + x * st] * 255;
+        H.Outline(m, mw, mh, w, h);
+      }
+      res.segmentationMasks?.forEach(s => s.close());
       stat.frame += performance.now() - tf; stat.pose += ms; stat.nf++;
     }
   } catch (e) { console.error(e); }
