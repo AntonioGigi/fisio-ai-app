@@ -3,7 +3,7 @@
 import { dotnet } from "./_framework/dotnet.js";
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
-const VERSION = "web 0.18";
+const VERSION = "web 0.19";
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
 // dalla seconda apertura i file grandi si prendono dal telefono (vedi sw.js)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
@@ -106,22 +106,38 @@ async function listen(on) {
 }
 
 // ------------------------------------------------------------------ riconoscimento del corpo
-let landmarker = null, loadingModel = null;
+// landmarker: riconoscimento nella pagina; helper: lo stesso in un processo a parte, che non ferma il disegno. Se ne usa uno solo.
+let landmarker = null, helper = null, loadingModel = null;
+const OPTIONS = { runningMode: "VIDEO", numPoses: 1, outputSegmentationMasks: true, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 };
+const canHelp = typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined" && typeof createImageBitmap === "function" && !location.search.includes("senzaaiuto");
+function startHelper(model) {
+  return new Promise((ok, no) => {
+    const w = new Worker("riconosci.js"), end = setTimeout(() => fail("non risponde"), 25000);
+    const fail = why => { clearTimeout(end); w.terminate(); no(new Error("riconoscimento a parte: " + why)); };
+    w.onerror = e => fail(e.message); w.onmessage = e => { if (!e.data.ready) return fail(e.data.error); clearTimeout(end); log("riconoscimento a parte pronto", e.data.ready); w.onerror = null; w.onmessage = null; ok(w); };
+    w.postMessage({ model, base: new URL(".", location.href).href, options: OPTIONS });
+  });
+}
+async function loadHere() {
+  const fileset = await FilesetResolver.forVisionTasks("./vendor/wasm");
+  const source = await modelFile.then(b => ({ modelAssetBuffer: b.slice() }), () => ({ modelAssetPath: "./models/pose_landmarker_full.task" }));
+  const opts = d => ({ ...OPTIONS, baseOptions: { ...source, delegate: d } });
+  let l; try { l = await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
+  catch { l = await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
+  // la prima immagine è lenta perché prepara la scheda grafica: si fa ora, a vuoto
+  try { const c = document.createElement("canvas"); c.width = 640; c.height = 360; const g = c.getContext("2d"); g.fillRect(0, 0, 640, 360); l.detectForVideo(c, performance.now()); } catch (e) { console.warn("prova", e); }
+  log("riconoscimento pronto"); landmarker = l;
+}
 async function loadModel() {
-  if (landmarker) return landmarker;
+  if (landmarker || helper) return;
   loadingModel ??= (async () => {
-    const fileset = await FilesetResolver.forVisionTasks("./vendor/wasm");
-    const source = await modelFile.then(b => ({ modelAssetBuffer: b.slice() }), () => ({ modelAssetPath: "./models/pose_landmarker_full.task" }));
-    const opts = d => ({ baseOptions: { ...source, delegate: d }, runningMode: "VIDEO", numPoses: 1, outputSegmentationMasks: true,
-      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-    try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
-    catch { landmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
-    // la prima immagine è lenta perché prepara la scheda grafica: si fa ora, a vuoto
-    try { const c = document.createElement("canvas"); c.width = 640; c.height = 360; const g = c.getContext("2d"); g.fillRect(0, 0, 640, 360); landmarker.detectForVideo(c, performance.now()); } catch (e) { console.warn("prova", e); }
-    log("riconoscimento pronto"); return landmarker;
+    if (canHelp) try { helper = await startHelper(await modelFile); helper.onmessage = answered; helper.onerror = () => dropHelper("si è fermato"); return; } catch (e) { console.warn(e); }
+    await loadHere();
   })();
   return loadingModel;
 }
+// il processo a parte non va: si continua nella pagina, senza fermare la seduta
+function dropHelper(why) { console.warn("riconoscimento a parte", why); helper?.terminate(); helper = null; asked = null; loadingModel = loadHere(); loadingModel.catch(e => { loadingModel = null; console.warn("modello", e); }); }
 
 // ------------------------------------------------------------------ avvio di .NET
 bootText("Apro Fisio...");
@@ -301,8 +317,9 @@ function scheduleFrame() {
   if (video.requestVideoFrameCallback) frameCb = video.requestVideoFrameCallback(onFrame);
   else frameCb = setTimeout(() => onFrame(performance.now()), 33);
 }
-let lastVideoT = -1, maskTurn = 0;
-function onFrame(now) {
+let lastVideoT = -1, maskTurn = 0, asked = null, lastAt = 0;
+const flat = (lm, w, h) => lm ? [...COCO, ...FEET].flatMap(i => [lm[i][0] * w, lm[i][1] * h, Math.max(0, Math.min(1, lm[i][2]))]) : [];
+function onFrame() {
   if (!stream) return;
   try {
     if (video.readyState >= 2 && video.currentTime !== lastVideoT) {
@@ -311,26 +328,40 @@ function onFrame(now) {
       const vw = video.videoWidth, vh = video.videoHeight, k = Math.min(1, 640 / Math.max(vw, vh));
       const w = Math.round(vw * k), h = Math.round(vh * k);
       if (work.width !== w || work.height !== h) { work.width = w; work.height = h; }
-      wctx.drawImage(video, 0, 0, w, h);
-      const taken = performance.now(), t0 = taken;
-      if (!landmarker) { H.Preview(new Uint8Array(wctx.getImageData(0, 0, w, h).data.buffer), w, h); scheduleFrame(); return; }
-      const res = landmarker.detectForVideo(work, t0);
-      const ms = performance.now() - t0;
-      const lm = res.landmarks?.[0], seg = res.segmentationMasks?.[0];
-      const pts = lm ? [...COCO, ...FEET].flatMap(i => [lm[i].x * w, lm[i].y * h, Math.max(0, Math.min(1, lm[i].visibility ?? 0.9))]) : [];
-      const img = wctx.getImageData(0, 0, w, h);
-      const tf = performance.now();
-      H.Frame(new Uint8Array(img.data.buffer), w, h, pts, 0.75, ms, (performance.now() - taken) / 1000);
-      diretta?.(work, w, h, pts);
-      // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
-      if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
-        const a = seg.getAsFloat32Array(), sw = seg.width, sh = seg.height, st = Math.max(1, Math.round(Math.max(sw, sh) / 320)), mw = Math.floor(sw / st), mh = Math.floor(sh / st), m = new Uint8Array(mw * mh);
-        for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) m[y * mw + x] = a[y * st * sw + x * st] * 255;
-        H.Outline(m, mw, mh, w, h);
+      const taken = performance.now(); wctx.drawImage(video, 0, 0, w, h);
+      const rgba = new Uint8Array(wctx.getImageData(0, 0, w, h).data.buffer), age = () => (performance.now() - taken) / 1000;
+      if (landmarker) {
+        const res = landmarker.detectForVideo(work, taken), ms = performance.now() - taken, seg = res.segmentationMasks?.[0];
+        const pts = flat(res.landmarks?.[0]?.map(q => [q.x, q.y, q.visibility ?? 0.9]), w, h);
+        H.Frame(rgba, w, h, pts, 0.75, ms, age(), true); stat.pose += ms; stat.nf++;
+        diretta?.(work, w, h, pts);
+        // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
+        if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
+          const a = seg.getAsFloat32Array(), sw = seg.width, sh = seg.height, st = Math.max(1, Math.round(Math.max(sw, sh) / 320)), mw = Math.floor(sw / st), mh = Math.floor(sh / st), m = new Uint8Array(mw * mh);
+          for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) m[y * mw + x] = a[y * st * sw + x * st] * 255;
+          H.Outline(m, mw, mh, w, h);
+        }
+        res.segmentationMasks?.forEach(s => s.close());
+      } else {
+        H.Preview(rgba, w, h, age());     // l'immagine è già pronta da mostrare; i punti arrivano appena il riconoscimento ha finito
+        if (helper && asked && taken - asked.taken > 4000) dropHelper("non risponde");
+        if (helper && !asked) {
+          const mine = asked = { taken, rgba, w, h };
+          createImageBitmap(work).then(image => { if (asked !== mine || !helper) { image.close(); return; } lastAt = Math.max(lastAt + 1, taken); helper.postMessage({ image, at: lastAt, outline: maskTurn++ % 4 === 0 && H.WantsOutline() }, [image]); }, e => dropHelper(e.message));
+        }
       }
-      res.segmentationMasks?.forEach(s => s.close());
-      stat.frame += performance.now() - tf; stat.pose += ms; stat.nf++;
     }
   } catch (e) { console.error(e); }
   scheduleFrame();
 }
+// risposta del riconoscimento a parte
+function answered(e) {
+  const m = e.data, q = asked; asked = null; if (!q) return;
+  if (m.error) { if (++answered.bad > 5) dropHelper(m.error); return; }
+  answered.bad = 0; if (!wantCamera) return;
+  const pts = flat(m.points, q.w, q.h);
+  H.Frame(q.rgba, q.w, q.h, pts, 0.75, m.ms, (performance.now() - q.taken) / 1000, false); stat.pose += m.ms; stat.nf++;
+  diretta?.(work, q.w, q.h, pts);
+  if (m.mask) H.Outline(m.mask.d, m.mask.w, m.mask.h, q.w, q.h);
+}
+answered.bad = 0;
