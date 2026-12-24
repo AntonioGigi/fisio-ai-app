@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Due dispositivi insieme</title>
+<link rel="stylesheet" href="../diretta/stile.css">
+<style>
+  main { width: min(100% - 40px, 1080px); margin: 0 auto; padding: 32px 0 48px; display: grid; gap: 22px; } h1 { font-size: clamp(28px, 5vw, 42px); } h2 { font-size: 22px; margin-bottom: 8px; }
+  .foglio { max-width: 620px; display: grid; gap: 20px; } .riga { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; } label { display: grid; gap: 4px; max-width: 260px; } #avviso { color: var(--errore); font-weight: 600; }
+  .lato { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; } #codice { width: 100%; max-width: 440px; border-radius: 16px; image-rendering: pixelated; } #mira { width: 100%; max-width: 440px; border-radius: 16px; background: var(--piano); }
+  .viste { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; } figure { margin: 0; display: grid; gap: 8px; } .viste canvas { width: 100%; aspect-ratio: 4/3; border-radius: 16px; background: var(--piano); }
+  .grande { font-size: clamp(22px, 3.4vw, 32px); font-weight: 600; line-height: 1.25; } progress { width: 100%; max-width: 620px; height: 12px; accent-color: var(--menta); }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } td, th { padding: 8px 0; border-top: 1px solid var(--riga); text-align: right; } thead th { border: 0; color: var(--tenue); font-weight: 400; } td:first-child, th:first-child { text-align: left; font-weight: 400; } td { font-weight: 600; }
+  @media (max-width: 720px) { .lato { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="scelta" class="foglio">
+    <h1>Due dispositivi insieme</h1>
+    <p>Mettili davanti alla persona, uno a destra e uno a sinistra, a circa 3 metri e girati verso di lei. Il primo un po’ più al centro, il secondo più di lato.</p>
+    <p class="tenue">Collegali alla stessa rete Wi-Fi. I video restano su ciascun dispositivo: fra i due passano solo i punti del corpo.</p>
+    <label>Altezza della persona, in cm<input id="altezza" type="number" min="100" max="220" inputmode="numeric" placeholder="Per esempio 172"></label>
+    <svg viewBox="0 0 360 190" role="img" aria-label="Schema dall'alto: la persona in basso guarda in avanti, il primo dispositivo è a sinistra a circa 35 gradi, il secondo a destra a circa 55 gradi" style="width:100%;max-width:420px"><g fill="none" stroke="currentColor" stroke-width="2" opacity=".45"><path d="M180 160V30" stroke-dasharray="4 6"/><path d="M180 160 100 46M180 160 294 80"/></g><circle cx="180" cy="160" r="13" fill="currentColor"/><g style="fill:var(--menta)"><rect x="84" y="36" width="30" height="9" rx="3" transform="rotate(-35 99 41)"/><rect x="282" y="72" width="30" height="9" rx="3" transform="rotate(55 297 77)"/></g><g fill="currentColor" font-size="14"><text x="76" y="24" text-anchor="middle">Primo, 35°</text><text x="306" y="60" text-anchor="middle">Secondo, 55°</text><text x="202" y="165">Persona</text></g></svg>
+    <div class="riga"><button id="primo" class="primo">Questo è il primo</button><button id="secondo">Questo è il secondo</button></div>
+  </section>
+  <p id="avviso" role="alert" hidden></p>
+
+  <section id="abbina" hidden><h1 id="abT"></h1>
+    <div class="lato" style="margin-top:22px"><div id="mio"><p id="mioTesto" style="margin-bottom:14px"></p><canvas id="codice" role="img" aria-label="Codice QR per collegare l'altro dispositivo"></canvas></div>
+      <div id="suo"><p id="suoTesto" style="margin-bottom:14px"></p><video id="mira" playsinline muted autoplay></video></div></div></section>
+
+  <section id="lavoro" hidden style="display:grid;gap:22px">
+    <div class="riga"><span id="stato" class="spia" role="status"></span></div>
+    <p id="dire" class="grande" aria-live="polite"></p><progress id="quanto" max="1" value="0" hidden></progress>
+    <div class="riga"><button id="tara" class="primo" hidden>Inizia la taratura</button><button id="ancora" hidden>Rifai la taratura</button><button id="salva" hidden>Salva le misure</button></div>
+    <div class="viste"><figure><canvas id="qui" width="640" height="480"></canvas><figcaption id="quiT">Questo dispositivo</figcaption></figure>
+      <figure id="fLa"><canvas id="la" width="640" height="480"></canvas><figcaption>L'altro dispositivo</figcaption></figure><figure id="fSpazio" hidden><canvas id="spazio" width="640" height="480"></canvas><figcaption>Il corpo ricostruito dalle due viste</figcaption></figure></div>
+    <div id="esito" class="lato" hidden><div><h2>Angoli adesso</h2><table><thead><tr><th></th><th>Con due</th><th>Solo il primo</th></tr></thead><tbody id="angoli"></tbody></table></div>
+      <div><h2>Taratura</h2><table><tbody id="numeri"></tbody></table><h2 style="margin-top:24px">Misure del corpo, in cm</h2><table><thead><tr><th></th><th>Sinistra</th><th>Destra</th></tr></thead><tbody id="misure"></tbody></table><p id="nota" class="tenue" style="margin-top:10px"></p></div></div>
+  </section>
+  <video id="cam" playsinline muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video>
+</main>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 import { dotnet } from "./_framework/dotnet.js";
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
-const VERSION = "web 0.19";
+const VERSION = "web 0.20";
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
 // dalla seconda apertura i file grandi si prendono dal telefono (vedi sw.js)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
@@ -39,6 +39,13 @@ function speak(text, clip, live) {
   hush(); clip = clip.replace(".ogg", ".mp3");
   if (clips.has(clip)) { player.src = clips.get(clip); player.play().catch(() => tts(text)); return; }
   tts(text);
+}
+/** La voce del fisioterapista, registrata in diretta e salvata su questo dispositivo. */
+let clipUrl = "";
+function speakClip(text, wav, live) {
+  if (!live) return;
+  hush(); URL.revokeObjectURL(clipUrl); clipUrl = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+  player.src = clipUrl; player.play().catch(() => tts(text));
 }
 function hush() { player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 function tts(text) {
@@ -151,7 +158,7 @@ const { setModuleImports, getAssemblyExports, getConfig, runMain } = runtime;
 let H = null;   // funzioni esportate da C#
 
 setModuleImports("fisio", {
-  speak, hush, sound, listen: on => { listen(on); }, warmEar,
+  speak, speakClip, hush, sound, listen: on => { listen(on); }, warmEar,
   startCamera: front => startCamera(front),
   stopCamera: () => stopCamera(),
   keepAwake: on => keepAwake(on),

@@ -1,5 +1,5 @@
 // Tiene sul telefono i file grandi: dalla seconda volta Fisio si apre senza riscaricarli, anche senza rete.
-const BUILD = "1798097678";   // cambiato a ogni pubblicazione
+const BUILD = "1798099940";   // cambiato a ogni pubblicazione
 // lo stesso indirizzo può ospitare altri siti: si toccano solo i propri file, e quelli lasciati dalle versioni precedenti
 const OLD = /^(f14-|prova-|app-\d+$|riconoscimento-1$|voce$)/;
 const MINE = "fisio-", APP = MINE + "app-" + BUILD, BIG = MINE + "riconoscimento-1", VOICE = MINE + "voce-" + BUILD;
