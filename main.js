@@ -3,7 +3,7 @@
 import { dotnet } from "./_framework/dotnet.js";
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
-const VERSION = "web 0.20";
+const VERSION = "web 0.21";
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
 // dalla seconda apertura i file grandi si prendono dal telefono (vedi sw.js)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
@@ -326,6 +326,7 @@ function scheduleFrame() {
 }
 let lastVideoT = -1, maskTurn = 0, asked = null, lastAt = 0;
 const flat = (lm, w, h) => lm ? [...COCO, ...FEET].flatMap(i => [lm[i][0] * w, lm[i][1] * h, Math.max(0, Math.min(1, lm[i][2]))]) : [];
+const solid = v => v ? COCO.flatMap(i => v[i]) : [];     // gli stessi 17 punti in 3D, in metri: dicono se un arto viene verso la fotocamera
 function onFrame() {
   if (!stream) return;
   try {
@@ -340,7 +341,7 @@ function onFrame() {
       if (landmarker) {
         const res = landmarker.detectForVideo(work, taken), ms = performance.now() - taken, seg = res.segmentationMasks?.[0];
         const pts = flat(res.landmarks?.[0]?.map(q => [q.x, q.y, q.visibility ?? 0.9]), w, h);
-        H.Frame(rgba, w, h, pts, 0.75, ms, age(), true); stat.pose += ms; stat.nf++;
+        H.Frame(rgba, w, h, pts, solid(res.worldLandmarks?.[0]?.map(q => [q.x, q.y, q.z])), 0.75, ms, age(), true); stat.pose += ms; stat.nf++;
         diretta?.(work, w, h, pts);
         // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
         if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
@@ -367,7 +368,7 @@ function answered(e) {
   if (m.error) { if (++answered.bad > 5) dropHelper(m.error); return; }
   answered.bad = 0; if (!wantCamera) return;
   const pts = flat(m.points, q.w, q.h);
-  H.Frame(q.rgba, q.w, q.h, pts, 0.75, m.ms, (performance.now() - q.taken) / 1000, false); stat.pose += m.ms; stat.nf++;
+  H.Frame(q.rgba, q.w, q.h, pts, solid(m.world), 0.75, m.ms, (performance.now() - q.taken) / 1000, false); stat.pose += m.ms; stat.nf++;
   diretta?.(work, q.w, q.h, pts);
   if (m.mask) H.Outline(m.mask.d, m.mask.w, m.mask.h, q.w, q.h);
 }

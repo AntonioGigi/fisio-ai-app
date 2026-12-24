@@ -13,7 +13,7 @@ Pagina separata dall'app: `…/doppio/`. Non cambia niente nell'app e non salva 
 - **Collegamento** (`abbina.js`): diretto fra i due (WebRTC). I dati per trovarsi stanno nei due codici, quindi niente Cloudflare e niente server. Le reti per gli ospiti spesso impediscono ai dispositivi di parlarsi: in quel caso si usa l'hotspot di uno dei due.
 - **Riservatezza**: fra i due passano solo i 17 punti del corpo. Il video resta su ciascun dispositivo.
 - **Sincronia** (`Orologio` in `fusione.js`): il primo misura la differenza fra i due orologi; quello che resta (il ritardo delle fotocamere) si ricava confrontando i movimenti.
-- **Taratura** (`calibra`): niente scacchiera. La posizione del secondo si ricava dal corpo che si muove, la scala dall'altezza. Dà anche `scarto`: sotto 4 cm si accetta. Da solo non basta: `dubbi` elenca le articolazioni in cui due viste e una differiscono in media di più di 20° (soglia provvisoria), e lì la pagina scrive «non sicuro».
+- **Taratura** (`calibra`): niente scacchiera. La posizione del secondo si ricava dal corpo che si muove, la scala dall'altezza. Dà anche `scarto`: sotto 4 cm si accetta. Da solo non basta: `dubbi` elenca le articolazioni in cui due viste e una differiscono in media di più di 16° per le spalle e 25° per le altre (soglie provvisorie: con uno davanti e uno di fianco il braccio sbagliato si segnala solo metà delle volte, quindi conta soprattutto la posizione obliqua), e lì la pagina scrive «non sicuro».
 - **Unione** (`unisci`): ogni punto dove si incontrano le due viste; se una non lo vede bene, resta la stima dell'altra.
 
 ## Che cosa è stato provato

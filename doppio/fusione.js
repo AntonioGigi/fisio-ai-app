@@ -3,7 +3,9 @@
 //
 // Una vista è { t, w, h, p, s }: t in millisecondi (stesso orologio per le due, vedi Orologio), p = 17 punti [x, y, sicurezza] in pixel,
 // s = gli stessi 17 in tre dimensioni secondo la singola fotocamera, in metri (x a destra, y in basso, z in avanti).
-export const DUBBIO = 20;                         // gradi medi di differenza fra due viste e una oltre i quali non ci si fida: provvisorio, da rivedere sulle persone vere
+// Gradi medi di differenza fra due viste e una oltre i quali non ci si fida. Scelti su 53 riprese doppie (REHAB24-6), da riprovare su altre persone.
+// Ginocchio e anca hanno più margine: lì, quando le viste non concordano, di solito sbaglia quella singola.
+export const DUBBIO = { spalla: 16, altre: 25 };
 export const FOCALE = 0.75;                      // di partenza, divisa per il lato lungo: la stessa di Fisio
 const USATI = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const OSSA = [[5, 7], [7, 9], [6, 8], [8, 10], [11, 13], [13, 15], [12, 14], [14, 16], [5, 6], [11, 12]];
@@ -115,7 +117,7 @@ export function calibra(prime, seconde, altezza) {
 /** Lo scarto fra i raggi può essere piccolo anche con angoli molto sbagliati: si confrontano gli angoli uniti con quelli della prima vista. Restituisce le articolazioni che non tornano. */
 function dubbi(c, campione, seconde) {
   const diff = {}; for (const a of campione) { const q = unisci(c, a, altra(c, seconde, a.t)), due = q && angoli(q), una = angoli(a.s); for (const k in una) if (due?.[k] !== undefined && k !== "busto") (diff[k] ??= []).push(Math.abs(due[k] - una[k])); }
-  return Object.keys(diff).filter(k => diff[k].reduce((x, y) => x + y, 0) / diff[k].length > DUBBIO);
+  return Object.keys(diff).filter(k => diff[k].reduce((x, y) => x + y, 0) / diff[k].length > (k.startsWith("spalla") ? DUBBIO.spalla : DUBBIO.altre));
 }
 const morbido = v => (Math.abs(v) <= 1.5 ? v : Math.sign(v) * Math.sqrt(3 * Math.abs(v) - 2.25));      // un punto sbagliato conta, ma non comanda
 function aggiusta(f, x) {
