@@ -3,7 +3,7 @@
 import { dotnet } from "./_framework/dotnet.js";
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
-const VERSION = "web 0.25";
+const VERSION = "web 0.26";
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
 // dalla seconda apertura i file grandi si prendono dal telefono (vedi sw.js)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
@@ -47,10 +47,13 @@ function speakClip(text, wav, live) {
   hush(); URL.revokeObjectURL(clipUrl); clipUrl = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
   player.src = clipUrl; player.play().catch(() => tts(text));
 }
+/** Volume e velocità scelti dal paziente: valgono per le frasi registrate e per la voce del dispositivo. */
+let loud = 1, pace = 1;
+function tuneVoice(volume, rate) { loud = volume; pace = rate; player.volume = volume; player.defaultPlaybackRate = player.playbackRate = rate; player.preservesPitch = true; }
 function hush() { player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 function tts(text) {
   if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text); u.lang = ttsVoice?.lang || "it-IT"; if (ttsVoice) u.voice = ttsVoice; u.rate = 1;
+  const u = new SpeechSynthesisUtterance(text); u.lang = ttsVoice?.lang || "it-IT"; if (ttsVoice) u.voice = ttsVoice; u.rate = pace; u.volume = loud;
   speechSynthesis.speak(u);
 }
 
@@ -158,7 +161,7 @@ const { setModuleImports, getAssemblyExports, getConfig, runMain } = runtime;
 let H = null;   // funzioni esportate da C#
 
 setModuleImports("fisio", {
-  speak, speakClip, hush, sound, listen: on => { listen(on); }, warmEar,
+  speak, speakClip, tuneVoice, hush, sound, listen: on => { listen(on); }, warmEar,
   startCamera: front => startCamera(front),
   stopCamera: () => stopCamera(),
   keepAwake: on => keepAwake(on),
@@ -171,11 +174,15 @@ H = exp.FisioPoseYolo.Web.Host;
 await runMain();
 
 // file del paziente salvati nel browser (cifrati da Fisio stesso)
+// un ospite che prova la diretta non vede e non cambia i dati di chi usa di solito questo dispositivo
+const invito = location.hash.match(/^#diretta=([A-HJ-NP-Z2-9]{10})(&ospite)?$/), daInvito = !!invito?.[2];
+let ospite = daInvito;
 const FILES = "fisio_files_014";
 let stored = {};
-try { stored = JSON.parse(localStorage.getItem(FILES) || "{}"); } catch {}
+if (!ospite) try { stored = JSON.parse(localStorage.getItem(FILES) || "{}"); } catch {}
 for (const [rel, b64] of Object.entries(stored)) { try { H.PutFile(rel, b64); } catch (e) { console.warn("file", rel, e); } }
 function persist() {
+  if (ospite) return;
   let changed;
   try { changed = H.ChangedFiles(); } catch { return; }
   if (!changed) return;
@@ -184,7 +191,7 @@ function persist() {
   try { localStorage.setItem(FILES, JSON.stringify(stored)); } catch (e) { console.warn("memoria piena", e); }
 }
 setInterval(persist, 2000);
-document.addEventListener("visibilitychange", () => { if (document.hidden) { persist(); stopCameraTracks(); } else if (wantCamera) startCamera(camFront); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { persist(); stopCameraTracks(); } else if (wantCamera) startCamera(camFront); else if (callCam) cameraForCall(true).catch(() => {}); });
 
 const dots = /iPhone|Android/.test(navigator.userAgent) ? 7000 : 9000;
 H.Start(VERSION, dots, desktop);
@@ -203,10 +210,10 @@ setTimeout(() => loadVoice().catch(() => {}), 300);
 
 // ------------------------------------------------------------------ seduta in diretta: solo se l'indirizzo porta il codice dell'invito
 let diretta = null;
-const invito = location.hash.match(/^#diretta=([A-HJ-NP-Z2-9]{10})$/)?.[1];
+addEventListener("hashchange", () => { if (location.hash.startsWith("#diretta=")) location.reload(); });   // invito toccato con l'app già aperta
 if (invito) {
-  history.replaceState(history.state, "", location.pathname + location.search);
-  import("./diretta/app.js").then(m => m.apri(invito, H, () => camFront)).then(f => (diretta = f)).catch(e => { console.warn("diretta", e); H.Notice("Non riesco ad aprire la seduta in diretta. Riapri l'invito."); });
+  if (ospite || !H.Follow()) { ospite = true; H.Guest(); }   // app mai impostata su questo dispositivo: si entra lo stesso, senza salvare
+  import("./diretta/app.js").then(m => m.apri(invito[1], H, ospite, cameraForCall, t => speak(t, H.Clip(t), true), VERSION)).then(f => (diretta = f)).catch(e => { console.warn("diretta", e); H.Notice("Non riesco ad aprire la seduta in diretta. Riapri l'invito."); });
 }
 
 // ------------------------------------------------------------------ disegno
@@ -233,7 +240,7 @@ function draw() {
   const ms = performance.now() - t0; stat.draw += ms; stat.nd++;
   if (ms > 30 && ++slowFrames > 20 && scale > 1.25) { scale = Math.max(1.25, scale - 0.25); slowFrames = 0; } else if (ms < 30) slowFrames = 0;
 }
-function loop() { requestAnimationFrame(loop); try { draw(); } catch (e) { console.error(e); } }
+function loop() { requestAnimationFrame(loop); try { draw(); diretta?.schermo(canvas); } catch (e) { console.error(e); } }
 requestAnimationFrame(loop);
 
 // ------------------------------------------------------------------ tocchi
@@ -300,14 +307,10 @@ async function startCamera(front) {
   wantCamera = true; camFront = front;
   try {
     clearTimeout(offTimer); const t = performance.now();
-    if (stream && streamFront === front && stream.getVideoTracks()[0]?.readyState === "live") { if (!frameCb) scheduleFrame(); return; }   // ancora accesa dalla serie prima
-    stopCameraTracks(); streamFront = front;
-    stream = await navigator.mediaDevices.getUserMedia({ audio: false,
-      video: { facingMode: front ? "user" : "environment", width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30 } } });
-    if (!wantCamera) { stopCameraTracks(); return; }
-    video.srcObject = stream; await video.play();
+    if (await openCamera(front)) { if (!frameCb) scheduleFrame(); if (landmarker || helper) return; }   // ancora accesa dalla serie prima
+    if (!wantCamera) { if (!callCam) stopCameraTracks(); return; }
     log("fotocamera aperta in", Math.round(performance.now() - t), "ms");
-    scheduleFrame();   // si vede subito; il giudizio parte appena il riconoscimento è pronto
+    if (!frameCb) scheduleFrame();   // si vede subito; il giudizio parte appena il riconoscimento è pronto
     await loadModel();
   } catch (e) {
     console.warn("fotocamera", e);
@@ -315,10 +318,27 @@ async function startCamera(front) {
     else H.Notice(window.isSecureContext ? "Non riesco ad aprire la fotocamera. Chiudi le altre app che la usano e riprova." : "Il browser blocca la fotocamera: apri l'app dal suo indirizzo https.");
   }
 }
+/** Accende la fotocamera, una richiesta alla volta. Vero se era già accesa. */
+let opening = Promise.resolve();
+function openCamera(front) {
+  return opening = opening.catch(() => {}).then(async () => {
+    if (stream && streamFront === front && stream.getVideoTracks()[0]?.readyState === "live") return true;
+    stopCameraTracks(); streamFront = front;
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: front ? "user" : "environment", width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 30 } } });
+    video.srcObject = stream; await video.play(); return false;
+  });
+}
+/** In diretta ci si vede anche fra un esercizio e l'altro: la stessa fotocamera, senza riconoscimento. */
+let callCam = false;
+async function cameraForCall(on) {
+  callCam = on; clearTimeout(offTimer); if (!on) { if (!wantCamera) stopCameraTracks(); return null; }
+  await openCamera(streamFront ?? true); if (!callCam && !wantCamera) stopCameraTracks(); return callCam ? video : null;
+}
 function stopCameraTracks() { stream?.getTracks().forEach(t => t.stop()); stream = null; if (frameCb && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(frameCb); frameCb = 0; }
 // fra una serie e l'altra resta aperta pochi secondi: riaprirla è lento
 let offTimer = 0, streamFront = null;
-function stopCamera() { wantCamera = false; clearTimeout(offTimer); offTimer = setTimeout(stopCameraTracks, 15000); }
+function stopCamera() { wantCamera = false; clearTimeout(offTimer); if (!callCam) offTimer = setTimeout(stopCameraTracks, 15000); }
 function scheduleFrame() {
   frameCb = 0; if (!stream || !wantCamera) return;
   if (video.requestVideoFrameCallback) frameCb = video.requestVideoFrameCallback(onFrame);
@@ -327,6 +347,14 @@ function scheduleFrame() {
 let lastVideoT = -1, maskTurn = 0, asked = null, lastAt = 0;
 const flat = (lm, w, h) => lm ? [...COCO, ...FEET].flatMap(i => [lm[i][0] * w, lm[i][1] * h, Math.max(0, Math.min(1, lm[i][2]))]) : [];
 const solid = v => v ? COCO.flatMap(i => v[i]) : [];     // gli stessi 17 punti in 3D, in metri: dicono se un arto viene verso la fotocamera
+// quando il riconoscimento segue chi è passato davanti al paziente, quella persona si copre per due immagini: così la perde e trova lui. Sullo schermo non si vede
+const veil = document.createElement("canvas"); let leave = [], veiled = 0;
+function toDetect(w, h) {
+  if (!veiled) { leave = H.Leave(); if (leave.length === 4) veiled = 2; }
+  if (!veiled) return work;
+  veiled--; veil.width = w; veil.height = h; const c = veil.getContext("2d"), [x0, y0, x1, y1] = leave;
+  c.drawImage(work, 0, 0); c.fillStyle = "#777"; c.fillRect(x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h); return veil;
+}
 function onFrame() {
   if (!stream) return;
   try {
@@ -339,10 +367,10 @@ function onFrame() {
       const taken = performance.now(); wctx.drawImage(video, 0, 0, w, h);
       const rgba = new Uint8Array(wctx.getImageData(0, 0, w, h).data.buffer), age = () => (performance.now() - taken) / 1000;
       if (landmarker) {
-        const res = landmarker.detectForVideo(work, taken), ms = performance.now() - taken, seg = res.segmentationMasks?.[0];
+        const res = landmarker.detectForVideo(toDetect(w, h), taken), ms = performance.now() - taken, seg = res.segmentationMasks?.[0];
         const pts = flat(res.landmarks?.[0]?.map(q => [q.x, q.y, q.visibility ?? 0.9]), w, h);
         H.Frame(rgba, w, h, pts, solid(res.worldLandmarks?.[0]?.map(q => [q.x, q.y, q.z])), 0.75, ms, age(), true); stat.pose += ms; stat.nf++;
-        diretta?.(work, w, h, pts);
+        diretta?.immagine(work, w, h, pts);
         // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
         if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
           const a = seg.getAsFloat32Array(), sw = seg.width, sh = seg.height, st = Math.max(1, Math.round(Math.max(sw, sh) / 320)), mw = Math.floor(sw / st), mh = Math.floor(sh / st), m = new Uint8Array(mw * mh);
@@ -355,7 +383,7 @@ function onFrame() {
         if (helper && asked && taken - asked.taken > 4000) dropHelper("non risponde");
         if (helper && !asked) {
           const mine = asked = { taken, rgba, w, h };
-          createImageBitmap(work).then(image => { if (asked !== mine || !helper) { image.close(); return; } lastAt = Math.max(lastAt + 1, taken); helper.postMessage({ image, at: lastAt, outline: maskTurn++ % 4 === 0 && H.WantsOutline() }, [image]); }, e => dropHelper(e.message));
+          createImageBitmap(toDetect(w, h)).then(image => { if (asked !== mine || !helper) { image.close(); return; } lastAt = Math.max(lastAt + 1, taken); helper.postMessage({ image, at: lastAt, outline: maskTurn++ % 4 === 0 && H.WantsOutline() }, [image]); }, e => dropHelper(e.message));
         }
       }
     }
@@ -369,7 +397,7 @@ function answered(e) {
   answered.bad = 0; if (!wantCamera) return;
   const pts = flat(m.points, q.w, q.h);
   H.Frame(q.rgba, q.w, q.h, pts, solid(m.world), 0.75, m.ms, (performance.now() - q.taken) / 1000, false); stat.pose += m.ms; stat.nf++;
-  diretta?.(work, q.w, q.h, pts);
+  diretta?.immagine(work, q.w, q.h, pts);
   if (m.mask) H.Outline(m.mask.d, m.mask.w, m.mask.h, q.w, q.h);
 }
 answered.bad = 0;

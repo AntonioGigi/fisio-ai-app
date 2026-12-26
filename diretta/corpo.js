@@ -160,6 +160,10 @@ export function disegnaScheletro(g, punti) {
   for (let i = 5; i < PUNTI; i++) if (vis(punti[i])) { g.beginPath(); g.arc(punti[i][0], punti[i][1], Math.max(2.5, h * 0.012), 0, 7); g.fill(); }
   g.restore();
 }
+/** Il fisioterapista ha toccato un punto fuori dal corpo: un cerchio che si allarga e sparisce. t: secondi dal tocco. */
+export function disegnaPunto(g, x, y, lato, t) {
+  const f = (t * 1.1) % 1, r = lato * 0.022; g.save(); g.strokeStyle = g.fillStyle = COLORI.errore; g.lineWidth = lato * 0.004; g.globalAlpha = Math.min(1, 3 - t); g.beginPath(); g.arc(x, y, r * 0.45, 0, 7); g.fill(); g.globalAlpha *= 1 - f; g.beginPath(); g.arc(x, y, r * (0.6 + f * 1.6), 0, 7); g.stroke(); g.restore();
+}
 /** Accende la parte indicata; se c'è una freccia mostra anche verso dove portarla. t in secondi, per il battito. */
 export function disegnaIndicazione(g, punti, ind, t) {
   const q = PARTI[ind?.parte], h = statura(punti || []); if (!q || !h || !q.punti.every(i => vis(punti[i]))) return;
