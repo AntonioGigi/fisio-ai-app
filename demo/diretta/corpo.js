@@ -48,6 +48,11 @@ export const ESERCIZI = {
   squat: { nome: "Squat", misura: "Ginocchio", valore: m => m.ginocchio, alto: 55, basso: 25 },
   sit_to_stand: { nome: "Alzarsi dalla sedia", misura: "Ginocchio", valore: m => m.ginocchio, alto: 65, basso: 25 },
   shoulder_abduction: { nome: "Alzare il braccio di lato", misura: "Spalla", valore: m => m.spalla, alto: 60, basso: 30 },
+  // questi si fanno solo dentro Fisio, che manda già la sua misura
+  shoulder_flexion: { nome: "Alzare il braccio davanti", misura: "Spalla", valore: m => m.principale, alto: 60, basso: 30, soloFisio: true },
+  knee_extension: { nome: "Stendere il ginocchio", misura: "Ginocchio", valore: m => m.principale, alto: 45, basso: 24, soloFisio: true },
+  hip_abduction: { nome: "Gamba di lato", misura: "Anca", valore: m => m.principale, alto: 18, basso: 10, soloFisio: true },
+  marching: { nome: "Marcia sul posto", misura: "Anca", valore: m => m.principale, alto: 35, basso: 15, soloFisio: true },
 };
 
 // ------------------------------------------------------------------ misure
@@ -86,7 +91,7 @@ export function completa(m) {
 /** Conta le ripetizioni: una va da sotto "basso" a sopra "alto" e ritorno. Nella sedia si parte seduti, quindi vale l'alzata completa. */
 export class Conteggio {
   constructor(esercizio) { this.cambia(esercizio); }
-  cambia(e) { this.e = ESERCIZI[e]; this.fatte = 0; this.su = false; this.picco = 0; this.ultima = undefined; }
+  cambia(e) { this.e = ESERCIZI[e] || { nome: e, misura: "Angolo", valore: m => m.principale, alto: 45, basso: 20 }; this.fatte = 0; this.su = false; this.picco = 0; this.ultima = undefined; }
   aggiungi(v) {
     if (v === undefined) return false;
     if (v > this.e.alto) { this.su = true; this.picco = Math.max(this.picco, v); }

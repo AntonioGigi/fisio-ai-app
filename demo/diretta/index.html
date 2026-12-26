@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Seduta in diretta</title>
+<link rel="stylesheet" href="stile.css">
+<style>
+  body { overflow: hidden; }
+  #scena { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .schermata { position: fixed; inset: 0; overflow: auto; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); background: var(--fondo); }
+  .foglio { width: min(100%, 680px); display: grid; gap: 22px; font-size: 19px; }
+  .foglio h1 { font-size: clamp(32px, 6vw, 46px); }
+  .scelte { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .scelta { text-align: left; padding: 18px 20px; display: grid; gap: 6px; align-content: start; border-radius: 20px; font-size: 21px; line-height: 1.25; }
+  .scelta small { font-size: 17px; font-weight: 400; color: var(--tenue); line-height: 1.45; }
+  .foglio button { min-height: 60px; font-size: 20px; }
+  #avviso { color: var(--errore); font-weight: 600; }
+  .sopra { position: fixed; z-index: 2; }
+  #alto { top: max(18px, env(safe-area-inset-top)); left: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; max-width: calc(100% - 40px); }
+  .pillola { background: rgb(7 7 8 / .82); border-radius: 99px; padding: 10px 20px; font-size: 19px; }
+  #conteggio { right: 20px; top: max(18px, env(safe-area-inset-top)); width: clamp(96px, 15vmin, 170px); aspect-ratio: 1; border-radius: 50%; border: 6px solid var(--menta); background: rgb(7 7 8 / .82); display: grid; place-items: center; }
+  #conteggio .numero { font-size: clamp(48px, 8vmin, 92px); }
+  #faccia { right: 20px; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 76px); width: clamp(120px, 20vw, 260px); aspect-ratio: 4/3; object-fit: cover; border-radius: 18px; background: var(--piano); }
+  #basso { left: 20px; right: 20px; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; gap: 12px; flex-wrap: wrap; }
+  #basso button { min-height: 60px; font-size: 18px; background: rgb(20 20 22 / .92); }
+  #basso #esci { margin-left: auto; }
+  /* si legge da tre metri */
+  #messaggio { left: 20px; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 84px); max-width: min(58%, 900px); background: var(--errore); color: #240700; border-radius: 26px; padding: 18px 30px; font: 700 clamp(30px, 5.4vmin, 66px)/1.1 "Inter Tight", Inter, sans-serif; letter-spacing: -.02em; }
+  #messaggio.alto { bottom: auto; top: calc(max(18px, env(safe-area-inset-top)) + 72px); max-width: min(42%, 700px); }
+  #messaggio.bene { background: var(--menta); color: var(--inchiostro); }
+  @media (orientation: portrait) { #messaggio, #messaggio.alto { left: 20px; right: 20px; max-width: none; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 170px); } #messaggio.alto { right: calc(20px + 24vw); bottom: auto; } #faccia { top: calc(max(18px, env(safe-area-inset-top)) + 120px); bottom: auto; } #basso #esci { margin-left: 0; } }
+</style>
+</head>
+<body>
+<canvas id="scena" aria-label="La tua immagine con la figura del corpo"></canvas>
+
+<section id="seduta" hidden>
+  <div id="alto" class="sopra"><span id="stato" class="pillola spia" role="status"></span><span id="nomeEs" class="pillola"></span></div>
+  <div id="conteggio" class="sopra" aria-label="Ripetizioni"><span id="rip" class="numero">0</span></div>
+  <video id="faccia" class="sopra" playsinline autoplay muted hidden></video>
+  <div id="messaggio" class="sopra" role="alert" hidden></div>
+  <div id="basso" class="sopra"><button id="bVideo"></button><button id="bVoce"></button><button id="esci">Esci dalla seduta</button></div>
+</section>
+<audio id="voce" autoplay></audio>
+
+<section id="inizio" class="schermata">
+  <form class="foglio" id="modulo">
+    <h1>Seduta in diretta con il tuo fisioterapista</h1>
+    <p>Fai gli esercizi come sempre. Il fisioterapista vede come ti muovi, ti parla e ti indica sullo schermo che cosa correggere.</p>
+    <label id="chiediCodice">Codice della seduta<input id="codice" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14"></label>
+    <div>
+      <h2 style="font-size:24px;margin-bottom:12px">Che cosa vuoi far vedere?</h2>
+      <div class="scelte">
+        <button class="scelta" name="modo" value="video">Il video e la figura<small>Ti vede come in una videochiamata.</small></button>
+        <button class="scelta" name="modo" value="figura">Solo la figura<small>Vede una sagoma che si muove come te. Il tuo video non esce da questo dispositivo.</small></button>
+      </div>
+    </div>
+    <p class="tenue">Puoi cambiare idea in ogni momento. La seduta non viene registrata.</p>
+    <p id="avviso" role="alert" hidden></p>
+  </form>
+</section>
+
+<section id="fine" class="schermata" hidden><div class="foglio"><h1>Seduta finita</h1><p id="fineTesto"></p><button id="ancora" class="primo">Torna all'inizio</button></div></section>
+<video id="cam" playsinline muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video>
+<script type="module" src="paziente-pagina.js"></script>
+</body>
+</html>

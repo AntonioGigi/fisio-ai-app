@@ -1,0 +1,59 @@
+# Seduta in diretta (teleriabilitazione)
+
+Il fisioterapista entra nella seduta mentre il paziente fa l'esercizio: vede la persona (o solo la figura), le misure, gli parla e tocca la parte da correggere, che si accende sullo schermo del paziente.
+
+- `fisioterapista.html`: schermo del fisioterapista. Crea l'invito (`../#diretta=CODICE`), che apre Fisio già pronto per la seduta.
+- `app.js`, `app.css`: la diretta dentro Fisio. `main.js` li carica solo se l'indirizzo porta un invito. Misure, ripetizioni ed errori vengono da `H.Live()`, la parte toccata si accende con `H.Mark()`, la voce dell'app tace con `H.Quiet()`.
+- `paziente.js`: il lato paziente senza grafica. Non accende fotocamera né riconoscimento: riceve le immagini già analizzate.
+- `index.html`, `paziente-pagina.js`: pagina minima per provare il collegamento senza Fisio (`diretta/#CODICE`).
+- `corpo.js`: parti toccabili (con il numero del `Segment` di Fisio), misure, disegno. `collegamento.js`: WebRTC.
+- `config.js`: indirizzo del servizio. Vuoto = solo fra due finestre dello stesso browser.
+- `../../servizio-diretta`: il servizio (Cloudflare Worker). Fa solo incontrare i due dispositivi: non riceve video, voce né misure e non salva nulla.
+
+## Privacy
+- Al fisioterapista arriva una tela disegnata, non la fotocamera: a video spento le immagini non escono dal dispositivo.
+- Video, voce e dati sono cifrati da WebRTC. Nessuna registrazione. Il codice sta dopo il `#`, quindi non arriva al sito.
+- Il fisioterapista entra con una chiave, salvata come segreto del servizio e mai nel codice.
+- Con pazienti veri servono consenso informato, informativa e accordo sul trattamento dei dati con il fornitore.
+
+## Limiti
+- Nella pagina minima gli angoli vengono da MediaPipe e sono indicativi: la precisione misurata su REHAB24-6 riguarda l'app con YOLO, non la versione web, che usa MediaPipe anche dentro Fisio.
+- La parte `jurisdiction("eu")` del servizio non si può provare in locale: va controllata al primo avvio vero.
+- Fisio accende le parti per segmento: toccando un'articolazione si accende il segmento vicino (ginocchio = gamba).
+- Fra un esercizio e l'altro il fisioterapista vede il paziente solo se ha scelto di mostrare il video.
+
+## Prova in locale
+Dal sito servono anche `vendor/` e `models/`. Servizio: `npx wrangler dev --var UE:no --var CHIAVE_FISIO:prova --var SITI:http://localhost:8099`.
+
+## Pagina di prova
+Il servizio può servire anche l'app e la schermata del fisioterapista, da una versione fissa (`FILE` in `servizio-diretta/wrangler.toml`):
+così la prova fra due dispositivi non tocca la demo pubblicata. Fisioterapista: `/diretta/fisioterapista.html`; il paziente apre l'invito.
+
+## Ospite (chi prova la seduta per la prima volta)
+Con la spunta «È la prima volta che usa Fisio» l'invito diventa `#diretta=CODICE&ospite`: niente registrazione né posizionamento da scegliere, si entra subito in videochiamata
+e gli esercizi li fa partire e li ferma il fisioterapista (messaggio `avvia`, `Host.Launch`). Non si legge e non si salva nulla sul dispositivo dell'ospite; alla chiusura si riapre l'app normale.
+
+## Servizio acceso
+Dal 26/12/2026 `fisio-diretta` è sul Cloudflare personale di Matteo: https://fisio-diretta.mat-cuccovillo.workers.dev, con una chiave TURN con lo stesso nome. I tre segreti stanno solo lì.
+Per cambiare la chiave del fisioterapista: `wrangler secret put CHIAVE_FISIO`.
+
+## Riepilogo delle due sedute precedenti
+Quando il paziente entra, e solo se lascia la spunta, l'app manda `Recap()` (Reports.Before in FisioComune) sul canale dei comandi. Il fisioterapista lo vede
+prima dell'esercizio e lo riapre con "Sedute precedenti". Non viene salvato. Contiene errori ripetuti, obiettivi mancati, ripetizioni non completate, dolore e fatica.
+
+## Dispositivi
+- Browser su computer, Android e iPhone: è la stessa app. Durante la diretta i comandi a voce sono spenti (`Deaf`): su iPhone toglierebbero il microfono alla chiamata.
+- App Android installata: non ancora. Serve il permesso INTERNET, che oggi manca di proposito, e l'indirizzo del servizio. Per ora l'invito si apre in Chrome, che però non conosce le sedute fatte nell'app installata.
+
+## Correzioni salvate
+
+Solo se il paziente mette la spunta «Salva le correzioni che mi dà» (spenta di partenza).
+
+- **Dal fisioterapista** (`correzioni.js`, IndexedDB del browser, cifrato): momento, esercizio, ripetizione, parte e freccia, frase, errori visti dall'app, angoli, la voce del fisioterapista (al massimo 7 secondi), 7 secondi di figura (17 punti, 10 volte al secondo) ed errori delle ripetizioni seguenti. Mai il video, mai la traccia audio del paziente. Si esportano e si cancellano dalla pagina iniziale.
+- **Dal paziente** (`correzioni.dat` e `voce-*.dat`, cifrati): solo quelle approvate a fine seduta, cioè esercizio, errore, parte, frase e voce. Si cancellano da Impostazioni.
+- **Uso**: `TherapistCues` (FisioPoseYolo/Core). Quando `Coach` corregge un errore legato a una correzione dice quella, e l'app accende la parte. Se la ripetizione non vale la voce spiega perché, e la correzione si vede soltanto. Senza errore legato è un promemoria a inizio esercizio. L'app conta quante volte l'ha detta e se l'errore è sparito: lo legge il fisioterapista, l'app non la cambia da sola.
+- Se il paziente è già uscito, le correzioni restano in attesa e si ripropongono alla diretta seguente.
+- Messaggi: `salva`, `errori` (dal paziente); `voce` (a pezzi), `correzioni`, `giudizio` (dal fisioterapista).
+
+### Giudizi, per tarare l'app sul paziente
+Con la stessa spunta. «Non è un errore» (compare per 8 secondi quando l'app segnala un errore) manda `falso`, «Bene così» manda `giusto`, una correzione legata a un errore che l'app non aveva visto manda `mancato`. Sul dispositivo del paziente restano in `correzioni.dat`, sotto `giudizi` (al massimo 300): esercizio, errore, lato, angoli, picco e data. Solo numeri, niente immagini. Dalla 0.20 almeno tre giudizi concordi spostano la soglia di quel paziente, 2 gradi per volta fra -4 e +6 (`Tuning.Slack`).
