@@ -20,7 +20,7 @@ export class SedutaPaziente {
     else this.rete = new Diretta({ codice, ruolo: "paziente", tracce, ...quando });
   }
   /** note: l'archivio dell'app, { leggi(), salva(json), riepilogo() }. Si usa solo se il paziente ha firmato il consenso: lo dice il fisioterapista, che ce l'ha. */
-  #attive() { const n = this.note.leggi(); this.rete.manda({ t: "salva", attive: n.correzioni, obiettivo: n.obiettivo?.testo || "", tiene: !this.ospite }); }
+  #attive(ricevuto) { const n = this.note.leggi(), h = n.messaggio; this.rete.manda({ t: "salva", ricevuto, messaggio: h ? { testo: h.testo, voce: !!h.voce } : null, attive: n.correzioni, obiettivo: n.obiettivo?.testo || "", tiene: !this.ospite }); }
   /** Dentro Fisio: gli errori che l'app sa riconoscere nell'esercizio appena cominciato. */
   errori(r) { this.regole = { t: "errori", r }; this.rete.manda(this.regole); }
   #cambia(d) { Object.assign(this.s, d); this.suCambio(this.s); }
@@ -40,7 +40,7 @@ export class SedutaPaziente {
     if (m.t === "punto") { this.#cambia({ punto: { x: m.x, y: m.y } }); return; }
     if (m.t === "fisio") return this.#cambia({ fisioVideo: m.video });
     if (m.t === "voce") { if (this.note && (this.voci[m.id]?.length || 0) < 400000) this.voci[m.id] = (this.voci[m.id] || "") + m.d; return; }
-    if (m.t === "correzioni") { if (!this.note) return; for (const c of m.aggiungi) c.audio = this.voci[c.id]; if (m.obiettivo) m.obiettivo.audio = this.voci.obiettivo; this.voci = {}; this.note.salva({ aggiungi: m.aggiungi, togli: m.togli, obiettivo: m.obiettivo, ordine: m.ordine }); this.#attive(); return; }
+    if (m.t === "correzioni") { if (!this.note) return; for (const c of m.aggiungi) c.audio = this.voci[c.id]; if (m.obiettivo) m.obiettivo.audio = this.voci.obiettivo; if (m.messaggio) m.messaggio.audio = this.voci.messaggio; this.voci = {}; this.note.salva({ aggiungi: m.aggiungi, togli: m.togli, obiettivo: m.obiettivo, messaggio: m.messaggio, ordine: m.ordine }); this.#attive(m.messaggio?.id); return; }
     if (m.t === "giudizio") { this.note?.salva({ giudizi: [m.g] }); return; }
     clearTimeout(this.fine);
     if (m.t === "indica") { this.#cambia({ indicazione: { parte: m.parte, freccia: m.freccia }, messaggio: m.testo || "", bene: false }); this.fine = setTimeout(() => this.#spegni(), this.durata * 1000); }

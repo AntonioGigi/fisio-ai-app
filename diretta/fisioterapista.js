@@ -101,9 +101,10 @@ function arrivo(m) {
   if (m.t === "riepilogo") { riepiloga(m.r); $("bRiep").hidden = false; if (chi?.consenso) for (const s of daCasa(chi.id, m.r)) if (s.quando > "2") archivio.metti("sedute", s).catch(e => console.warn("storico", e)); }
   if (m.t === "salva" && chi) {
     attive = m.attive;
+    if (m.ricevuto && m.ricevuto === chi.daDire?.id) { delete chi.daDire; tieni(); }
     if (registro) registro.arrivate(m);
     else {
-      registro = new Registro({ codice: chi.id, attive: m.attive, obiettivo: m.obiettivo || chi.obiettivo, tiene: m.tiene, microfono: mio?.getAudioTracks()[0], suCambio: conta, suEffetto: servita, abitudini: chi.abitudini || {} }); const r = registro, traccia = mio?.getAudioTracks()[0];
+      registro = new Registro({ codice: chi.id, attive: m.attive, obiettivo: m.obiettivo || chi.obiettivo, tiene: m.tiene, microfono: mio?.getAudioTracks()[0], suCambio: conta, suEffetto: servita, abitudini: chi.abitudini || {} }); registro.messaggio = m.messaggio || null; if (m.tiene) consegna(); const r = registro, traccia = mio?.getAudioTracks()[0];
       if (traccia) ascolta(traccia, sentito).then(basta => { if (registro === r) orecchio = basta; else basta(); }, e => console.warn("ascolto", e));
     }
     conta();
@@ -133,8 +134,15 @@ async function rivedi(chiude) {
   if (r.ordine) { chi.abitudini = { ...chi.abitudini, ...r.ordine }; registro.abitudini = chi.abitudini; await tieni(); }
   if (seduta) seduta.d.giudizi = [...(seduta.d.giudizi || []), ...r.giudizi];
   const reg = registro; date.push(...r.scelte.map(x => x.c).filter(c => c.seguito)); await reg.conferma(r, m => !!rete?.manda(m));
-  for (let i = 0; reg.inViaggio?.length && i < 50; i++) await new Promise(ok => setTimeout(ok, 100));   // si aspetta che l'app del paziente confermi
+  if (r.messaggio) { chi.daDire = { id: archivio.nuovoId(), ...r.messaggio }; await tieni(); }
+  const partito = consegna();
+  for (let i = 0; (reg.inViaggio?.length || partito && chi.daDire) && i < 50; i++) await new Promise(ok => setTimeout(ok, 100));   // si aspetta che l'app del paziente confermi
   return true;
+}
+/** Il messaggio personale resta qui finché l'app del paziente non conferma di averlo: se è già uscito, gli arriva alla prossima seduta. */
+function consegna() {
+  const d = chi?.daDire; if (!d) return false; let ok = true; for (let i = 0; ok && d.audio && i < d.audio.length; i += 12000) ok = !!rete?.manda({ t: "voce", id: "messaggio", d: d.audio.slice(i, i + 12000) });
+  return ok && !!rete?.manda({ t: "correzioni", togli: [], aggiungi: [], messaggio: { id: d.id, testo: d.testo } });
 }
 let date = [];   // correzioni di questa seduta già riviste
 $("bRiv").onclick = () => rivedi(false);
@@ -164,7 +172,8 @@ function riepiloga(r) {
   const numeri = el("details"); numeri.append(el("summary", "Tutti i numeri"), ...(r.points.length ? [tab(r.points.map(p => riga(p.text, p.values, p.exercise, p.often ? "spesso" : "")))] : []), tab([riga("Ripetizioni fatte", r.sessions.map(s => `${s.done} su ${s.planned}${s.short ? ", breve" : ""}`)), riga("Corrette", r.sessions.map(s => String(s.correct))),
     riga("Dolore", r.sessions.map(s => s.pain == null ? "non indicato" : `${s.pain} su 10${s.painHigh ? ", oltre la soglia" : ""}`)), riga("Fatica", r.sessions.map(s => fatica[s.effort] || "non indicata"))]));
   const vai = el("button", "Vai al paziente", "primo"); vai.onclick = () => ($("riepilogo").hidden = true);
-  box.replaceChildren(titolo, quando, ...r.alerts.map(a => el("p", a, "avviso")), parte("Da dove partire", partenze.length ? lista : el("p", "Da solo è andato bene: nessun errore ripetuto e nessun esercizio lasciato a metà.")),
+  const traguardo = r.goal ? [el("p", `Il suo traguardo: ${r.goal[0].toLowerCase()}${r.goal.slice(1)}.`)] : [];
+  box.replaceChildren(titolo, quando, ...traguardo, ...r.alerts.map(a => el("p", a, "avviso")), parte("Da dove partire", partenze.length ? lista : el("p", "Da solo è andato bene: nessun errore ripetuto e nessun esercizio lasciato a metà.")),
     ...(tiene.length || sue.length ? [parte("Le tue correzioni, a casa", ...tiene, ...sue)] : []), ...(r.hypotheses?.length ? [parte("Perché potrebbe succedere", el("p", "Sono ipotesi dell'app, da verificare tu.", "tenue"), ...r.hypotheses.map(h => el("p", h)))] : []), numeri, vai);
 }
 $("bRiep").onclick = () => ($("riepilogo").hidden = !$("riepilogo").hidden);

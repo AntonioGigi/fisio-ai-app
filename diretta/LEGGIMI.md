@@ -15,7 +15,7 @@ Il fisioterapista vede lo stesso schermo del paziente (guida e figura sovrappost
 ## Archivio e PhysioMind
 IndexedDB `fisio-correzioni` sul computer del fisioterapista, ogni voce cifrata con una chiave che il browser non esporta. Si salva solo se il fisioterapista segna che il paziente ha firmato il consenso.
 Tre tavole, uguali a quelle che serviranno nell'area pazienti di PhysioMind (sola lettura per ora, niente collegato). "Esporta" le mette in un solo file JSON:
-- `pazienti`: `{ v, id, nome, codice, consenso (data), obiettivo, quando }`. In prova `nome` è un codice.
+- `pazienti`: `{ v, id, nome, codice, consenso (data), obiettivo, quando, daDire }`. `daDire: { id, testo, audio }` è il messaggio personale ancora da consegnare: sparisce quando l'app del paziente conferma. In prova `nome` è un codice.
 - `sedute`: `{ v, id, paziente, tipo: "diretta" | "casa", quando, ... }`. Diretta: `durata_s, esercizi: [{ id, lato, ripetizioni, corrette, massimi_gradi, errori }], correzioni, obiettivo, giudizi, lasciati: [{ esercizio, errore, volte }], momenti: [{ esercizio, lato, errore, testo, volte, ripetizione, parte, corretto, movimento }], accordo: { insieme, sfuggiti, soloApp, primo: { uguali, su }, versione }`; ogni correzione ha anche `visti` ed `effetto: { prima, dopo, esito }`. Casa: `ripetizioni, previste, corrette, dolore, fatica`, dal riepilogo che manda l'app del paziente.
 - `voci`: le correzioni, con voce del fisioterapista e movimento della figura.
 Se il paziente cambia dispositivo l'indirizzo resta valido; lo storico è del fisioterapista, le correzioni si riconsegnano alla diretta dopo.
@@ -67,6 +67,7 @@ Solo se il fisioterapista ha segnato che il paziente ha firmato il consenso (mes
 - **Dal paziente** (`correzioni.dat` e `voce-*.dat`, cifrati): solo quelle approvate a fine seduta, cioè esercizio, errore, parte, frase e voce. Si cancellano da Impostazioni.
 - **Uso**: `TherapistCues` (FisioPoseYolo/Core). Quando `Coach` corregge un errore legato a una correzione dice quella, e l'app accende la parte. Se la ripetizione non vale la voce spiega perché, e la correzione si vede soltanto. Senza errore legato è un promemoria a inizio esercizio. L'app conta quante volte l'ha detta e se l'errore è sparito: lo legge il fisioterapista, l'app non la cambia da sola.
 - Se il paziente è già uscito, le correzioni restano in attesa e si ripropongono alla diretta seguente.
+- **Messaggio personale**: «Registra un messaggio per lui» a fine seduta, al massimo 15 secondi, con riascolto prima dell'invio. Mentre si registra il paziente non sente. L'audio sta in 400.000 caratteri perché oltre i 9 secondi si abbassano i campioni al secondo (a 15 secondi circa 9.850). Va all'app come `messaggio` di `TakeNotes`; se il paziente è già uscito arriva alla seduta dopo. Parte solo con il consenso.
 - Messaggi: `salva`, `errori` (dal paziente); `voce` (a pezzi), `correzioni`, `giudizio` (dal fisioterapista).
 
 ### Giudizi, per tarare l'app sul paziente
