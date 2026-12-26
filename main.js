@@ -3,7 +3,11 @@
 import { dotnet } from "./_framework/dotnet.js";
 import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
-const VERSION = "web 0.26";
+// dentro l'app Android la pagina è la stessa: la finestra che la ospita (FisioContenitore) presta le funzioni del telefono
+const APP = window.FisioApp ?? null;
+const VERSION = (APP ? "app" : "web") + " 0.27";
+// l'indirizzo di prova di prima porta al link unico, con lo stesso codice
+if (location.hostname.endsWith(".workers.dev")) location.replace("https://antoniogigi.github.io/fisio-ai-app/" + location.hash.replace("#diretta=", "#paziente=").replace(/^#paziente=(\w+)&ospite$/, "#diretta=$1&ospite"));
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
 // dalla seconda apertura i file grandi si prendono dal telefono (vedi sw.js)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
@@ -50,8 +54,9 @@ function speakClip(text, wav, live) {
 /** Volume e velocità scelti dal paziente: valgono per le frasi registrate e per la voce del dispositivo. */
 let loud = 1, pace = 1;
 function tuneVoice(volume, rate) { loud = volume; pace = rate; player.volume = volume; player.defaultPlaybackRate = player.playbackRate = rate; player.preservesPitch = true; }
-function hush() { player.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+function hush() { player.pause(); APP?.hush(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 function tts(text) {
+  if (APP) { APP.speak(text, pace, loud); return; }
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text); u.lang = ttsVoice?.lang || "it-IT"; if (ttsVoice) u.voice = ttsVoice; u.rate = pace; u.volume = loud;
   speechSynthesis.speak(u);
@@ -167,6 +172,8 @@ setModuleImports("fisio", {
   keepAwake: on => keepAwake(on),
   shareFile: (name, content) => shareFile(name, content),
   pickFile: () => $("file").click(),
+  canRemind: () => !!APP, remind: (on, hour, minute) => { APP?.remind(on, hour, minute); tellWeek(); }, openSettings: () => APP?.settings(),
+  openLive: () => seduta(),
   tick: () => { try { navigator.vibrate?.(8); } catch {} },
 });
 const exp = await getAssemblyExports(getConfig().mainAssemblyName);
@@ -175,12 +182,14 @@ await runMain();
 
 // file del paziente salvati nel browser (cifrati da Fisio stesso)
 // un ospite che prova la diretta non vede e non cambia i dati di chi usa di solito questo dispositivo
-const invito = location.hash.match(/^#diretta=([A-HJ-NP-Z2-9]{10})(&ospite)?$/), daInvito = !!invito?.[2];
-let ospite = daInvito;
+const leggiLink = () => { const m = location.hash.match(/^#(?:paziente|diretta)=([A-HJ-NP-Z2-9]{10})(&ospite)?$/); return m && { codice: m[1], ospite: !!m[2] }; };
+const link = leggiLink(); let ospite = !!link?.ospite;
 const FILES = "fisio_files_014";
 let stored = {};
 if (!ospite) try { stored = JSON.parse(localStorage.getItem(FILES) || "{}"); } catch {}
 for (const [rel, b64] of Object.entries(stored)) { try { H.PutFile(rel, b64); } catch (e) { console.warn("file", rel, e); } }
+/** Al promemoria dell'app Android bastano le date delle sedute fatte: così tace quando non serve. */
+function tellWeek() { if (APP && !ospite) try { const [days, done] = H.Week().split("|"); APP.progress(+days, done); } catch (e) { console.warn("promemoria", e); } }
 function persist() {
   if (ospite) return;
   let changed;
@@ -188,7 +197,7 @@ function persist() {
   if (!changed) return;
   const parts = changed.split("\n");
   for (let i = 0; i + 1 < parts.length; i += 2) { if (parts[i + 1]) stored[parts[i]] = parts[i + 1]; else delete stored[parts[i]]; }
-  try { localStorage.setItem(FILES, JSON.stringify(stored)); } catch (e) { console.warn("memoria piena", e); }
+  try { localStorage.setItem(FILES, JSON.stringify(stored)); tellWeek(); } catch (e) { console.warn("memoria piena", e); }
 }
 setInterval(persist, 2000);
 document.addEventListener("visibilitychange", () => { if (document.hidden) { persist(); stopCameraTracks(); } else if (wantCamera) startCamera(camFront); else if (callCam) cameraForCall(true).catch(() => {}); });
@@ -208,13 +217,33 @@ $("boot").remove(); log("prima schermata");
 setTimeout(() => loadModel().catch(e => { loadingModel = null; console.warn("modello", e); }), 150);
 setTimeout(() => loadVoice().catch(() => {}), 300);
 
-// ------------------------------------------------------------------ seduta in diretta: solo se l'indirizzo porta il codice dell'invito
-let diretta = null;
-addEventListener("hashchange", () => { if (location.hash.startsWith("#diretta=")) location.reload(); });   // invito toccato con l'app già aperta
-if (invito) {
-  if (ospite || !H.Follow()) { ospite = true; H.Guest(); }   // app mai impostata su questo dispositivo: si entra lo stesso, senza salvare
-  import("./diretta/app.js").then(m => m.apri(invito[1], H, ospite, cameraForCall, t => speak(t, H.Clip(t), true), VERSION)).then(f => (diretta = f)).catch(e => { console.warn("diretta", e); H.Notice("Non riesco ad aprire la seduta in diretta. Riapri l'invito."); });
+// ------------------------------------------------------------------ un solo link: l'app, gli esercizi del paziente e la seduta in diretta
+// #paziente=CODICE è il link fisso del paziente, #diretta=CODICE&ospite quello per far provare. Il codice resta su questo dispositivo, così la diretta si apre anche dalla prima schermata.
+const CODICE = "fisio_paziente"; let diretta = null, occupata = false;
+const codice = () => { try { return localStorage.getItem(CODICE); } catch { return null; } };
+function ricorda(c) { try { localStorage.setItem(CODICE, c); } catch {} H.LiveReady(true); }
+// nell'app installata il link può essersi aperto nel browser: lì il pulsante c'è sempre, e chiede di incollarlo
+H.LiveReady(!ospite && (!!codice() || matchMedia("(display-mode: standalone)").matches || !!window.FisioApp));
+/** Apre la seduta. scelta: come entra, se l'ha già detto. */
+async function seduta(scelta, prova) {
+  if (occupata) return; occupata = true;
+  try {
+    const m = await import("./diretta/app.js"); let c = prova || codice();
+    if (!c) { c = await m.chiediCodice(); if (!c) { occupata = false; return; } ricorda(c); }
+    if (prova || !H.Follow()) { ospite = true; H.Guest(); }   // app mai impostata su questo dispositivo: si entra lo stesso, senza salvare
+    diretta = await m.apri({ codice: c, H, ospite, camera: cameraForCall, parla: t => speak(t, H.Clip(t), true), versione: VERSION, scelta, suFine: () => { diretta = null; occupata = false; } });
+  } catch (e) { occupata = false; console.warn("diretta", e); H.Notice("Non riesco ad aprire la seduta in diretta. Controlla internet e riprova."); }
 }
+async function entra(l) {
+  if (!l) return; if (l.ospite) { if (ospite) seduta(undefined, l.codice); else location.reload(); return; }   // chi prova parte da un'app pulita
+  ricorda(l.codice); if (occupata || H.Where() === "Live") return; occupata = true; let come = "solo";
+  try { come = await (await import("./diretta/app.js")).scegli(); } catch (e) { console.warn("ingresso", e); } occupata = false; if (come !== "solo") seduta(come);
+}
+let moduli = null; import("./diretta/app.js").then(m => (moduli = m), () => {});
+/** Tasto Indietro: prima chiude ciò che ha aperto la diretta, poi torna indietro nell'app. Falso se si è già alla prima schermata. */
+window.fisioBack = () => (!!document.getElementById("diretta") && !!moduli?.indietro()) || H.Back();
+addEventListener("hashchange", () => entra(leggiLink()));   // link toccato con l'app già aperta, o passato dall'app Android
+entra(link);
 
 // ------------------------------------------------------------------ disegno
 const probe = document.createElement("div");
@@ -269,19 +298,21 @@ canvas.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Backspace") { H.Back(); return; }
   const go = { ArrowDown: 80, ArrowUp: -80, PageDown: innerHeight * 0.8, PageUp: -innerHeight * 0.8 }[e.key]; if (go) H.Wheel(go);
 });
-history.pushState({ fisio: 1 }, "");
-window.addEventListener("popstate", () => { H.Back(); history.pushState({ fisio: 1 }, ""); });
+if (!APP) history.pushState({ fisio: 1 }, "");
+if (!APP) window.addEventListener("popstate", () => { fisioBack(); history.pushState({ fisio: 1 }, ""); });
 
 // file di programma scelto dal paziente
 $("file").addEventListener("change", async e => { const f = e.target.files?.[0]; H.Picked(f ? await f.text() : ""); e.target.value = ""; });
 async function shareFile(name, content) {
-  const file = new File([content], name, { type: name.endsWith(".html") ? "text/html" : name.endsWith(".csv") ? "text/csv" : "application/json" });
+  const type = name.endsWith(".html") ? "text/html" : name.endsWith(".csv") ? "text/csv" : "application/json";
+  if (APP) { APP.share(name, type, content); return; }
+  const file = new File([content], name, { type });
   try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 let wake = null;
-async function keepAwake(on) { try { if (on) wake = await navigator.wakeLock?.request("screen"); else { await wake?.release(); wake = null; } } catch {} }
+async function keepAwake(on) { if (APP) { APP.keepAwake(on); return; } try { if (on) wake = await navigator.wakeLock?.request("screen"); else { await wake?.release(); wake = null; } } catch {} }
 
 // ------------------------------------------------------------------ inclinazione del telefono (come il sensore di gravità su Android)
 function listenMotion() {

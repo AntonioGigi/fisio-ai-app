@@ -5,7 +5,7 @@ import { disegnaFigura, disegnaScheletro, disegnaIndicazione, misure, Conteggio,
 
 export class SedutaPaziente {
   /** suCambio(stato) viene chiamata quando cambia qualcosa da mostrare; suAudio(traccia) quando arriva la voce del fisioterapista. */
-  constructor({ codice, microfono, mostraVideo, durata = 12, dentroFisio = false, archivio = null, versione = "", ospite = false, suAvvia, suCambio, suVideo, suAudio }) {
+  constructor({ codice, microfono, mostraVideo, durata = 12, dentroFisio = false, archivio = null, versione = "", ospite = false, suAvvia, suCambio, suVideo, suAudio, rete }) {
     this.durata = durata; this.dentroFisio = dentroFisio; this.archivio = archivio; this.versione = versione; this.note = null; this.ospite = ospite; this.suAvvia = suAvvia; this.voci = {};   // durata in secondi: un'indicazione dimenticata si spegne da sola
     this.s = { stato: "attesa", mostraVideo, microfono: !!microfono, esercizio: "squat", ripetizioni: 0, indicazione: null, messaggio: "", bene: false, fisioVideo: false, punto: null };
     this.suCambio = suCambio; this.conta = new Conteggio("squat"); this.mic = microfono;
@@ -13,9 +13,11 @@ export class SedutaPaziente {
     this.tela = document.createElement("canvas"); this.tela.width = 640; this.tela.height = 360; this.g = this.tela.getContext("2d", { alpha: false });
     this.g.fillStyle = COLORI.fondo; this.g.fillRect(0, 0, 640, 360);
     this.video = this.tela.captureStream(24).getVideoTracks()[0]; this.video.contentHint = "motion";
-    this.rete = new Diretta({ codice, ruolo: "paziente", tracce: [this.video, microfono].filter(Boolean),
+    const tracce = [this.video, microfono].filter(Boolean), quando = {
       suTraccia: t => (t.kind === "video" ? suVideo : suAudio)(t), suMessaggio: m => this.#comando(m),
-      suStato: (x, perche) => { if (x === "dati") { this.#info(); if (this.regole) this.rete.manda(this.regole); } else { this.#cambia({ stato: x, perche, ...(x === "collegata" ? {} : { indicazione: null, messaggio: "" }) }); } } });
+      suStato: (x, perche) => { if (x === "dati") { this.#info(); if (this.regole) this.rete.manda(this.regole); } else { this.#cambia({ stato: x, perche, ...(x === "collegata" ? {} : { indicazione: null, messaggio: "" }) }); } } };
+    if (rete) { this.rete = Object.assign(rete, quando); rete.pronto(tracce); }   // aperta già durante l'ingresso guidato
+    else this.rete = new Diretta({ codice, ruolo: "paziente", tracce, ...quando });
   }
   /** note: l'archivio dell'app, { leggi(), salva(json), riepilogo() }. Si usa solo se il paziente ha firmato il consenso: lo dice il fisioterapista, che ce l'ha. */
   #attive() { const n = this.note.leggi(); this.rete.manda({ t: "salva", attive: n.correzioni, obiettivo: n.obiettivo?.testo || "", tiene: !this.ospite }); }
@@ -38,7 +40,7 @@ export class SedutaPaziente {
     if (m.t === "punto") { this.#cambia({ punto: { x: m.x, y: m.y } }); return; }
     if (m.t === "fisio") return this.#cambia({ fisioVideo: m.video });
     if (m.t === "voce") { if (this.note && (this.voci[m.id]?.length || 0) < 400000) this.voci[m.id] = (this.voci[m.id] || "") + m.d; return; }
-    if (m.t === "correzioni") { if (!this.note) return; for (const c of m.aggiungi) c.audio = this.voci[c.id]; if (m.obiettivo) m.obiettivo.audio = this.voci.obiettivo; this.voci = {}; this.note.salva({ aggiungi: m.aggiungi, togli: m.togli, obiettivo: m.obiettivo }); this.#attive(); return; }
+    if (m.t === "correzioni") { if (!this.note) return; for (const c of m.aggiungi) c.audio = this.voci[c.id]; if (m.obiettivo) m.obiettivo.audio = this.voci.obiettivo; this.voci = {}; this.note.salva({ aggiungi: m.aggiungi, togli: m.togli, obiettivo: m.obiettivo, ordine: m.ordine }); this.#attive(); return; }
     if (m.t === "giudizio") { this.note?.salva({ giudizi: [m.g] }); return; }
     clearTimeout(this.fine);
     if (m.t === "indica") { this.#cambia({ indicazione: { parte: m.parte, freccia: m.freccia }, messaggio: m.testo || "", bene: false }); this.fine = setTimeout(() => this.#spegni(), this.durata * 1000); }

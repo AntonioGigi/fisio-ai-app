@@ -2,10 +2,10 @@
 
 Il fisioterapista vede lo stesso schermo del paziente (guida e figura sovrapposte), gli parla e ci tocca sopra: una parte del corpo si accende, un altro punto mostra un cerchio. Gli esercizi li fa partire lui. L'app intanto misura, impara e non dà consigli (`GuidedSet.Silent`).
 
-- `fisioterapista.html`: schermo del fisioterapista. Elenco dei pazienti, ognuno con il suo indirizzo fisso (`../#diretta=CODICE`), e la seduta.
+- `fisioterapista.html`: schermo del fisioterapista. Elenco dei pazienti, ognuno con il suo link fisso (`../#paziente=CODICE`: l'app, i suoi esercizi e la diretta), e la seduta.
 - `guida.js`: ingresso del paziente, una cosa per schermata, detta anche a voce.
-- `archivio.js`, `storico.js`: pazienti e sedute sul computer del fisioterapista. `ascolto.js`: capisce dalla voce del fisioterapista quale errore corregge.
-- `app.js`, `app.css`: la diretta dentro Fisio. `main.js` li carica solo se l'indirizzo porta un invito. Misure, ripetizioni ed errori vengono da `H.Live()`, la parte toccata si accende con `H.Mark()`, la voce dell'app tace con `H.Quiet()`.
+- `archivio.js`, `storico.js`: pazienti e sedute sul computer del fisioterapista. `ascolto.js`: capisce dalla voce del fisioterapista quale errore corregge. `ordine.js`: impara che cosa corregge per primo e che cosa lascia passare.
+- `app.js`, `app.css`: la diretta dentro Fisio. `main.js` li carica dal link del paziente o dal pulsante "Seduta con il fisioterapista" (`H.LiveReady`, `IPlatform.OpenLive`). Misure, ripetizioni ed errori vengono da `H.Live()`, la parte toccata si accende con `H.Mark()`, la voce dell'app tace con `H.Quiet()`.
 - `paziente.js`: il lato paziente senza grafica. Non accende fotocamera né riconoscimento: copia la tela dell'app appena disegnata (`schermo`) e, fra un esercizio e l'altro, la fotocamera.
 - `index.html`, `paziente-pagina.js`: pagina minima per provare il collegamento senza Fisio (`diretta/#CODICE`).
 - `corpo.js`: parti toccabili (con il numero del `Segment` di Fisio), misure, disegno. `collegamento.js`: WebRTC.
@@ -16,7 +16,7 @@ Il fisioterapista vede lo stesso schermo del paziente (guida e figura sovrappost
 IndexedDB `fisio-correzioni` sul computer del fisioterapista, ogni voce cifrata con una chiave che il browser non esporta. Si salva solo se il fisioterapista segna che il paziente ha firmato il consenso.
 Tre tavole, uguali a quelle che serviranno nell'area pazienti di PhysioMind (sola lettura per ora, niente collegato). "Esporta" le mette in un solo file JSON:
 - `pazienti`: `{ v, id, nome, codice, consenso (data), obiettivo, quando }`. In prova `nome` è un codice.
-- `sedute`: `{ v, id, paziente, tipo: "diretta" | "casa", quando, ... }`. Diretta: `durata_s, esercizi: [{ id, lato, ripetizioni, corrette, massimi_gradi, errori }], correzioni, obiettivo, giudizi, accordo: { insieme, sfuggiti, soloApp, versione }`. Casa: `ripetizioni, previste, corrette, dolore, fatica`, dal riepilogo che manda l'app del paziente.
+- `sedute`: `{ v, id, paziente, tipo: "diretta" | "casa", quando, ... }`. Diretta: `durata_s, esercizi: [{ id, lato, ripetizioni, corrette, massimi_gradi, errori }], correzioni, obiettivo, giudizi, lasciati: [{ esercizio, errore, volte }], momenti: [{ esercizio, lato, errore, testo, volte, ripetizione, parte, corretto, movimento }], accordo: { insieme, sfuggiti, soloApp, primo: { uguali, su }, versione }`; ogni correzione ha anche `visti` ed `effetto: { prima, dopo, esito }`. Casa: `ripetizioni, previste, corrette, dolore, fatica`, dal riepilogo che manda l'app del paziente.
 - `voci`: le correzioni, con voce del fisioterapista e movimento della figura.
 Se il paziente cambia dispositivo l'indirizzo resta valido; lo storico è del fisioterapista, le correzioni si riconsegnano alla diretta dopo.
 
@@ -57,7 +57,7 @@ con "Com'è andata a casa"; i totali vanno nello storico. Contiene errori ripetu
 
 ## Dispositivi
 - Browser su computer, Android e iPhone: è la stessa app. Durante la diretta i comandi a voce sono spenti (`Deaf`): su iPhone toglierebbero il microfono alla chiamata.
-- App Android installata: non ancora. Serve il permesso INTERNET, che oggi manca di proposito, e l'indirizzo del servizio. Per ora l'invito si apre in Chrome, che però non conosce le sedute fatte nell'app installata.
+- App Android: è una finestra su questo sito (`window.FisioApp`). Passa il link con `location.hash` (nessuna ricarica) e il tasto Indietro con `window.fisioBack()`. Senza codice, il pulsante della diretta chiede di incollare il link.
 
 ## Correzioni salvate
 
@@ -71,3 +71,12 @@ Solo se il fisioterapista ha segnato che il paziente ha firmato il consenso (mes
 
 ### Giudizi, per tarare l'app sul paziente
 Nascono da ciò che il fisioterapista fa, senza pulsanti durante la seduta. Una correzione legata a un errore che l'app non aveva visto manda `mancato`. A fine seduta si chiede, per al massimo 3 errori visti dall'app almeno due volte e mai corretti, se andava bene (`falso`) o era un errore (resta solo nello storico). Sul dispositivo del paziente restano in `correzioni.dat`, sotto `giudizi` (al massimo 300). Almeno tre concordi spostano la soglia di quel paziente, 2 gradi per volta fra -4 e +6 (`Tuning.Slack`).
+
+## Aiuto durante l'ingresso
+Finché il paziente è nell'ingresso guidato manda al servizio solo `{ t: "passo", p, d }`: il passaggio (`ciao`, `consenti`, `permesso`, `bloccata`) e il tipo di dispositivo. Il collegamento parte quando ha finito (`Diretta.pronto`). Le frasi da dire al telefono sono in `guida.js` (`AIUTO`).
+
+## Prima e dopo, ordine, ripetizioni da rivedere
+- `effetto(c)` in `correzioni.js`: ultime 3 ripetizioni più quella in corso, contro le 4 dopo. Nullo se le ripetizioni dopo sono meno di 2 o se l'app non vedeva l'errore.
+- `impara()` in `ordine.js`: servono 3 correzioni dello stesso errore per un posto nell'ordine, 2 sedute per "lascia passare". Va all'app solo con la conferma di fine seduta, dentro `correzioni` (`ordine: { esercizio: { primi, lascia } }`), e finisce in `Coach.Order` e `Coach.Lenient`. Le correzioni con importanza 1 non cambiano mai posto.
+- `daRivedere()`: per ogni errore la ripetizione più chiara; se ne tengono tre.
+- Correzione rimasta anche da solo: `Recap.Kept`, calcolato sul dispositivo del paziente.

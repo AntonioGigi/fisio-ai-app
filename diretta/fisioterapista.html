@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070708">
+<meta name="theme-color" content="#030d0b">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Diretta, fisioterapista</title>
@@ -19,19 +19,29 @@
   #quadro { position: relative; background: #000; display: grid; place-items: center; overflow: hidden; }
   #tela { width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; }
   #attesa { position: absolute; text-align: center; max-width: 420px; padding: 20px; font-size: 18px; }
-  #sola { position: absolute; left: 16px; top: 16px; right: 16px; width: fit-content; background: rgb(7 7 8 / .88); border-radius: 14px; padding: 8px 16px; font-weight: 600; }
+  #sola { position: absolute; left: 16px; top: 16px; right: 16px; width: fit-content; background: rgb(3 13 11 / .88); border-radius: 14px; padding: 8px 16px; font-weight: 600; }
   #io { position: absolute; right: 16px; bottom: 16px; width: clamp(100px, 13vw, 180px); aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; transform: scaleX(-1); background: var(--piano); }
   aside { border-left: 1px solid var(--riga); overflow: auto; padding: 18px 20px; display: grid; gap: 22px; align-content: start; }
-  #riepilogo { position: absolute; inset: 0; z-index: 2; overflow: auto; background: #070708; padding: clamp(20px, 4vw, 44px); display: grid; gap: 22px; align-content: start; }
+  #riepilogo { position: absolute; inset: 0; z-index: 2; overflow: auto; background: #030d0b; padding: clamp(20px, 4vw, 44px); display: grid; gap: 22px; align-content: start; }
   #riepilogo > * { width: min(100%, 780px); margin: 0 auto; } #riepilogo h2 { font-size: 30px; } #riepilogo h3 { margin: 0 0 4px; font-size: 19px; } #riepilogo button { justify-self: start; width: auto; }
   #riepilogo td:not(:first-child), #riepilogo th:not(:first-child) { width: 25%; padding-left: 12px; } #riepilogo tr.spesso td:first-child { font-weight: 600; } #riepilogo small { display: block; color: var(--tenue); font-weight: 400; } #riepilogo .avviso { color: var(--errore); font-weight: 600; margin-block: 0; }
-  #revisione { position: absolute; inset: 0; z-index: 3; overflow: auto; background: #070708; padding: clamp(20px, 4vw, 44px); display: grid; gap: 22px; align-content: start; }
+  #revisione { position: absolute; inset: 0; z-index: 3; overflow: auto; background: #030d0b; padding: clamp(20px, 4vw, 44px); display: grid; gap: 22px; align-content: start; }
   #revisione > * { width: min(100%, 780px); margin: 0 auto; } #revisione h2 { font-size: 30px; outline: 0; } #revisione h3 { margin: 0; font-size: 19px; } #revisione .avviso { color: var(--errore); font-weight: 600; }
   #revisione article { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 22px; border-top: 1px solid var(--riga); padding-top: 22px; } #revisione article > div { display: grid; gap: 12px; align-content: start; } #revisione canvas { width: 100%; border-radius: 14px; }
-  #revisione label:not(.spunta) { display: grid; gap: 4px; } select { font: inherit; color: inherit; width: 100%; min-height: 52px; background: var(--fondo); border: 1px solid #6e6e73; border-radius: 12px; padding: 8px 14px; }
+  #revisione label:not(.spunta) { display: grid; gap: 4px; } select { font: inherit; color: inherit; width: 100%; min-height: 52px; background: var(--fondo); border: 1px solid #6f948a; border-radius: 12px; padding: 8px 14px; }
   .spunta { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; } .spunta input { width: 24px; min-height: 24px; height: 24px; margin: 0; accent-color: var(--menta); }
   .scartata canvas, .scartata label:not(.spunta), li.scartata span { opacity: .55; } li.scartata span { text-decoration: line-through; }
   #revisione ul { margin: 8px 0 0; padding: 0; list-style: none; } #revisione li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--riga); } #revisione small { display: block; color: var(--tenue); }
+  .momenti { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin-top: 12px; } .momenti figure { margin: 0; display: grid; gap: 10px; align-content: start; } .momenti canvas { width: 100%; border-radius: 14px; } .momenti figcaption { display: grid; gap: 6px; } .momenti small { display: block; color: var(--tenue); }
+  #quadro:has(#soccorso:not([hidden])) #io { display: none; }
+  .momenti small, .effetto { font-size: 15px; }
+  .effetto { display: block; font-size: 15px; } .effetto.meglio { color: var(--menta); } .effetto.poco, .effetto.uguale { color: var(--tenue); }
+  .partenze { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: n; } .partenze li { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--riga); counter-increment: n; } .partenze li::before { content: counter(n); font: 700 26px Urbanist, sans-serif; color: var(--menta); width: 26px; } .partenze span { flex: 1; font-weight: 600; }
+  .barre { display: grid; gap: 8px; margin: 4px 0 10px; } .barre > div { display: grid; grid-template-columns: 110px 1fr 52px; gap: 12px; align-items: center; } .barre small { color: var(--tenue); font-size: 15px; } .barre > div > div { background: var(--piano2); border-radius: 6px; height: 12px; } .barra { display: block; height: 100%; border-radius: 6px; background: var(--menta); } .barre b { text-align: right; font-variant-numeric: tabular-nums; }
+  #soccorso { position: absolute; inset: 0; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(20px, 4vw, 56px); align-items: center; align-content: center; justify-content: center; padding: clamp(20px, 4vw, 48px); background: var(--fondo); }
+  #soccorso > div:first-child { display: grid; gap: 14px; max-width: 520px; justify-self: end; } #soccorso h2 { font-size: clamp(28px, 3.4vw, 40px); } #socDigli { font-size: 22px; line-height: 1.4; border-left: 3px solid var(--menta); padding-left: 16px; } #socTempo.fermo { color: var(--errore); font-weight: 600; }
+  #socSchermo { width: 236px; min-height: 420px; border: 8px solid #35594f; border-radius: 34px; padding: 20px 14px; display: grid; gap: 14px; align-content: center; text-align: center; } #socSchermo h1 { font-size: 24px; } #socSchermo p { font-size: 15px; color: #cfe0da; } #socSchermo svg { width: 100%; } #socSchermo .d-si { background: #fff; color: var(--inchiostro); font-weight: 600; border-radius: 999px; padding: 14px; font-size: 18px; }
+  @media (max-width: 720px) { #soccorso { grid-template-columns: 1fr; } #soccorso > div:first-child { justify-self: start; } #socSchermo { justify-self: center; } }
   @media (max-width: 620px) { #revisione article { grid-template-columns: 1fr; } #revisione canvas { width: 210px; } }
   aside h2 { font-size: 19px; margin-bottom: 10px; }
   #esercizi { display: grid; gap: 8px; } #esercizi > button { text-align: left; } #ferma { width: 100%; margin-top: 4px; }
@@ -53,7 +63,7 @@
 <main id="prima" class="foglio">
   <section id="casa">
     <h1>Le tue sedute</h1>
-    <div id="elenco"></div><p id="nessuno" class="tenue">Aggiungi un paziente: avrà un indirizzo solo suo, sempre lo stesso.</p>
+    <div id="elenco"></div><p id="nessuno" class="tenue">Aggiungi un paziente: avrà un link solo suo, sempre lo stesso, per gli esercizi e per la seduta con te.</p>
     <form id="nuovo"><label>Nuovo paziente<input id="nome" maxlength="40" autocomplete="off" required placeholder="Un codice, per esempio P01"></label><button>Aggiungi</button></form>
     <p class="tenue">Per ora usa un codice, non il nome vero: l'informativa e il consenso non sono ancora completi.</p>
     <button id="prova">Fai provare a qualcuno, senza salvare niente</button>
@@ -65,12 +75,13 @@
     <h1 id="chi" tabindex="-1"></h1>
     <label id="chiediChiave">La tua chiave di fisioterapista<input id="chiave" type="password" autocomplete="off"></label>
     <button id="entra" class="primo">Entra nella seduta</button>
-    <div><h2 id="titoloInvito"></h2><p id="invito"></p><div class="riga"><button id="copia">Copia l'indirizzo</button><button id="copiaMessaggio">Copia il messaggio pronto</button></div></div>
+    <div><h2 id="titoloInvito"></h2><p id="invito"></p><div class="riga"><button id="copia">Copia il link</button><button id="copiaMessaggio">Copia il messaggio pronto</button></div></div>
     <div id="delPaziente">
       <label class="spunta"><input id="consenso" type="checkbox"><span>Ha firmato il consenso a salvare storico e correzioni</span></label><p id="senza" class="tenue">Senza consenso la seduta si fa lo stesso, ma non resta niente.</p>
       <div id="lavoro"><h2>La cosa su cui lavorare</h2><p id="obiettivo"></p></div>
+      <div id="frasi" hidden></div><div id="somiglianza" hidden></div>
       <div><h2>Storico</h2><div id="storico"></div></div>
-      <details><summary>Altro</summary><div class="riga"><button id="cambiaInvito">Cambia indirizzo</button><button id="rimuovi">Rimuovi il paziente</button></div>
+      <details><summary>Altro</summary><div class="riga"><button id="cambiaInvito">Cambia link</button><button id="rimuovi">Rimuovi il paziente</button></div>
         <div id="sicuro" hidden><p id="sicuroTesto"></p><div class="riga"><button id="si"></button><button id="no">No</button></div></div></details>
     </div>
   </section>
@@ -81,7 +92,7 @@
   <header><span id="stato" class="spia" role="status"></span><span id="conChi"></span><span id="durata" class="tenue"></span>
     <div class="riga"><button id="bRiep" hidden>Com'è andata a casa</button><button id="bRiv" hidden></button><button id="bMic" aria-pressed="true">Microfono acceso</button><button id="bCam" aria-pressed="true">Mi vede</button><button id="esci">Chiudi la seduta</button></div></header>
   <div id="quadro"><canvas id="tela" aria-label="Lo schermo del paziente. Tocca una parte del corpo per accenderla, trascina per aggiungere una freccia."></canvas>
-    <p id="sola" hidden></p><p id="attesa"></p><section id="riepilogo" aria-labelledby="rT" hidden></section><section id="revisione" aria-labelledby="revT" hidden></section><video id="io" playsinline autoplay muted hidden></video></div>
+    <p id="sola" hidden></p><p id="attesa"></p><section id="soccorso" hidden aria-live="polite"><div><p id="socTempo"></p><h2 id="socDove"></h2><p class="tenue">Chiamalo al telefono e digli:</p><p id="socDigli"></p></div><div><p class="tenue">Quello che ha davanti</p><div id="socSchermo" aria-hidden="true"></div></div></section><section id="riepilogo" aria-labelledby="rT" hidden></section><section id="revisione" aria-labelledby="revT" hidden></section><video id="io" playsinline autoplay muted hidden></video></div>
   <aside>
     <section><h2 id="titoloEs">Fai partire un esercizio</h2><div id="esercizi"></div><button id="ferma" hidden>Ferma l'esercizio</button></section>
     <section id="numeri" hidden><p><span id="rip" class="numero">0</span> <span id="ripNome"></span></p><p><span id="nomeMisura"></span> <b id="adesso">–</b>, ultima fino a <b id="ultima">–</b></p>

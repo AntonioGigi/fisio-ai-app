@@ -1,8 +1,9 @@
-// La diretta dentro Fisio, dal lato del paziente. main.js la carica solo se l'indirizzo porta il codice di una seduta; altrimenti l'app è quella di sempre.
+// La diretta dentro Fisio, dal lato del paziente. main.js la carica solo quando serve: link del paziente, o pulsante "Seduta con il fisioterapista".
 // Guida tutto il fisioterapista: fa partire gli esercizi, vede lo stesso schermo del paziente e ci tocca sopra. L'app intanto misura e non dà consigli.
 import { SedutaPaziente } from "./paziente.js";
 import { completa, disegnaIndicazione, disegnaPunto, PARTI } from "./corpo.js";
-import { Guida } from "./guida.js";
+import { Diretta } from "./collegamento.js";
+import { Guida, DISPOSITIVO } from "./guida.js";
 
 const DURATA = 5;   // secondi: quanto Fisio tiene accesa una parte (MarkS in AppLive.cs)
 const STATI = { attesa: "Aspetto il fisioterapista", collegata: "In diretta", incerta: "Collegamento debole", chiuso: "Senza rete, riprovo", uscito: "Il fisioterapista è uscito" };
@@ -28,22 +29,39 @@ async function permessi() {
 }
 const giaDati = () => Promise.all(["camera", "microphone"].map(name => navigator.permissions.query({ name }))).then(l => l.every(p => p.state === "granted"), () => false);
 
+let vestita = false;
+function vesti() { if (vestita) return; vestita = true; document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL("app.css", import.meta.url).href })); }
+/** Una schermata sopra l'app, fuori dalla diretta: domanda(guida) restituisce la risposta. */
+async function sopra(domanda) {
+  vesti(); const el = Object.assign(document.createElement("div"), { id: "diretta" }), box = Object.assign(document.createElement("div"), { className: "d-guida" }); el.append(box); document.body.append(el);
+  try { return await domanda(new Guida(box, () => {})); } finally { el.remove(); }
+}
+export { indietro } from "./guida.js";
+export const scegli = () => sopra(g => g.scegli());
+export const chiediCodice = () => sopra(g => g.chiedi());
+
 /**
- * codice: quello dell'invito. H: funzioni di Fisio. ospite: chi prova, o un dispositivo su cui l'app non è impostata: non si salva niente.
+ * codice: quello del paziente. H: funzioni di Fisio. ospite: chi prova, o un dispositivo su cui l'app non è impostata: non si salva niente.
+ * scelta: "si" o "figura" se ha già scelto come entrare. suFine: si è tornati all'app.
  * camera(acceso): la fotocamera di Fisio, per vedersi anche fuori dagli esercizi. parla(testo): la voce dell'app.
  */
-export async function apri(codice, H, ospite, camera, parla, versione) {
-  const stile = Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL("app.css", import.meta.url).href }); document.head.append(stile);
+export async function apri({ codice, H, ospite, camera, parla, versione, scelta, suFine }) {
+  vesti();
   const el = Object.assign(document.createElement("div"), { id: "diretta" });
   el.innerHTML = `<div class="d-sala" hidden><p></p><button class="d-si d-finito" hidden>Ho finito</button></div><canvas class="d-segno" aria-hidden="true"></canvas><video class="d-mio" playsinline autoplay muted hidden></video>
     <div class="d-barra" hidden><video class="d-faccia" playsinline autoplay muted hidden></video><p class="d-stato" role="status"></p><button class="d-altro" aria-expanded="false">Altro</button><button class="d-video"></button><button class="d-voce"></button><button class="d-esci">Esci dalla seduta</button></div>
     <div class="d-guida"></div><audio autoplay></audio>`;
   document.body.append(el); H.Deaf(true);
-  const $ = s => el.querySelector(s), guida = new Guida($(".d-guida"), parla), via = () => { history.replaceState(history.state, "", location.pathname + location.search); H.Deaf(false); el.remove(); stile.remove(); if (ospite) location.reload(); else H.Unfollow(); return null; };
-  const scelta = await guida.mostra("ciao", [["figura", "Entra senza farti vedere"], ["no", "Non adesso"]]); if (scelta === "no") return via();
+  const $ = s => el.querySelector(s), guida = new Guida($(".d-guida"), parla), via = () => { H.Deaf(false); el.remove(); if (ospite) location.reload(); else H.Unfollow(); suFine(); return null; };
+  // il fisioterapista vede subito a che punto è, così può aiutarlo al telefono anche se il collegamento non è ancora partito
+  let rifiuto = null; const rete = new Diretta({ codice, ruolo: "paziente", tracce: [], passo: { p: "ciao", d: DISPOSITIVO }, suStato: (s, perche) => { if (s === "rifiutato") rifiuto = perche || "Questo link non è più valido. Chiedine uno nuovo al fisioterapista."; } });
+  const passo = p => rete.passo({ p, d: DISPOSITIVO }), lascia = () => rete.chiudi(); addEventListener("pagehide", lascia);
+  const basta = () => { removeEventListener("pagehide", lascia); lascia(); if (rifiuto) H.Notice(rifiuto); return via(); };
+  if (!scelta) { scelta = await guida.mostra("ciao", [["figura", "Entra senza farti vedere"], ["no", "Non adesso"]]); if (scelta === "no") return basta(); }
   try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch {}   // su iPhone "playback" spegne il microfono
-  if (!await giaDati()) await guida.mostra("consenti");
-  let mic; while ((mic = await permessi()) === false) { await guida.mostra("bloccata"); }
+  if (!await giaDati()) { passo("consenti"); await guida.mostra("consenti"); passo("permesso"); }
+  let mic; while ((mic = await permessi()) === false) { passo("bloccata"); await guida.mostra("bloccata"); passo("permesso"); }
+  if (rifiuto) { mic?.stop(); return basta(); } removeEventListener("pagehide", lascia);
 
   let accesa = null, seduta, giro, live = true, vuole = null, cam = null, punto = null;
   const cambia = s => {
@@ -57,7 +75,7 @@ export async function apri(codice, H, ospite, camera, parla, versione) {
     if (s.punto !== punto) { punto = s.punto; if (punto) punto.via = performance.now(); }
     const chiave = s.indicazione ? s.indicazione.parte : null; if (chiave === accesa) return; accesa = chiave; H.Mark(chiave ? PARTI[chiave].segmento : -1, "");
   };
-  seduta = new SedutaPaziente({ codice, microfono: mic, mostraVideo: scelta === "si", durata: DURATA, dentroFisio: true, versione, ospite, suAvvia: id => { guida.chiudi(); H.Launch(id); },
+  seduta = new SedutaPaziente({ codice, microfono: mic, mostraVideo: scelta === "si", durata: DURATA, dentroFisio: true, versione, ospite, rete, suAvvia: id => { guida.chiudi(); H.Launch(id); },
     archivio: { riepilogo: () => ospite ? null : JSON.parse(H.Recap() || "null"), leggi: () => ospite ? { correzioni: [] } : JSON.parse(H.KeepNotes()), salva: m => !ospite && H.TakeNotes(JSON.stringify(m)) },
     suCambio: cambia, suVideo: t => ($(".d-faccia").srcObject = new MediaStream([t])), suAudio: t => { const a = $("audio"); a.srcObject = new MediaStream([t]); a.play().catch(() => {}); } });
   // se il browser non fa partire la voce da sola (capita su iPhone), parte al primo tocco

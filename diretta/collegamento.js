@@ -30,27 +30,34 @@ function incontro(codice, ruolo, chiave, ricevi, stato) {
  * Un capo della diretta. ruolo: "fisio" o "paziente". tracce: MediaStreamTrack da mandare.
  * Il paziente dichiara di essere pronto (dopo aver scelto che cosa mostrare) e il fisioterapista apre il collegamento;
  * se la rete cade il paziente si dichiara pronto di nuovo e si riparte da capo.
+ * passo: il paziente è ancora nell'ingresso guidato. Il fisioterapista sa solo a che punto è, per aiutarlo al telefono; si collega con pronto().
  */
 export class Diretta {
-  constructor({ codice, ruolo, chiave, tracce, suTraccia, suMessaggio, suStato }) {
-    Object.assign(this, { ruolo, tracce, suTraccia, suMessaggio, suStato }); this.n = 0; this.ice = locale ? [] : [{ urls: "stun:stun.cloudflare.com:3478" }]; this.chiusa = false;
+  constructor({ codice, ruolo, chiave, tracce, suTraccia, suMessaggio, suStato, passo = null }) {
+    Object.assign(this, { ruolo, tracce, fermo: passo, suTraccia, suMessaggio, suStato }); this.n = 0; this.ice = locale ? [] : [{ urls: "stun:stun.cloudflare.com:3478" }]; this.chiusa = false;
     this.inc = incontro(codice, ruolo, chiave, m => this.lavori = (this.lavori || Promise.resolve()).then(() => this.#ricevi(m)).catch(e => console.warn("diretta", e)), (s, perche) => {
-      if (s === "aperto") { if (this.collegata) return; this.suStato("attesa"); this.inc.manda({ t: ruolo === "fisio" ? "eccomi" : "pronto" }); }
+      if (s === "aperto") { if (this.collegata) return; if (this.fermo) { this.#presente(); return; } this.suStato("attesa"); this.inc.manda({ t: ruolo === "fisio" ? "eccomi" : "pronto" }); }
       else if (!this.collegata) this.suStato(s, perche);
     });
   }
+  #presente() { this.inc.manda({ t: "passo", ...this.fermo }); }
+  /** A che punto è dell'ingresso guidato. */
+  passo(p) { if (this.chiusa) return; this.fermo = p; this.#presente(); }
+  /** Ingresso finito: ora ci si può collegare. */
+  pronto(tracce) { this.fermo = null; this.tracce = tracce; this.suStato("attesa"); this.inc.manda({ t: "pronto" }); }
   async #ricevi(m) {
     if (this.chiusa) return;
     if (m.t === "ice") { this.ice = m.server; return; }
     if (m.t === "uscito") { this.#cade(); this.suStato("uscito"); return; }
     if (this.ruolo === "paziente") {
-      if (m.t === "eccomi") this.inc.manda({ t: "pronto" });
+      if (m.t === "eccomi") this.fermo ? this.#presente() : this.inc.manda({ t: "pronto" });
       if (m.t === "offerta") {
         this.#nuovo(m.n); await this.pc.setRemoteDescription(m.sdp);
         for (const t of this.tracce) this.pc.addTrack(t, this.flusso);
         await this.pc.setLocalDescription(); this.inc.manda({ t: "risposta", n: m.n, sdp: this.pc.localDescription.toJSON() }); await this.#candidati();
       }
     } else {
+      if (m.t === "passo") { this.#cade(); this.suStato("passo", m); return; }
       if (m.t === "pronto") {
         this.#nuovo(++this.n);
         this.#canale(this.pc.createDataChannel("comandi")); this.#canale(this.pc.createDataChannel("punti", { ordered: false, maxRetransmits: 0 }));

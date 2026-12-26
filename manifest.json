@@ -1,2 +1,2 @@
 { "name": "Fisio", "short_name": "Fisio", "start_url": "./", "display": "standalone", "orientation": "any",
-  "background_color": "#0b0f12", "theme_color": "#0b0f12", "icons": [{ "src": "icon.png", "sizes": "432x432", "type": "image/png" }] }
+  "background_color": "#030d0b", "theme_color": "#030d0b", "icons": [{ "src": "icon.png", "sizes": "432x432", "type": "image/png" }] }

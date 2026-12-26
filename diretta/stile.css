@@ -1,22 +1,22 @@
-@font-face { font-family: Inter; font-weight: 400; src: url(font/Inter_400Regular.woff2); }
-@font-face { font-family: Inter; font-weight: 600; src: url(font/Inter_600SemiBold.woff2); }
-@font-face { font-family: "Inter Tight"; font-weight: 700; src: url(font/InterTight_700Bold.woff2); }
-:root { --fondo: #070708; --piano: #141416; --piano2: #1f1f22; --riga: #333338; --testo: #f5f5f7; --tenue: #a9a9b0; --menta: #8af5cf; --inchiostro: #0b0b0c; --errore: #ff5b38; color-scheme: dark; }
+@font-face { font-family: Urbanist; font-weight: 500; src: url(font/Urbanist_500Medium.woff2); }
+@font-face { font-family: Urbanist; font-weight: 600; src: url(font/Urbanist_600SemiBold.woff2); }
+@font-face { font-family: Urbanist; font-weight: 700; src: url(font/Urbanist_700Bold.woff2); }
+:root { --fondo: #030d0b; --piano: #0e2520; --piano2: #153029; --riga: #24443c; --testo: #f4fbf8; --tenue: #a9c1ba; --menta: #9bf3d6; --inchiostro: #06140f; --errore: #ff4a45; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--testo); font: 400 16px/1.5 Inter, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
-h1, h2, .numero { font-family: "Inter Tight", Inter, sans-serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 0; text-wrap: balance; }
+html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--testo); font: 500 17px/1.5 Urbanist, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+h1, h2, .numero { font-family: Urbanist, sans-serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 0; text-wrap: balance; }
 p { margin: 0; }
 button, input { font: inherit; color: inherit; }
-button { border: 1px solid var(--riga); background: var(--piano2); border-radius: 14px; min-height: 48px; padding: 10px 18px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
-button:hover { border-color: #5a5a62; }
+button { border: 1px solid var(--riga); background: var(--piano2); border-radius: 999px; min-height: 48px; padding: 10px 20px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+button:hover { border-color: #4d7468; }
 button:disabled { opacity: .45; cursor: default; }
-button.primo { background: var(--testo); color: var(--inchiostro); border-color: var(--testo); }
+button.primo { background: #fff; color: var(--inchiostro); border-color: #fff; }
 button[aria-pressed=true] { border-color: var(--menta); color: var(--menta); }
 :focus-visible { outline: 3px solid var(--menta); outline-offset: 2px; }
-input { width: 100%; min-height: 52px; background: var(--fondo); border: 1px solid #6e6e73; border-radius: 12px; padding: 8px 14px; }
+input { width: 100%; min-height: 52px; background: var(--fondo); border: 1px solid #6f948a; border-radius: 12px; padding: 8px 14px; }
 .tenue { color: var(--tenue); }
 .spia { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
 .spia::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--tenue); }
-.spia.viva::before { background: var(--menta); box-shadow: 0 0 0 4px rgb(138 245 207 / .2); }
+.spia.viva::before { background: var(--menta); box-shadow: 0 0 0 4px rgb(155 243 214 / .2); }
 .spia.male::before { background: var(--errore); }

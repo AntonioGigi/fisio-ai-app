@@ -134,12 +134,12 @@ export function parteToccata(punti, x, y) {
 // ------------------------------------------------------------------ disegno
 const OSSA = [[SPALLA_S, SPALLA_D], [ANCA_S, ANCA_D], [SPALLA_S, ANCA_S], [SPALLA_D, ANCA_D], [SPALLA_S, GOMITO_S], [GOMITO_S, POLSO_S], [SPALLA_D, GOMITO_D], [GOMITO_D, POLSO_D],
   [ANCA_S, GIN_S], [GIN_S, CAV_S], [ANCA_D, GIN_D], [GIN_D, CAV_D]];
-export const COLORI = { fondo: "#070708", corpo: "#f5f5f7", menta: "#8af5cf", errore: "#ff5b38" };
+export const COLORI = { fondo: "#030d0b", corpo: "#f4fbf8", menta: "#9bf3d6", errore: "#ff4a45" };
 
 /** Figura piena: si usa quando il video è spento, al posto della persona. */
 export function disegnaFigura(g, punti) {
   const h = statura(punti || []); if (!h) return;
-  g.save(); g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = "#5a606b";
+  g.save(); g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = "#5f7f76";
   const linea = (a, b, w) => { if (!vis(punti[a]) || !vis(punti[b])) return; g.lineWidth = h * w; g.beginPath(); g.moveTo(...punti[a].slice(0, 2)); g.lineTo(...punti[b].slice(0, 2)); g.stroke(); };
   const tronco = PARTI.busto.punti.map(i => punti[i]);
   if (tronco.every(vis)) { g.lineWidth = h * 0.09; g.beginPath(); tronco.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke(); g.fill(); }
@@ -151,7 +151,7 @@ export function disegnaFigura(g, punti) {
 export function disegnaScheletro(g, punti) {
   const h = statura(punti || []); if (!h) return;
   g.save(); g.lineCap = "round";
-  for (const [w, c] of [[0.016, "rgba(7,7,8,.55)"], [0.008, COLORI.corpo]]) {
+  for (const [w, c] of [[0.016, "rgba(3,13,11,.55)"], [0.008, COLORI.corpo]]) {
     g.strokeStyle = c; g.lineWidth = Math.max(1.5, h * w); g.beginPath();
     for (const [a, b] of OSSA) if (vis(punti[a]) && vis(punti[b])) { g.moveTo(punti[a][0], punti[a][1]); g.lineTo(punti[b][0], punti[b][1]); }
     g.stroke();
@@ -181,7 +181,7 @@ export function disegnaIndicazione(g, punti, ind, t) {
     const [dx, dy] = ind.freccia, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, r = a.length === 1 ? h * 0.085 : h * 0.06, l = h * 0.2, s = h * 0.055;
     const x0 = cx + ux * r, y0 = cy + uy * r, x1 = x0 + ux * l, y1 = y0 + uy * l;
     g.globalAlpha = 1;
-    for (const [c, w] of [["rgba(7,7,8,.6)", 0.036], [COLORI.errore, 0.022]]) {
+    for (const [c, w] of [["rgba(3,13,11,.6)", 0.036], [COLORI.errore, 0.022]]) {
       g.strokeStyle = c; g.lineWidth = h * w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
       g.moveTo(x1 - (ux - uy * 0.8) * s, y1 - (uy + ux * 0.8) * s); g.lineTo(x1, y1); g.lineTo(x1 - (ux + uy * 0.8) * s, y1 - (uy - ux * 0.8) * s); g.stroke();
     }
