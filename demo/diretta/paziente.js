@@ -1,13 +1,13 @@
-// Lato paziente della diretta. Riceve ogni immagine già analizzata, manda al fisioterapista solo quello che il paziente ha scelto di mostrare
+// Lato paziente della diretta. Manda al fisioterapista lo schermo dell'app durante l'esercizio e la fotocamera fra un esercizio e l'altro, se il paziente la mostra,
 // e riporta le sue indicazioni. Non accende fotocamera né riconoscimento: così può stare anche dentro Fisio.
 import { Diretta } from "./collegamento.js";
 import { disegnaFigura, disegnaScheletro, disegnaIndicazione, misure, Conteggio, COLORI } from "./corpo.js";
 
 export class SedutaPaziente {
   /** suCambio(stato) viene chiamata quando cambia qualcosa da mostrare; suAudio(traccia) quando arriva la voce del fisioterapista. */
-  constructor({ codice, microfono, mostraVideo, durata = 12, dentroFisio = false, riepilogo = null, note = null, ospite = false, suAvvia, suCambio, suVideo, suAudio }) {
-    this.durata = durata; this.dentroFisio = dentroFisio; this.riepilogo = riepilogo; this.note = note; this.ospite = ospite; this.suAvvia = suAvvia; this.voci = {};   // durata in secondi: un'indicazione dimenticata si spegne da sola
-    this.s = { stato: "attesa", mostraVideo, microfono: !!microfono, esercizio: "squat", ripetizioni: 0, indicazione: null, messaggio: "", bene: false, fisioVideo: false };
+  constructor({ codice, microfono, mostraVideo, durata = 12, dentroFisio = false, archivio = null, versione = "", ospite = false, suAvvia, suCambio, suVideo, suAudio }) {
+    this.durata = durata; this.dentroFisio = dentroFisio; this.archivio = archivio; this.versione = versione; this.note = null; this.ospite = ospite; this.suAvvia = suAvvia; this.voci = {};   // durata in secondi: un'indicazione dimenticata si spegne da sola
+    this.s = { stato: "attesa", mostraVideo, microfono: !!microfono, esercizio: "squat", ripetizioni: 0, indicazione: null, messaggio: "", bene: false, fisioVideo: false, punto: null };
     this.suCambio = suCambio; this.conta = new Conteggio("squat"); this.mic = microfono;
     // al fisioterapista arriva questa tela, non la fotocamera: a video spento le immagini non escono proprio dal dispositivo
     this.tela = document.createElement("canvas"); this.tela.width = 640; this.tela.height = 360; this.g = this.tela.getContext("2d", { alpha: false });
@@ -15,14 +15,16 @@ export class SedutaPaziente {
     this.video = this.tela.captureStream(24).getVideoTracks()[0]; this.video.contentHint = "motion";
     this.rete = new Diretta({ codice, ruolo: "paziente", tracce: [this.video, microfono].filter(Boolean),
       suTraccia: t => (t.kind === "video" ? suVideo : suAudio)(t), suMessaggio: m => this.#comando(m),
-      suStato: (x, perche) => { if (x === "dati") { this.#info(); if (this.riepilogo) this.rete.manda({ t: "riepilogo", r: this.riepilogo }); if (this.note) { this.#attive(); if (this.regole) this.rete.manda(this.regole); } } else { this.#cambia({ stato: x, perche, ...(x === "collegata" ? {} : { indicazione: null, messaggio: "" }) }); } } });
+      suStato: (x, perche) => { if (x === "dati") { this.#info(); if (this.regole) this.rete.manda(this.regole); } else { this.#cambia({ stato: x, perche, ...(x === "collegata" ? {} : { indicazione: null, messaggio: "" }) }); } } });
   }
-  /** note: { leggi(), salva(json) }, solo se il paziente ha accettato di salvare le correzioni. */
-  #attive() { const n = this.note.leggi(); this.rete.manda({ t: "salva", codice: n.codice, attive: n.correzioni }); }
+  /** note: l'archivio dell'app, { leggi(), salva(json), riepilogo() }. Si usa solo se il paziente ha firmato il consenso: lo dice il fisioterapista, che ce l'ha. */
+  #attive() { const n = this.note.leggi(); this.rete.manda({ t: "salva", attive: n.correzioni, obiettivo: n.obiettivo?.testo || "", tiene: !this.ospite }); }
   /** Dentro Fisio: gli errori che l'app sa riconoscere nell'esercizio appena cominciato. */
-  errori(r) { this.regole = { t: "errori", r }; if (this.note) this.rete.manda(this.regole); }
+  errori(r) { this.regole = { t: "errori", r }; this.rete.manda(this.regole); }
   #cambia(d) { Object.assign(this.s, d); this.suCambio(this.s); }
-  #info() { this.rete.manda({ t: "info", video: this.s.mostraVideo, microfono: this.s.microfono, fisio: this.dentroFisio, inEsercizio: this.inEsercizio !== false, ospite: this.ospite, chiamata: this.dentroFisio && this.s.mostraVideo }); }
+  #info() { this.rete.manda({ t: "info", video: this.s.mostraVideo, microfono: this.s.microfono, fisio: this.dentroFisio, inEsercizio: this.inEsercizio !== false, ospite: this.ospite, chiamata: this.dentroFisio && this.s.mostraVideo, passo: this.a || "", versione: this.versione }); }
+  /** A che punto è della guida iniziale: lo sa anche il fisioterapista, che può aiutare a voce. */
+  passo(p) { this.a = p; this.#info(); }
   /** Dentro Fisio: il paziente è nell'esercizio, o fra un esercizio e l'altro (fotocamera spenta). */
   dove(inEsercizio) { if (inEsercizio === this.inEsercizio) return; this.inEsercizio = inEsercizio; if (!inEsercizio) this.#tela(null, null); this.#info(); }
   /** Fra un esercizio e l'altro: solo l'immagine della fotocamera, come in una videochiamata, e solo se il paziente mostra il video. */
@@ -31,10 +33,12 @@ export class SedutaPaziente {
     if (this.tela.width !== W || this.tela.height !== H) { this.tela.width = W; this.tela.height = H; } this.#tela(immagine, null);
   }
   #comando(m) {
-    if (m.t === "avvia") { if (this.ospite) this.suAvvia?.(String(m.id || "")); return; }
+    if (m.t === "avvia") { this.suAvvia?.(String(m.id || "")); return; }
+    if (m.t === "seduta") { this.note = m.salva && this.archivio || null; if (!this.note) return; this.#attive(); const r = this.note.riepilogo(); if (r) this.rete.manda({ t: "riepilogo", r }); return; }
+    if (m.t === "punto") { this.#cambia({ punto: { x: m.x, y: m.y } }); return; }
     if (m.t === "fisio") return this.#cambia({ fisioVideo: m.video });
     if (m.t === "voce") { if (this.note && (this.voci[m.id]?.length || 0) < 400000) this.voci[m.id] = (this.voci[m.id] || "") + m.d; return; }
-    if (m.t === "correzioni") { if (!this.note) return; for (const c of m.aggiungi) c.audio = this.voci[c.id]; this.voci = {}; this.note.salva({ aggiungi: m.aggiungi, togli: m.togli }); this.#attive(); return; }
+    if (m.t === "correzioni") { if (!this.note) return; for (const c of m.aggiungi) c.audio = this.voci[c.id]; if (m.obiettivo) m.obiettivo.audio = this.voci.obiettivo; this.voci = {}; this.note.salva({ aggiungi: m.aggiungi, togli: m.togli, obiettivo: m.obiettivo }); this.#attive(); return; }
     if (m.t === "giudizio") { this.note?.salva({ giudizi: [m.g] }); return; }
     clearTimeout(this.fine);
     if (m.t === "indica") { this.#cambia({ indicazione: { parte: m.parte, freccia: m.freccia }, messaggio: m.testo || "", bene: false }); this.fine = setTimeout(() => this.#spegni(), this.durata * 1000); }
@@ -48,7 +52,23 @@ export class SedutaPaziente {
   parla(si) { if (this.mic) this.mic.enabled = si; this.#cambia({ microfono: si && !!this.mic }); this.#info(); }
 
   /**
-   * Un'immagine analizzata. immagine: qualsiasi sorgente disegnabile, non specchiata, larga w e alta h; punti: 17 [x, y, sicurezza] in pixel, o null.
+   * Lo schermo dell'app, appena disegnato: al fisioterapista arriva la stessa immagine, con la guida e la figura del paziente.
+   * A video spento Fisio non ci disegna la fotocamera (Host.Blind), quindi l'immagine del paziente non c'è.
+   */
+  schermo(tela) {
+    const t = performance.now(); if (this.s.stato !== "collegata" || this.inEsercizio === false || t - (this.mandata || 0) < 38) return; this.mandata = t;
+    const k = Math.min(1, (this.s.mostraVideo ? 960 : 928) / Math.max(tela.width, tela.height)), W = Math.round(tela.width * k / 2) * 2, H = Math.round(tela.height * k / 2) * 2, g = this.g; if (this.tela.width !== W || this.tela.height !== H) { this.tela.width = W; this.tela.height = H; }
+    g.drawImage(tela, 0, 0, W, H); if (this.s.indicazione && this.puntiSchermo) disegnaIndicazione(g, this.puntiSchermo.map(q => [q[0] * W, q[1] * H, q[2]]), this.s.indicazione, t / 1000);
+  }
+  /** Misure dell'app. punti: 17 [x, y, sicurezza] in frazioni dello schermo, o null. */
+  daFisio(punti, d) {
+    this.puntiSchermo = punti; if (this.s.stato !== "collegata") return; const { width: W, height: H } = this.tela;
+    this.rete.punti({ t: "p", w: W, h: H, p: punti && punti.flatMap(q => [Math.round(q[0] * W), Math.round(q[1] * H), Math.round(q[2] * 100)]), m: Object.fromEntries(Object.entries(d.misure).filter(e => e[1] !== undefined).map(([a, b]) => [a, Math.round(b)])),
+      r: d.ripetizioni, u: d.picco || undefined, e: d.esercizio, l: d.lato, f: d.fase, k: d.errori, n: d.tentativi, z: d.erroriUltima, g: this.note ? d.angoli : undefined });
+  }
+
+  /**
+   * Un'immagine analizzata, nella pagina minima senza Fisio. immagine: qualsiasi sorgente disegnabile, non specchiata, larga w e alta h; punti: 17 [x, y, sicurezza] in pixel, o null.
    * spazio: gli stessi in tre dimensioni. dati: se Fisio ha già misure e conteggio { misure, ripetizioni, esercizio, correzione, fase } si usano i suoi.
    */
   fotogramma(immagine, w, h, punti, spazio, dati) {

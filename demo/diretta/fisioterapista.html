@@ -19,7 +19,7 @@
   #quadro { position: relative; background: #000; display: grid; place-items: center; overflow: hidden; }
   #tela { width: 100%; height: 100%; touch-action: none; cursor: crosshair; display: block; }
   #attesa { position: absolute; text-align: center; max-width: 420px; padding: 20px; font-size: 18px; }
-  #sola { position: absolute; left: 16px; top: 16px; background: rgb(7 7 8 / .82); border-radius: 99px; padding: 8px 16px; font-weight: 600; }
+  #sola { position: absolute; left: 16px; top: 16px; right: 16px; width: fit-content; background: rgb(7 7 8 / .88); border-radius: 14px; padding: 8px 16px; font-weight: 600; }
   #io { position: absolute; right: 16px; bottom: 16px; width: clamp(100px, 13vw, 180px); aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; transform: scaleX(-1); background: var(--piano); }
   aside { border-left: 1px solid var(--riga); overflow: auto; padding: 18px 20px; display: grid; gap: 22px; align-content: start; }
   #riepilogo { position: absolute; inset: 0; z-index: 2; overflow: auto; background: #070708; padding: clamp(20px, 4vw, 44px); display: grid; gap: 22px; align-content: start; }
@@ -30,51 +30,63 @@
   #revisione article { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 22px; border-top: 1px solid var(--riga); padding-top: 22px; } #revisione article > div { display: grid; gap: 12px; align-content: start; } #revisione canvas { width: 100%; border-radius: 14px; }
   #revisione label:not(.spunta) { display: grid; gap: 4px; } select { font: inherit; color: inherit; width: 100%; min-height: 52px; background: var(--fondo); border: 1px solid #6e6e73; border-radius: 12px; padding: 8px 14px; }
   .spunta { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; } .spunta input { width: 24px; min-height: 24px; height: 24px; margin: 0; accent-color: var(--menta); }
-  .scartata canvas, .scartata label:not(.spunta), li.scartata span { opacity: .4; } li.scartata span { text-decoration: line-through; }
+  .scartata canvas, .scartata label:not(.spunta), li.scartata span { opacity: .55; } li.scartata span { text-decoration: line-through; }
   #revisione ul { margin: 8px 0 0; padding: 0; list-style: none; } #revisione li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--riga); } #revisione small { display: block; color: var(--tenue); }
   @media (max-width: 620px) { #revisione article { grid-template-columns: 1fr; } #revisione canvas { width: 210px; } }
   aside h2 { font-size: 19px; margin-bottom: 10px; }
-  #esercizi { display: grid; gap: 8px; } #esercizi button { text-align: left; }
-  .grande { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .grande .numero { font-size: 64px; font-variant-numeric: tabular-nums; }
+  #esercizi { display: grid; gap: 8px; } #esercizi > button { text-align: left; } #ferma { width: 100%; margin-top: 4px; }
+  .lati { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; } .lati button { padding-inline: 14px; }
+  #numeri { display: grid; gap: 6px; } #numeri .numero { font-size: 56px; font-variant-numeric: tabular-nums; margin-right: 6px; } #numeri b { font-variant-numeric: tabular-nums; }
+  summary { cursor: pointer; min-height: 44px; display: list-item; align-content: center; color: var(--tenue); }
+  .foglio section { display: grid; gap: 24px; } .foglio h2 { font-size: 20px; margin-bottom: 8px; } .foglio section > button, .foglio form button { justify-self: start; } .foglio label:not(.spunta) { display: grid; gap: 6px; }
+  #elenco { display: grid; } #elenco button { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: none; border: 0; border-top: 1px solid var(--riga); border-radius: 0; padding: 16px 4px; text-align: left; font-size: 20px; } #elenco small { font-size: 16px; font-weight: 400; color: var(--tenue); } #elenco button:hover { background: var(--piano); }
+  #delPaziente { display: grid; gap: 24px; } .lavoro { display: grid; gap: 12px; }
+  form { display: grid; gap: 12px; } #invito { margin-bottom: 12px; } #sicuro { margin-top: 12px; display: grid; gap: 12px; } details > :not(summary) { margin-top: 8px; }
+  #storico article { border-top: 1px solid var(--riga); padding: 12px 0; display: grid; gap: 2px; } #storico h3 { margin: 0; font-size: 17px; }
   #grafico { width: 100%; height: 84px; display: block; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } th { font-weight: 400; color: var(--tenue); text-align: right; } td, th { padding: 6px 0; border-top: 1px solid var(--riga); } td { text-align: right; font-weight: 600; } td:first-child, th:first-child { text-align: left; font-weight: 400; } thead th { border: 0; }
-  #frasi { display: grid; gap: 8px; margin-top: 12px; } #frasi button { text-align: left; }
-  #parte { color: var(--errore); font-weight: 600; font-size: 19px; }
   #storia { margin: 0; padding: 0; list-style: none; } #storia li { display: flex; gap: 12px; padding: 6px 0; border-top: 1px solid var(--riga); } #storia time { color: var(--tenue); font-variant-numeric: tabular-nums; }
   @media (max-width: 860px) { #sala { height: auto; grid-template-columns: 1fr; grid-template-rows: auto 56vh auto; } aside { border-left: 0; } }
 </style>
 </head>
 <body>
 <main id="prima" class="foglio">
-  <h1>Entra nella seduta del paziente</h1>
-  <p>Manda questo indirizzo al paziente per l'orario dell'appuntamento. Usane uno nuovo per ogni seduta.</p>
-  <p id="invito"></p>
-  <label class="spunta"><input id="perProva" type="checkbox"><span>È per chi prova l'app la prima volta, senza un programma</span></label>
-  <p id="comeProva" class="tenue" hidden>Chi apre l'indirizzo entra subito in videochiamata e gli esercizi li fai partire tu da qui. Sul suo dispositivo non si salva niente.</p>
-  <div class="riga"><button id="copia">Copia l'indirizzo</button><button id="altro">Creane un altro</button></div>
-  <label id="chiediChiave" hidden>La tua chiave di fisioterapista<input id="chiave" type="password" autocomplete="current-password"></label>
-  <button id="entra" class="primo">Entra nella seduta</button>
-  <p class="tenue">Ti chiederà il permesso per fotocamera e microfono: il paziente ti vede in un angolo e ti sente. Il video e la voce del paziente non vengono registrati. Le tue correzioni si salvano solo se il paziente è d'accordo.</p>
-  <section id="deposito" hidden><p id="quante"></p><p class="tenue">Contengono la frase, la tua voce e il movimento della figura. Il file esportato non è cifrato: conservalo come una cartella clinica.</p>
-    <div class="riga" style="margin-top:12px"><button id="esporta">Esporta</button><button id="cancella">Cancella tutte</button></div>
-    <div id="sicuro" class="riga" style="margin-top:12px;align-items:center" hidden><span>Le cancello da questo computer?</span><button id="si">Sì, cancella</button><button id="no">No</button></div></section>
+  <section id="casa">
+    <h1>Le tue sedute</h1>
+    <div id="elenco"></div><p id="nessuno" class="tenue">Aggiungi un paziente: avrà un indirizzo solo suo, sempre lo stesso.</p>
+    <form id="nuovo"><label>Nuovo paziente<input id="nome" maxlength="40" autocomplete="off" required placeholder="Un codice, per esempio P01"></label><button>Aggiungi</button></form>
+    <p class="tenue">Per ora usa un codice, non il nome vero: l'informativa e il consenso non sono ancora completi.</p>
+    <button id="prova">Fai provare a qualcuno, senza salvare niente</button>
+    <details><summary>Archivio</summary><p class="tenue">Pazienti e storico stanno solo su questo computer. Il file esportato non è cifrato: conservalo come una cartella clinica.</p>
+      <div class="riga"><button id="esporta">Esporta</button><button id="importa">Importa</button><input id="file" type="file" accept="application/json,.json" hidden></div></details>
+  </section>
+  <section id="scheda" hidden>
+    <button id="indietro">Tutte le sedute</button>
+    <h1 id="chi" tabindex="-1"></h1>
+    <label id="chiediChiave">La tua chiave di fisioterapista<input id="chiave" type="password" autocomplete="off"></label>
+    <button id="entra" class="primo">Entra nella seduta</button>
+    <div><h2 id="titoloInvito"></h2><p id="invito"></p><div class="riga"><button id="copia">Copia l'indirizzo</button><button id="copiaMessaggio">Copia il messaggio pronto</button></div></div>
+    <div id="delPaziente">
+      <label class="spunta"><input id="consenso" type="checkbox"><span>Ha firmato il consenso a salvare storico e correzioni</span></label><p id="senza" class="tenue">Senza consenso la seduta si fa lo stesso, ma non resta niente.</p>
+      <div id="lavoro"><h2>La cosa su cui lavorare</h2><p id="obiettivo"></p></div>
+      <div><h2>Storico</h2><div id="storico"></div></div>
+      <details><summary>Altro</summary><div class="riga"><button id="cambiaInvito">Cambia indirizzo</button><button id="rimuovi">Rimuovi il paziente</button></div>
+        <div id="sicuro" hidden><p id="sicuroTesto"></p><div class="riga"><button id="si"></button><button id="no">No</button></div></div></details>
+    </div>
+  </section>
   <p id="avviso" role="alert" style="color:var(--errore)" hidden></p>
 </main>
 
 <div id="sala" hidden>
-  <header><span id="stato" class="spia" role="status"></span><span id="durata" class="tenue"></span>
-    <div class="riga"><button id="bRiep" hidden>Sedute precedenti</button><button id="bRiv" hidden></button><button id="bMic" aria-pressed="true">Microfono acceso</button><button id="bCam" aria-pressed="true">Mi vede</button><button id="esci">Chiudi la seduta</button></div></header>
-  <div id="quadro"><canvas id="tela" aria-label="Il paziente. Tocca una parte del corpo per accenderla sul suo schermo, trascina per aggiungere una freccia."></canvas>
-    <span id="sola" hidden>Il paziente mostra solo la figura</span><p id="attesa"></p><section id="riepilogo" aria-labelledby="rT" hidden></section><section id="revisione" aria-labelledby="revT" hidden></section><video id="io" playsinline autoplay muted hidden></video></div>
+  <header><span id="stato" class="spia" role="status"></span><span id="conChi"></span><span id="durata" class="tenue"></span>
+    <div class="riga"><button id="bRiep" hidden>Com'è andata a casa</button><button id="bRiv" hidden></button><button id="bMic" aria-pressed="true">Microfono acceso</button><button id="bCam" aria-pressed="true">Mi vede</button><button id="esci">Chiudi la seduta</button></div></header>
+  <div id="quadro"><canvas id="tela" aria-label="Lo schermo del paziente. Tocca una parte del corpo per accenderla, trascina per aggiungere una freccia."></canvas>
+    <p id="sola" hidden></p><p id="attesa"></p><section id="riepilogo" aria-labelledby="rT" hidden></section><section id="revisione" aria-labelledby="revT" hidden></section><video id="io" playsinline autoplay muted hidden></video></div>
   <aside>
-    <section><h2>Correggi</h2><p id="aiuto" class="tenue">Tocca una parte del corpo: si accende sullo schermo del paziente. Trascina per mostrare anche la direzione.</p>
-      <p id="parte" hidden></p><div id="frasi"></div><div class="riga" style="margin-top:12px"><button id="bene">Bene così</button><button id="togli" disabled>Spegni</button><button id="bFalso" hidden></button><button id="bDetto" hidden>Salva quello che ho appena detto</button></div><p id="salvo" class="tenue" style="margin-top:12px" hidden></p></section>
-    <section><h2>Misure</h2><p id="app" class="tenue" hidden></p><div class="grande"><span><span id="nomeMisura"></span><br><span class="tenue">adesso</span></span><span id="adesso" class="numero">–</span></div><canvas id="grafico" aria-hidden="true"></canvas>
-      <table><thead><tr><th></th><th>Sinistra</th><th>Destra</th></tr></thead><tbody id="lati"></tbody></table>
-      <table><tbody><tr><td>Busto inclinato</td><td id="busto">–</td></tr><tr><td>Ripetizioni</td><td id="rip">0</td></tr><tr><td>Punto massimo dell'ultima</td><td id="ultima">–</td></tr></tbody></table></section>
-    <section id="sezEs"><h2 id="titoloEs">Esercizio</h2><div id="esercizi"></div><button id="ferma" style="margin-top:12px" hidden>Ferma l'esercizio</button></section>
-    <section id="sezStoria" hidden><h2>Correzioni date</h2><ul id="storia"></ul></section>
+    <section><h2 id="titoloEs">Fai partire un esercizio</h2><div id="esercizi"></div><button id="ferma" hidden>Ferma l'esercizio</button></section>
+    <section id="numeri" hidden><p><span id="rip" class="numero">0</span> <span id="ripNome"></span></p><p><span id="nomeMisura"></span> <b id="adesso">–</b>, ultima fino a <b id="ultima">–</b></p>
+      <details><summary>Tutte le misure</summary><canvas id="grafico" aria-hidden="true"></canvas><table><thead><tr><th></th><th>Sinistra</th><th>Destra</th></tr></thead><tbody id="lati"></tbody></table><table><tbody><tr><td>Busto inclinato</td><td id="busto">–</td></tr></tbody></table></details></section>
+    <section id="sezStoria" hidden><h2>Le tue correzioni</h2><ul id="storia"></ul><p id="salvo" class="tenue"></p></section>
   </aside>
 </div>
 <video id="paz" playsinline muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"></video><audio id="voce" autoplay></audio>

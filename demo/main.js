@@ -172,7 +172,8 @@ await runMain();
 
 // file del paziente salvati nel browser (cifrati da Fisio stesso)
 // un ospite che prova la diretta non vede e non cambia i dati di chi usa di solito questo dispositivo
-const invito = location.hash.match(/^#diretta=([A-HJ-NP-Z2-9]{10})(&ospite)?$/), ospite = !!invito?.[2];
+const invito = location.hash.match(/^#diretta=([A-HJ-NP-Z2-9]{10})(&ospite)?$/), daInvito = !!invito?.[2];
+let ospite = daInvito;
 const FILES = "fisio_files_014";
 let stored = {};
 if (!ospite) try { stored = JSON.parse(localStorage.getItem(FILES) || "{}"); } catch {}
@@ -206,10 +207,10 @@ setTimeout(() => loadVoice().catch(() => {}), 300);
 
 // ------------------------------------------------------------------ seduta in diretta: solo se l'indirizzo porta il codice dell'invito
 let diretta = null;
+addEventListener("hashchange", () => { if (location.hash.startsWith("#diretta=")) location.reload(); });   // invito toccato con l'app già aperta
 if (invito) {
-  if (ospite) H.Guest();
-  history.replaceState(history.state, "", location.pathname + location.search);
-  import("./diretta/app.js").then(m => m.apri(invito[1], H, () => camFront, ospite, cameraForCall)).then(f => (diretta = f)).catch(e => { console.warn("diretta", e); H.Notice("Non riesco ad aprire la seduta in diretta. Riapri l'invito."); });
+  if (ospite || !H.Follow()) { ospite = true; H.Guest(); }   // app mai impostata su questo dispositivo: si entra lo stesso, senza salvare
+  import("./diretta/app.js").then(m => m.apri(invito[1], H, ospite, cameraForCall, t => speak(t, H.Clip(t), true), VERSION)).then(f => (diretta = f)).catch(e => { console.warn("diretta", e); H.Notice("Non riesco ad aprire la seduta in diretta. Riapri l'invito."); });
 }
 
 // ------------------------------------------------------------------ disegno
@@ -236,7 +237,7 @@ function draw() {
   const ms = performance.now() - t0; stat.draw += ms; stat.nd++;
   if (ms > 30 && ++slowFrames > 20 && scale > 1.25) { scale = Math.max(1.25, scale - 0.25); slowFrames = 0; } else if (ms < 30) slowFrames = 0;
 }
-function loop() { requestAnimationFrame(loop); try { draw(); } catch (e) { console.error(e); } }
+function loop() { requestAnimationFrame(loop); try { draw(); diretta?.schermo(canvas); } catch (e) { console.error(e); } }
 requestAnimationFrame(loop);
 
 // ------------------------------------------------------------------ tocchi
@@ -343,6 +344,14 @@ function scheduleFrame() {
 let lastVideoT = -1, maskTurn = 0, asked = null, lastAt = 0;
 const flat = (lm, w, h) => lm ? [...COCO, ...FEET].flatMap(i => [lm[i][0] * w, lm[i][1] * h, Math.max(0, Math.min(1, lm[i][2]))]) : [];
 const solid = v => v ? COCO.flatMap(i => v[i]) : [];     // gli stessi 17 punti in 3D, in metri: dicono se un arto viene verso la fotocamera
+// quando il riconoscimento segue chi è passato davanti al paziente, quella persona si copre per due immagini: così la perde e trova lui. Sullo schermo non si vede
+const veil = document.createElement("canvas"); let leave = [], veiled = 0;
+function toDetect(w, h) {
+  if (!veiled) { leave = H.Leave(); if (leave.length === 4) veiled = 2; }
+  if (!veiled) return work;
+  veiled--; veil.width = w; veil.height = h; const c = veil.getContext("2d"), [x0, y0, x1, y1] = leave;
+  c.drawImage(work, 0, 0); c.fillStyle = "#777"; c.fillRect(x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h); return veil;
+}
 function onFrame() {
   if (!stream) return;
   try {
@@ -355,10 +364,10 @@ function onFrame() {
       const taken = performance.now(); wctx.drawImage(video, 0, 0, w, h);
       const rgba = new Uint8Array(wctx.getImageData(0, 0, w, h).data.buffer), age = () => (performance.now() - taken) / 1000;
       if (landmarker) {
-        const res = landmarker.detectForVideo(work, taken), ms = performance.now() - taken, seg = res.segmentationMasks?.[0];
+        const res = landmarker.detectForVideo(toDetect(w, h), taken), ms = performance.now() - taken, seg = res.segmentationMasks?.[0];
         const pts = flat(res.landmarks?.[0]?.map(q => [q.x, q.y, q.visibility ?? 0.9]), w, h);
         H.Frame(rgba, w, h, pts, solid(res.worldLandmarks?.[0]?.map(q => [q.x, q.y, q.z])), 0.75, ms, age(), true); stat.pose += ms; stat.nf++;
-        diretta?.(work, w, h, pts);
+        diretta?.immagine(work, w, h, pts);
         // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
         if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
           const a = seg.getAsFloat32Array(), sw = seg.width, sh = seg.height, st = Math.max(1, Math.round(Math.max(sw, sh) / 320)), mw = Math.floor(sw / st), mh = Math.floor(sh / st), m = new Uint8Array(mw * mh);
@@ -371,7 +380,7 @@ function onFrame() {
         if (helper && asked && taken - asked.taken > 4000) dropHelper("non risponde");
         if (helper && !asked) {
           const mine = asked = { taken, rgba, w, h };
-          createImageBitmap(work).then(image => { if (asked !== mine || !helper) { image.close(); return; } lastAt = Math.max(lastAt + 1, taken); helper.postMessage({ image, at: lastAt, outline: maskTurn++ % 4 === 0 && H.WantsOutline() }, [image]); }, e => dropHelper(e.message));
+          createImageBitmap(toDetect(w, h)).then(image => { if (asked !== mine || !helper) { image.close(); return; } lastAt = Math.max(lastAt + 1, taken); helper.postMessage({ image, at: lastAt, outline: maskTurn++ % 4 === 0 && H.WantsOutline() }, [image]); }, e => dropHelper(e.message));
         }
       }
     }
@@ -385,7 +394,7 @@ function answered(e) {
   answered.bad = 0; if (!wantCamera) return;
   const pts = flat(m.points, q.w, q.h);
   H.Frame(q.rgba, q.w, q.h, pts, solid(m.world), 0.75, m.ms, (performance.now() - q.taken) / 1000, false); stat.pose += m.ms; stat.nf++;
-  diretta?.(work, q.w, q.h, pts);
+  diretta?.immagine(work, q.w, q.h, pts);
   if (m.mask) H.Outline(m.mask.d, m.mask.w, m.mask.h, q.w, q.h);
 }
 answered.bad = 0;
