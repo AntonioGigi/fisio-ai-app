@@ -1,11 +1,10 @@
 // Fisio nel browser: avvia il codice di Fisio (C# compilato in WebAssembly), gli dà schermo, tocchi, fotocamera, voce e memoria.
 // Il riconoscimento del corpo lo fa MediaPipe sul telefono; a Fisio arrivano gli stessi 17 punti che gli darebbe YOLO.
 import { dotnet } from "./_framework/dotnet.js";
-import { FilesetResolver, PoseLandmarker } from "./vendor/vision_bundle.mjs";
 
 // dentro l'app Android la pagina è la stessa: la finestra che la ospita (FisioContenitore) presta le funzioni del telefono
 const APP = window.FisioApp ?? null;
-const VERSION = (APP ? "app" : "web") + " 0.28.1";
+const VERSION = (APP ? "app" : "web") + " 0.29";
 // l'indirizzo di prova di prima porta al link unico, con lo stesso codice
 if (location.hostname.endsWith(".workers.dev")) location.replace("https://antoniogigi.github.io/fisio-ai-app/" + location.hash.replace("#diretta=", "#paziente=").replace(/^#paziente=(\w+)&ospite$/, "#diretta=$1&ospite"));
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
@@ -23,12 +22,14 @@ const desktop = !isIOS && !/Android/i.test(navigator.userAgent);
 
 // ------------------------------------------------------------------ voce: le frasi registrate, altrimenti la voce del dispositivo
 // elenco delle frasi registrate (voce/elenco.json: nomi dei file presenti)
-const clips = new Map();   // nome -> indirizzo dell'audio già scaricato: parte subito
+const clips = new Map();   // nome -> indirizzo dell'audio: prima quello del sito, poi quello già scaricato, che parte subito
 async function loadVoice() {
   const r = await fetch("voce/elenco.json"); if (!r.ok) return;
   const { v, file } = await r.json(), todo = [...file];
+  for (const f of file) clips.set(f, `voce/${f}?v=${v}`);
+  await new Promise(r => setTimeout(r, 4000));   // all'apertura il telefono ha già da fare: le frasi si preparano dopo, poche alla volta
   const one = async () => { for (let f; (f = todo.shift());) { try { const a = await fetch(`voce/${f}?v=${v}`); if (a.ok) clips.set(f, URL.createObjectURL(await a.blob())); } catch {} } };
-  await Promise.all([one(), one(), one(), one()]); log("voce pronta", clips.size);
+  await Promise.all([one(), one()]); log("voce pronta", clips.size);
 }
 let player = new Audio(), ttsVoice = null;
 function pickVoice() {
@@ -134,6 +135,7 @@ function startHelper(model) {
   });
 }
 async function loadHere() {
+  const { FilesetResolver, PoseLandmarker } = await import("./vendor/vision_bundle.mjs");
   const fileset = await FilesetResolver.forVisionTasks("./vendor/wasm");
   const source = await modelFile.then(b => ({ modelAssetBuffer: b.slice() }), () => ({ modelAssetPath: "./models/pose_landmarker_full.task" }));
   const opts = d => ({ ...OPTIONS, baseOptions: { ...source, delegate: d } });
@@ -214,8 +216,9 @@ try {
 if (!gpu) ctx = canvas.getContext("2d", { alpha: false });
 if (location.search.includes("prova")) window.__fisio = H;   // solo per le prove automatiche
 $("boot").remove(); log("prima schermata");
-setTimeout(() => loadModel().catch(e => { loadingModel = null; console.warn("modello", e); }), 150);
-setTimeout(() => loadVoice().catch(() => {}), 300);
+// il riconoscimento blocca lo schermo qualche secondo mentre si prepara: si accende quando il paziente comincia, non quando apre l'app
+const TRAIN = new Set(["Prep", "Place", "Live"]), watch = setInterval(() => { if (!TRAIN.has(H.Where())) return; clearInterval(watch); loadModel().catch(e => { loadingModel = null; console.warn("modello", e); }); }, 250);
+loadVoice().catch(() => {});
 
 // ------------------------------------------------------------------ un solo link: l'app, gli esercizi del paziente e la seduta in diretta
 // #paziente=CODICE è il link fisso del paziente, #diretta=CODICE&ospite quello per far provare. Il codice resta su questo dispositivo, così la diretta si apre anche dalla prima schermata.
@@ -252,6 +255,7 @@ document.body.appendChild(probe);
 const stat = { skia: 0, draw: 0, nd: 0, frame: 0, pose: 0, nf: 0 };
 if (location.search.includes("prova")) setInterval(() => { console.log(`skia ${(stat.skia / Math.max(1, stat.nd)).toFixed(0)} disegno ${(stat.draw / Math.max(1, stat.nd)).toFixed(0)} ms x${stat.nd}, fisio ${(stat.frame / Math.max(1, stat.nf)).toFixed(0)} ms, mediapipe ${(stat.pose / Math.max(1, stat.nf)).toFixed(0)} ms x${stat.nf}, scala ${scale} gpu ${gpu}`); Object.keys(stat).forEach(k => (stat[k] = 0)); }, 3000);
 let scale = Math.min(window.devicePixelRatio || 1, 2), slowFrames = 0;
+let lastTouch = performance.now(), lastDraw = 0, lastTick = 0, late = 0, ticks = 0;
 function insets() { const s = getComputedStyle(probe); return [s.left, s.top, s.right, s.bottom].map(v => parseFloat(v) || 0); }
 function draw() {
   const w = canvas.clientWidth, h = canvas.clientHeight, pw = Math.round(w * scale), ph = Math.round(h * scale);
@@ -269,13 +273,21 @@ function draw() {
   const ms = performance.now() - t0; stat.draw += ms; stat.nd++;
   if (ms > 30 && ++slowFrames > 20 && scale > 1.25) { scale = Math.max(1.25, scale - 0.25); slowFrames = 0; } else if (ms < 30) slowFrames = 0;
 }
-function loop() { requestAnimationFrame(loop); try { draw(); diretta?.schermo(canvas); } catch (e) { console.error(e); } }
+function loop() {
+  requestAnimationFrame(loop); const now = performance.now(), gap = now - lastTick; lastTick = now;
+  // la scheda grafica non dice quanto fatica: si capisce dalle immagini in ritardo. Se lo sono quasi tutte, si disegna un po' meno fitto
+  if (gap < 400) { ticks++; if (gap > 27) late++; } if (ticks >= 45) { if (late > 32 && scale > 1.25) { scale = Math.max(1.25, scale - 0.25); log("scala", scale); } ticks = late = 0; }
+  // non serve disegnare più di 60 volte al secondo, e la metà basta quando nessuno tocca una schermata ferma: il telefono scalda meno
+  const calm = now - lastTouch > 8000 && !diretta && !stream; if (now - lastDraw < (calm ? 30 : 14)) return; lastDraw = now;
+  try { draw(); diretta?.schermo(canvas); } catch (e) { console.error(e); }
+}
 requestAnimationFrame(loop);
 
 // ------------------------------------------------------------------ tocchi
 const kinds = { pointerdown: 0, pointermove: 1, pointerup: 2, pointercancel: 3 };
 let down = false, downX = 0, downY = 0;
 for (const ev of Object.keys(kinds)) canvas.addEventListener(ev, e => {
+  lastTouch = performance.now();
   if (ev === "pointerdown") { down = true; unlockAudio(); canvas.setPointerCapture?.(e.pointerId); }
   const r = canvas.getBoundingClientRect(), x = e.clientX - r.left; let y = e.clientY - r.top;
   if (e.pointerType === "mouse") {
