@@ -7,6 +7,7 @@ import { Registro, revisione, effetto, fraseEffetto } from "./correzioni.js";
 import * as archivio from "./archivio.js";
 import { Seduta, daCasa, disegnaStorico, disegnaFrasi, disegnaSomiglianza, giorno, nomeEsercizio, unLato } from "./storico.js";
 import { ascolta, intendi } from "./ascolto.js";
+import * as minuti from "./minuti.js";
 
 const $ = id => document.getElementById(id), tela = $("tela"), g = tela.getContext("2d"), paz = $("paz");
 const el = (n, dati = {}, ...dentro) => { const x = Object.assign(document.createElement(n), dati); x.append(...dentro); return x; };
@@ -18,12 +19,16 @@ const indirizzo = () => new URL("../", location.href).href + (chi ? "#paziente="
 async function casa() {
   chi = null; avvisa(); $("scheda").hidden = true; $("casa").hidden = false; const pazienti = await archivio.tutte("pazienti"), sedute = await archivio.tutte("sedute");
   $("elenco").replaceChildren(...pazienti.map(p => { const u = sedute.filter(s => s.paziente === p.id).at(-1); return el("button", { onclick: () => scheda(p) }, p.nome, el("small", { textContent: u ? "Ultima seduta " + giorno(u.quando) : "Nessuna seduta" })); })); $("nessuno").hidden = pazienti.length > 0;
+  const l = await minuti.tutti(), righe = pazienti.map(p => [p, minuti.somma(l.filter(x => x.paziente === p.id))]).filter(([, s]) => s.mese.tutto || s.settimana.tutto), cella = s => el("td", { textContent: s.tutto ? minuti.inMinuti(s.tutto) : "–" });
+  $("tempo").hidden = !l.length; $("tempi").replaceChildren(...righe.map(([p, s]) => el("tr", {}, el("td", { textContent: p.nome }), cella(s.settimana), cella(s.mese))));
 }
 async function scheda(p) {
   chi = p; codice = p ? p.codice : nuovoCodice(); avvisa(); $("casa").hidden = true; $("scheda").hidden = false; $("sicuro").hidden = true;
   $("chi").textContent = p ? p.nome : "Una prova"; $("invito").textContent = indirizzo(); $("titoloInvito").textContent = p ? "Il suo link, sempre lo stesso" : "Link per questa prova"; $("delPaziente").hidden = !p; $("chi").focus();
   if (!p) return; $("consenso").checked = !!p.consenso; $("senza").hidden = !!p.consenso; $("lavoro").hidden = !p.obiettivo; $("obiettivo").textContent = p.obiettivo || "";
   const sue = (await archivio.tutte("sedute")).filter(s => s.paziente === p.id); disegnaStorico($("storico"), sue); disegnaFrasi($("frasi"), sue); disegnaSomiglianza($("somiglianza"), sue);
+  const l = (await minuti.tutti()).filter(x => x.paziente === p.id), s = minuti.somma(l), frase = (q, x) => el("p", { textContent: `${q}: ${x.tutto ? `${minuti.inMinuti(x.tutto)}${x.tutto >= 60 && x.diretta && x.scheda ? `, di cui ${minuti.inMinuti(x.diretta)} in diretta` : x.scheda && x.diretta ? "" : x.diretta ? " in diretta" : " sulla scheda"}` : "niente"}.` });
+  if (chi !== p) return; $("suoTempo").hidden = !s.mese.tutto && !s.settimana.tutto; $("suoTempo").replaceChildren(el("h2", { textContent: "Il tuo tempo per questo paziente" }), frase("Questa settimana", s.settimana), frase("Questo mese", s.mese));
 }
 const tieni = () => archivio.metti("pazienti", chi);
 $("nuovo").onsubmit = async e => { e.preventDefault(); const nome = $("nome").value.trim(); if (!nome) return; const p = { v: 1, id: archivio.nuovoId(), nome, codice: nuovoCodice(), consenso: "", obiettivo: "", quando: new Date().toISOString() }; await archivio.metti("pazienti", p); $("nome").value = ""; scheda(p); };
@@ -35,9 +40,11 @@ $("copiaMessaggio").onclick = e => copia(e.currentTarget, chi ? `Ciao! Questo è
 let conferma = null;
 function chiedi(testo, si, fai) { $("sicuroTesto").textContent = testo; $("si").textContent = si; $("sicuro").hidden = false; conferma = fai; }
 $("cambiaInvito").onclick = () => chiedi("Quello di adesso smette di funzionare: dovrai mandargli il nuovo.", "Sì, cambialo", async () => { chi.codice = nuovoCodice(); await tieni(); scheda(chi); });
-$("rimuovi").onclick = () => chiedi("Cancello da questo computer il paziente, lo storico e le correzioni. Non si può annullare.", "Sì, rimuovi", async () => { await archivio.dimentica(chi.id); casa(); });
+$("rimuovi").onclick = () => chiedi("Cancello da questo computer il paziente, lo storico e le correzioni. Non si può annullare.", "Sì, rimuovi", async () => { const { id } = chi; chi = null; await minuti.scorda(); await archivio.dimentica(id); casa(); });
 $("si").onclick = () => conferma(); $("no").onclick = () => ($("sicuro").hidden = true);
 $("esporta").onclick = async () => { const a = el("a", { href: URL.createObjectURL(new Blob([await archivio.esporta()], { type: "application/json" })), download: "fisio-archivio.json" }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$("esportaMinuti").onclick = async () => {
+  const nomi = Object.fromEntries((await archivio.tutte("pazienti")).map(p => [p.id, p.nome])), a = el("a", { href: URL.createObjectURL(new Blob([minuti.tabella(await minuti.tutti(), nomi)], { type: "text/csv" })), download: "fisio-minuti.csv" }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 $("importa").onclick = () => $("file").click();
 $("file").onchange = async () => { const f = $("file").files[0]; $("file").value = ""; if (!f) return; try { await archivio.importa(await f.text()); await casa(); } catch (e) { console.warn("importa", e); avvisa("Questo file non è un archivio di Fisio."); } };
 archivio.tutte("altro").then(l => { const k = l.find(x => x.id === "chiave"); if (k) $("chiave").value = k.valore; $("chiediChiave").hidden = locale || !!k; }, () => {});
@@ -49,6 +56,9 @@ casa().catch(e => { console.warn("archivio", e); avvisa("Questo browser non lasc
 
 // ------------------------------------------------------------------ seduta
 let rete = null, mio = null, viva = false, inizio = 0, info = { video: true }, foto = null, scelta = null, preso = null, punto = null, esercizio = "", serie = [], ultimaVista = "", registro = null, seduta = null, orecchio = null, chiamata = false;
+// il tempo si conta solo se il paziente ha firmato: senza consenso non resta niente. In sala conta come diretta da quando il paziente comincia a entrare
+let sala = "";
+minuti.conta(() => !chi?.consenso ? null : rete && (viva || fermo) ? { paziente: chi.id, tipo: "diretta", seduta: sala ||= archivio.nuovoId() } : { paziente: chi.id, tipo: "scheda" });
 function avvia(id) { $("riepilogo").hidden = true; seduta?.nuova(); rete?.manda({ t: info.fisio ? "avvia" : "esercizio", id }); }
 for (const [id, e] of Object.entries(ESERCIZI)) $("esercizi").append(unLato.includes(id)
   ? el("div", { className: "lati" }, el("span", { textContent: e.nome }), ...[["L", "Sinistra"], ["R", "Destra"]].map(([l, t]) => { const b = el("button", { textContent: t, onclick: () => avvia(id + ":" + l) }); b.dataset.id = id + ":" + l; b.setAttribute("aria-label", `${e.nome}, ${t.toLowerCase()}`); return b; }))
@@ -109,6 +119,7 @@ function arrivo(m) {
     }
     conta();
   }
+  if (m.t === "prova") giudicata(m);
   if (m.t === "errori") registro?.errori(m.r);
   if (m.t !== "p") return; registro?.dati(m); seduta?.dati(m); if (m.e && m.e !== esercizio) { esercizio = m.e; serie = []; $("nomeMisura").textContent = ESERCIZI[m.e]?.misura || "Angolo"; } if (info.fisio) $("titoloEs").textContent = nomeEsercizio({ id: m.e, lato: m.l }); inCorso(unLato.includes(m.e) ? m.e + ":" + m.l : m.e);
   foto = { w: m.w, h: m.h, m: m.m, p: m.p && Array.from({ length: m.p.length / 3 }, (_, i) => [m.p[3 * i], m.p[3 * i + 1], m.p[3 * i + 2] / 100]) };
@@ -152,11 +163,21 @@ function servita(c) { const li = righe.get(c), e = li && effetto(c); if (!e) ret
 function annotaSeduta() {
   if (!seduta?.d.esercizi.length) return null; const tutte = [...new Set([...date, ...(registro?.lista || []).filter(c => c.seguito)])];
   if (registro) { seduta.d.accordo = { ...registro.conto(tutte), versione: info.versione || "" }; seduta.d.lasciati = registro.lasciati(tutte); seduta.d.momenti = registro.daRivedere(); }   // serve anche alla tesi: quanto l'app e il fisioterapista sono d'accordo, per versione
+  if (prove.length) seduta.d.prove = prove;
   return seduta.chiudi(tutte, chi?.obiettivo || "");
 }
 function annota() { const d = annotaSeduta(); return d && archivio.metti("sedute", d).catch(e => console.warn("storico", e)); }
 setInterval(annota, 15000);   // se il computer si spegne si perde al massimo un quarto di minuto
 
+let prove = [], bottoni = {};   // prove della causa giudicate in questa seduta
+/** La prova della causa: l'app ha fatto fare quattro ripetizioni più corte e dice che cosa ha visto. Se sia davvero così lo decide il fisioterapista. */
+function provaCausa(t) {
+  const box = el("div", { className: "prova" }), esito = el("p", { className: "tenue" }), riga = el("div", { className: "riga" }), k = t.date + t.id; esito.setAttribute("role", "status"); box.append(el("p", { textContent: `${t.day ? t.day[0].toUpperCase() + t.day.slice(1) + ". " : ""}${t.text}` }), riga, esito);
+  const mostra = x => { riga.hidden = x !== null && x !== undefined; esito.textContent = x === true ? "L'hai confermato." : x === false ? "Hai detto che non è così." : ""; esito.hidden = !esito.textContent; }; mostra(t.confirmed); if (!t.ask) { riga.hidden = true; return box; }
+  const b = [["Confermo", true], ["Non è così", false]].map(([testo, ok]) => el("button", { type: "button", textContent: testo, onclick: () => { for (const x of b) x.disabled = true; if (!rete?.manda({ t: "prova", date: t.date, id: t.id, ok })) bottoni[k](null); } })); riga.append(...b);
+  bottoni[k] = m => { for (const x of b) x.disabled = false; if (m?.fatto) { t.confirmed = m.ok; mostra(m.ok); prove = [...prove.filter(p => p.quando + p.id !== k), { quando: t.date, id: t.id, testo: t.text, confermato: m.ok }]; } else { esito.textContent = "Non sono riuscito a salvarlo sul suo dispositivo, riprova."; esito.hidden = false; } }; return box;
+}
+const giudicata = m => bottoni[String(m.date) + m.id]?.(m);
 let attive = [];   // le correzioni che la sua app gli sta ripetendo
 /** La consegna fra una seduta e l'altra: da dove partire, com'è andato con le sue correzioni, che cosa verificare. I numeri completi stanno sotto. */
 function riepiloga(r) {
@@ -174,7 +195,7 @@ function riepiloga(r) {
   const vai = el("button", "Vai al paziente", "primo"); vai.onclick = () => ($("riepilogo").hidden = true);
   const traguardo = r.goal ? [el("p", `Il suo traguardo: ${r.goal[0].toLowerCase()}${r.goal.slice(1)}.`)] : [];
   box.replaceChildren(titolo, quando, ...traguardo, ...r.alerts.map(a => el("p", a, "avviso")), parte("Da dove partire", partenze.length ? lista : el("p", "Da solo è andato bene: nessun errore ripetuto e nessun esercizio lasciato a metà.")),
-    ...(tiene.length || sue.length ? [parte("Le tue correzioni, a casa", ...tiene, ...sue)] : []), ...(r.hypotheses?.length ? [parte("Perché potrebbe succedere", el("p", "Sono ipotesi dell'app, da verificare tu.", "tenue"), ...r.hypotheses.map(h => el("p", h)))] : []), numeri, vai);
+    ...(tiene.length || sue.length ? [parte("Le tue correzioni, a casa", ...tiene, ...sue)] : []), ...(r.tests?.length ? [parte("La prova della causa", ...r.tests.map(provaCausa))] : []), ...(r.hypotheses?.length ? [parte("Perché potrebbe succedere", el("p", "Sono ipotesi dell'app, da verificare tu.", "tenue"), ...r.hypotheses.map(h => el("p", h)))] : []), numeri, vai);
 }
 $("bRiep").onclick = () => ($("riepilogo").hidden = !$("riepilogo").hidden);
 function grafico(t, e) {
@@ -222,7 +243,7 @@ $("bMic").onclick = () => { const t = mio.getAudioTracks()[0]; t.enabled = !t.en
 $("bCam").onclick = () => { const t = mio.getVideoTracks()[0]; t.enabled = !t.enabled; $("bCam").setAttribute("aria-pressed", t.enabled); $("bCam").textContent = t.enabled ? "Mi vede" : "Non mi vede"; $("io").hidden = !t.enabled; mostrami(); };
 function mostrami() { rete?.manda({ t: "fisio", video: !!mio?.getVideoTracks()[0]?.enabled }); }
 function esci() {
-  orecchio?.(); orecchio = null; registro?.chiudi(); registro = seduta = null; date = []; righe.clear(); attive = []; fermo = null; soccorri(); rete?.chiudi(); rete = null; viva = false; mio?.getTracks().forEach(t => t.stop()); mio = null; foto = scelta = punto = null; esercizio = "";
+  orecchio?.(); orecchio = null; registro?.chiudi(); registro = seduta = null; date = []; prove = []; bottoni = {}; sala = ""; righe.clear(); attive = []; fermo = null; soccorri(); rete?.chiudi(); rete = null; viva = false; mio?.getTracks().forEach(t => t.stop()); mio = null; foto = scelta = punto = null; esercizio = "";
   $("sala").hidden = true; $("prima").hidden = false; $("entra").disabled = false; $("storia").replaceChildren(); $("sezStoria").hidden = $("numeri").hidden = $("ferma").hidden = $("riepilogo").hidden = $("bRiep").hidden = $("revisione").hidden = $("sola").hidden = true; inCorso("");
 }
 $("esci").onclick = async () => {

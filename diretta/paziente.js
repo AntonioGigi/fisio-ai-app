@@ -41,6 +41,7 @@ export class SedutaPaziente {
     if (m.t === "fisio") return this.#cambia({ fisioVideo: m.video });
     if (m.t === "voce") { if (this.note && (this.voci[m.id]?.length || 0) < 400000) this.voci[m.id] = (this.voci[m.id] || "") + m.d; return; }
     if (m.t === "correzioni") { if (!this.note) return; for (const c of m.aggiungi) c.audio = this.voci[c.id]; if (m.obiettivo) m.obiettivo.audio = this.voci.obiettivo; if (m.messaggio) m.messaggio.audio = this.voci.messaggio; this.voci = {}; this.note.salva({ aggiungi: m.aggiungi, togli: m.togli, obiettivo: m.obiettivo, messaggio: m.messaggio, ordine: m.ordine }); this.#attive(m.messaggio?.id); return; }
+    if (m.t === "prova") { this.rete.manda({ t: "prova", date: m.date, id: m.id, ok: m.ok, fatto: !!this.note?.giudica?.(String(m.date), String(m.id), !!m.ok) }); return; }   // solo per il fisioterapista: al paziente non si mostra niente
     if (m.t === "giudizio") { this.note?.salva({ giudizi: [m.g] }); return; }
     clearTimeout(this.fine);
     if (m.t === "indica") { this.#cambia({ indicazione: { parte: m.parte, freccia: m.freccia }, messaggio: m.testo || "", bene: false }); this.fine = setTimeout(() => this.#spegni(), this.durata * 1000); }

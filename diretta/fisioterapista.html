@@ -51,6 +51,7 @@
   .foglio section { display: grid; gap: 24px; } .foglio h2 { font-size: 20px; margin-bottom: 8px; } .foglio section > button, .foglio form button { justify-self: start; } .foglio label:not(.spunta) { display: grid; gap: 6px; }
   #elenco { display: grid; } #elenco button { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: none; border: 0; border-top: 1px solid var(--riga); border-radius: 0; padding: 16px 4px; text-align: left; font-size: 20px; } #elenco small { font-size: 16px; font-weight: 400; color: var(--tenue); } #elenco button:hover { background: var(--piano); }
   #delPaziente { display: grid; gap: 24px; } .lavoro { display: grid; gap: 12px; }
+  #tempo { display: grid; gap: 12px; } #tempo button { justify-self: start; } #tempo th { font-size: 16px; } .prova { display: grid; gap: 10px; border-top: 1px solid var(--riga); padding: 14px 0; } .prova p { margin: 0; }
   form { display: grid; gap: 12px; } #invito { margin-bottom: 12px; } #sicuro { margin-top: 12px; display: grid; gap: 12px; } details > :not(summary) { margin-top: 8px; }
   #storico article { border-top: 1px solid var(--riga); padding: 12px 0; display: grid; gap: 2px; } #storico h3 { margin: 0; font-size: 17px; }
   #grafico { width: 100%; height: 84px; display: block; }
@@ -66,6 +67,7 @@
     <div id="elenco"></div><p id="nessuno" class="tenue">Aggiungi un paziente: avrà un link solo suo, sempre lo stesso, per gli esercizi e per la seduta con te.</p>
     <form id="nuovo"><label>Nuovo paziente<input id="nome" maxlength="40" autocomplete="off" required placeholder="Un codice, per esempio P01"></label><button>Aggiungi</button></form>
     <p class="tenue">Per ora usa un codice, non il nome vero: l'informativa e il consenso non sono ancora completi.</p>
+    <div id="tempo" hidden><h2>I tuoi minuti</h2><table><thead><tr><th>Paziente</th><th>Settimana</th><th>Mese</th></tr></thead><tbody id="tempi"></tbody></table><p class="tenue">Dirette e lavoro sulla scheda, contati da soli. Se la pagina è nascosta, o ferma da due minuti, la scheda non conta.</p><button id="esportaMinuti">Esporta i minuti in tabella</button></div>
     <button id="prova">Fai provare a qualcuno, senza salvare niente</button>
     <details><summary>Archivio</summary><p class="tenue">Pazienti e storico stanno solo su questo computer. Il file esportato non è cifrato: conservalo come una cartella clinica.</p>
       <div class="riga"><button id="esporta">Esporta</button><button id="importa">Importa</button><input id="file" type="file" accept="application/json,.json" hidden></div></details>
@@ -80,6 +82,7 @@
       <label class="spunta"><input id="consenso" type="checkbox"><span>Ha firmato il consenso a salvare storico e correzioni</span></label><p id="senza" class="tenue">Senza consenso la seduta si fa lo stesso, ma non resta niente.</p>
       <div id="lavoro"><h2>La cosa su cui lavorare</h2><p id="obiettivo"></p></div>
       <div id="frasi" hidden></div><div id="somiglianza" hidden></div>
+      <div id="suoTempo" hidden></div>
       <div><h2>Storico</h2><div id="storico"></div></div>
       <details><summary>Altro</summary><div class="riga"><button id="cambiaInvito">Cambia link</button><button id="rimuovi">Rimuovi il paziente</button></div>
         <div id="sicuro" hidden><p id="sicuroTesto"></p><div class="riga"><button id="si"></button><button id="no">No</button></div></div></details>

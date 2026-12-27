@@ -76,7 +76,7 @@ export async function apri({ codice, H, ospite, camera, parla, versione, scelta,
     const chiave = s.indicazione ? s.indicazione.parte : null; if (chiave === accesa) return; accesa = chiave; H.Mark(chiave ? PARTI[chiave].segmento : -1, "");
   };
   seduta = new SedutaPaziente({ codice, microfono: mic, mostraVideo: scelta === "si", durata: DURATA, dentroFisio: true, versione, ospite, rete, suAvvia: id => { guida.chiudi(); H.Launch(id); },
-    archivio: { riepilogo: () => ospite ? null : JSON.parse(H.Recap() || "null"), leggi: () => ospite ? { correzioni: [] } : JSON.parse(H.KeepNotes()), salva: m => !ospite && H.TakeNotes(JSON.stringify(m)) },
+    archivio: { riepilogo: () => ospite ? null : JSON.parse(H.Recap() || "null"), leggi: () => ospite ? { correzioni: [] } : JSON.parse(H.KeepNotes()), salva: m => !ospite && H.TakeNotes(JSON.stringify(m)), giudica: (data, id, ok) => !ospite && !!H.Judge?.(data, id, ok) },
     suCambio: cambia, suVideo: t => ($(".d-faccia").srcObject = new MediaStream([t])), suAudio: t => { const a = $("audio"); a.srcObject = new MediaStream([t]); a.play().catch(() => {}); } });
   // se il browser non fa partire la voce da sola (capita su iPhone), parte al primo tocco
   addEventListener("pointerdown", sblocca); function sblocca() { const a = el.querySelector("audio"); if (a?.srcObject && a.paused) a.play().catch(() => {}); }
