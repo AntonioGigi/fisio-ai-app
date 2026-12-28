@@ -54,6 +54,7 @@ export class Diretta {
       if (m.t === "offerta") {
         this.#nuovo(m.n); await this.pc.setRemoteDescription(m.sdp);
         for (const t of this.tracce) this.pc.addTrack(t, this.flusso);
+        this.secondo = this.pc.getTransceivers().filter(x => x.receiver.track.kind === "video")[1] || null; if (this.secondo) { this.secondo.direction = "sendonly"; this.mandata = undefined; this.#pulita(); }
         await this.pc.setLocalDescription(); this.inc.manda({ t: "risposta", n: m.n, sdp: this.pc.localDescription.toJSON() }); await this.#candidati();
       }
     } else {
@@ -63,6 +64,7 @@ export class Diretta {
         this.#canale(this.pc.createDataChannel("comandi")); this.#canale(this.pc.createDataChannel("punti", { ordered: false, maxRetransmits: 0 }));
         this.pc.addTransceiver("video", { direction: "recvonly" });
         for (const t of this.tracce) this.pc.addTrack(t, this.flusso);
+        this.secondo = this.pc.addTransceiver("video", { direction: "recvonly" });   // la fotocamera pulita del paziente: resta vuota finché non si registra
         await this.pc.setLocalDescription(); this.inc.manda({ t: "offerta", n: this.n, sdp: this.pc.localDescription.toJSON() });
       }
       if (m.t === "risposta" && m.n === this.n) { await this.pc.setRemoteDescription(m.sdp); await this.#candidati(); }
@@ -74,7 +76,7 @@ export class Diretta {
     this.#cade(); this.n = n; this.attesi = []; this.canali = {}; this.flusso = new MediaStream();
     const pc = this.pc = new RTCPeerConnection({ iceServers: this.ice });
     pc.onicecandidate = e => { if (e.candidate) this.inc.manda({ t: "candidato", n, c: e.candidate.toJSON() }); };
-    pc.ontrack = e => this.suTraccia(e.track);
+    pc.ontrack = e => { if (e.transceiver === this.secondo) this.suPulita?.(e.track); else if (this.ruolo === "fisio" || e.track.kind === "audio" || e.transceiver.mid === pc.getTransceivers().find(x => x.receiver.track.kind === "video")?.mid) this.suTraccia(e.track); };
     pc.ondatachannel = e => this.#canale(e.channel);
     pc.onconnectionstatechange = () => {
       if (pc !== this.pc) return; clearTimeout(this.timer);
@@ -86,6 +88,12 @@ export class Diretta {
   #riprova() { this.#cade(); if (this.chiusa) return; this.suStato("attesa"); this.inc.manda({ t: this.ruolo === "fisio" ? "eccomi" : "pronto" }); }
   #cade() { clearTimeout(this.timer); this.collegata = false; const p = this.pc; this.pc = null; p?.close(); }
   #canale(c) { this.canali[c.label] = c; c.onmessage = e => this.suMessaggio(JSON.parse(e.data)); c.onopen = () => { if (c.label === "comandi") this.suStato("dati"); }; }
+  /** Paziente: la fotocamera da registrare, null per non mandarla più. */
+  pulita(traccia) { if (this.extra === traccia) return; this.extra = traccia; this.#pulita(); }
+  #pulita() {
+    const s = this.secondo?.sender, t = this.extra || null; if (!s || this.mandata === t) return; this.mandata = t;
+    s.replaceTrack(t).then(() => { if (!t) return; const p = s.getParameters(), lato = Math.max(t.getSettings().width || 640, t.getSettings().height || 480); if (!p.encodings?.length) return; Object.assign(p.encodings[0], { maxBitrate: 900000, maxFramerate: 20, scaleResolutionDownBy: Math.max(1, lato / 640) }); return s.setParameters(p); }).catch(e => console.warn("fotocamera da registrare", e));
+  }
   /** Messaggio che deve arrivare di sicuro. Restituisce false se non si è collegati. */
   manda(m) { const c = this.canali?.comandi; if (c?.readyState !== "open") return false; c.send(JSON.stringify(m)); return true; }
   /** Dati di un'immagine: se la rete è lenta si perdono, vale solo l'ultima. */

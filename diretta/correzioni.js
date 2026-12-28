@@ -52,7 +52,7 @@ export const fraseEffetto = e => `Errore in ${e.prima[0]} ripetizion${e.prima[0]
 export class Registro {
   /** codice: il paziente, come nell'archivio. attive: correzioni che la sua app sta già ripetendo. tiene: falso se sul suo dispositivo l'app non è impostata. */
   constructor({ codice, attive, obiettivo = "", tiene = true, microfono, suCambio, suEffetto = () => {}, abitudini = {} }) {
-    this.suEffetto = suEffetto; this.abitudini = abitudini; this.ultime = {}; this.momenti = {}; this.primo = { uguali: 0, su: 0 };
+    this.negati = new Set(); this.suEffetto = suEffetto; this.abitudini = abitudini; this.ultime = {}; this.momenti = {}; this.primo = { uguali: 0, su: 0 };
     this.obiettivo = obiettivo; this.tiene = tiene; this.nonDette = {}; this.codice = codice; this.attive = attive; this.suCambio = suCambio; this.lista = []; this.scia = []; this.aperte = []; this.regole = {}; this.rip = -1;
     this.traccia = microfono; this.messaggio = null; this.mic = microfono && new Microfono(microfono); this.pronta = archivio.tutte("voci").then(l => { this.lista = [...l.filter(c => c.paziente === codice && c.stato !== "inviata"), ...this.lista]; suCambio(); }).catch(e => console.warn("archivio", e));
   }
@@ -98,7 +98,7 @@ export class Registro {
   }
   /** Errori visti dall'app almeno due volte e mai corretti dal fisioterapista: i più frequenti, al massimo tre. */
   dubbi() {
-    return Object.values(this.nonDette).filter(v => v.volte > 1 && !this.lista.some(c => c.esercizio === v.esercizio && c.errore === v.errore)).sort((a, b) => b.volte - a.volte).slice(0, 3)
+    return Object.values(this.nonDette).filter(v => v.volte > 1 && !this.negati.has([v.esercizio, v.lato, v.errore].join()) && !this.lista.some(c => c.esercizio === v.esercizio && c.errore === v.errore)).sort((a, b) => b.volte - a.volte).slice(0, 3)
       .map(v => ({ ...v, testo: (this.regole[v.esercizio] || []).find(r => r.key === v.errore)?.text || v.errore }));
   }
   /** Quello che ha appena detto, riconosciuto dal computer (ascolto.js): { testo, errore }. Se ha anche toccato il corpo è la stessa correzione. */
@@ -111,7 +111,7 @@ export class Registro {
     const o = this.ora; if (!o?.e) return; const t = performance.now(), u = this.aperte.at(-1);
     if (u && parte && u.parte === parte && t - u.t0 < 8000) { u.testo = testo || u.testo; u.freccia = freccia || u.freccia; return u; }
     const c = { v: 1, id: archivio.nuovoId(), paziente: this.codice, stato: "bozza", quando: new Date().toISOString(), esercizio: o.e, lato: this.lato || "", ripetizione: o.r, fase: o.f, parte, freccia, testo, errore: "", misure: o.m, angoli: o.g || {}, movimento: null, primaRip: [...(this.ultime[o.e + (this.lato || "")] || [])], ripetizioniDopo: [], audio: null };
-    Object.defineProperties(c, { t0: { value: t }, seguito: { value: true } }); this.lista.push(c); this.aperte.push(c);
+    Object.defineProperties(c, { t0: { value: t }, seguito: { value: true } }); this.lista.push(c); this.aperte.push(c); this.suCorrezione?.(c);
     c.fine = setTimeout(() => this.#finisci(c, aVoce), aVoce ? 600 : Math.max(DOPO, VOCE_DOPO * 1000)); this.suCambio(); return c;
   }
   #finisci(c, aVoce) {

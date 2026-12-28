@@ -8,6 +8,7 @@ import * as archivio from "./archivio.js";
 import { Seduta, daCasa, disegnaStorico, disegnaFrasi, disegnaSomiglianza, giorno, nomeEsercizio, unLato } from "./storico.js";
 import { ascolta, intendi } from "./ascolto.js";
 import * as minuti from "./minuti.js";
+import { Registratore, puoRegistrare, disegnaVideo, svuotaTutti, scaduti } from "./video.js";
 
 const $ = id => document.getElementById(id), tela = $("tela"), g = tela.getContext("2d"), paz = $("paz");
 const el = (n, dati = {}, ...dentro) => { const x = Object.assign(document.createElement(n), dati); x.append(...dentro); return x; };
@@ -25,15 +26,32 @@ async function casa() {
 async function scheda(p) {
   chi = p; codice = p ? p.codice : nuovoCodice(); avvisa(); $("casa").hidden = true; $("scheda").hidden = false; $("sicuro").hidden = true;
   $("chi").textContent = p ? p.nome : "Una prova"; $("invito").textContent = indirizzo(); $("titoloInvito").textContent = p ? "Il suo link, sempre lo stesso" : "Link per questa prova"; $("delPaziente").hidden = !p; $("chi").focus();
-  if (!p) return; $("consenso").checked = !!p.consenso; $("senza").hidden = !!p.consenso; $("lavoro").hidden = !p.obiettivo; $("obiettivo").textContent = p.obiettivo || "";
+  if (!p) return; $("consenso").checked = !!p.consenso; $("senza").hidden = !!p.consenso; $("consensoVideo").checked = !!p.consensoVideo; $("consensoVideo").disabled = !p.consenso; $("senzaVideo").hidden = true; $("lavoro").hidden = !p.obiettivo; $("obiettivo").textContent = p.obiettivo || "";
   const sue = (await archivio.tutte("sedute")).filter(s => s.paziente === p.id); disegnaStorico($("storico"), sue); disegnaFrasi($("frasi"), sue); disegnaSomiglianza($("somiglianza"), sue);
+  const filmati = (await archivio.tutte("filmati")).filter(f => f.paziente === p.id); if (chi !== p) return; disegnaVideo($("video"), filmati, { nomePaziente: p.nome, suGiudizio: g => insegna(p, g), consegnato: id => !(p.daGiudicare || []).some(x => x.id === id), suCambio: () => chi === p && !rete && scheda(p) }); disegnaImparato($("imparato"), sue, filmati);
   const l = (await minuti.tutti()).filter(x => x.paziente === p.id), s = minuti.somma(l), frase = (q, x) => el("p", { textContent: `${q}: ${x.tutto ? `${minuti.inMinuti(x.tutto)}${x.tutto >= 60 && x.diretta && x.scheda ? `, di cui ${minuti.inMinuti(x.diretta)} in diretta` : x.scheda && x.diretta ? "" : x.diretta ? " in diretta" : " sulla scheda"}` : "niente"}.` });
   if (chi !== p) return; $("suoTempo").hidden = !s.mese.tutto && !s.settimana.tutto; $("suoTempo").replaceChildren(el("h2", { textContent: "Il tuo tempo per questo paziente" }), frase("Questa settimana", s.settimana), frase("Questo mese", s.mese));
 }
 const tieni = () => archivio.metti("pazienti", chi);
 $("nuovo").onsubmit = async e => { e.preventDefault(); const nome = $("nome").value.trim(); if (!nome) return; const p = { v: 1, id: archivio.nuovoId(), nome, codice: nuovoCodice(), consenso: "", obiettivo: "", quando: new Date().toISOString() }; await archivio.metti("pazienti", p); $("nome").value = ""; scheda(p); };
 $("prova").onclick = () => scheda(null); $("indietro").onclick = casa;
-$("consenso").onchange = async () => { chi.consenso = $("consenso").checked ? new Date().toISOString() : ""; $("senza").hidden = !!chi.consenso; await tieni(); };
+$("consenso").onchange = async () => { chi.consenso = $("consenso").checked ? new Date().toISOString() : ""; $("senza").hidden = !!chi.consenso; $("consensoVideo").disabled = !chi.consenso; if (!chi.consenso) { $("consensoVideo").checked = false; chi.consensoVideo = ""; } await tieni(); offriCancella(); };
+$("consensoVideo").onchange = async () => { chi.consensoVideo = $("consensoVideo").checked ? new Date().toISOString() : ""; await tieni(); offriCancella(); };
+/** Senza più il consenso ai video si propone subito di cancellare quelli già fatti. */
+async function offriCancella() {
+  const p = chi, l = (await archivio.tutte("filmati")).filter(f => f.paziente === p.id && f.video); $("senzaVideo").hidden = !!p.consensoVideo || !l.length; if ($("senzaVideo").hidden) return;
+  $("senzaVideo").replaceChildren(el("p", { textContent: `Hai tolto il consenso ai video. ${l.length === 1 ? "C'è ancora un video salvato" : `Ci sono ancora ${l.length} video salvati`}.` }), el("button", { type: "button", textContent: "Cancella i video", onclick: async () => { await svuotaTutti(l); $("senzaVideo").hidden = true; if (chi === p) scheda(p); } }));
+}
+/** I suoi sì e i suoi no dati rivedendo un video: restano qui finché l'app del paziente non conferma di averli. */
+async function insegna(p, x) { p.daGiudicare = [...(p.daGiudicare || []).filter(y => y.id !== x.id), x]; await archivio.metti("pazienti", p); }
+/** Che cosa ha detto il fisioterapista delle correzioni dell'app, contato su dirette e video. */
+function disegnaImparato(box, sedute, filmati) {
+  const c = {}, uno = (es, e, g) => { if (!["falso", "confermato", "mancato"].includes(g)) return; const x = c[es + "|" + e] ??= { es, e, falso: 0, confermato: 0, mancato: 0 }; x[g]++; };
+  for (const s of sedute) for (const g of s.giudizi || []) uno(g.esercizio, g.errore, g.giudizio); const testi = {}; for (const f of filmati) { for (const r of f.regole || []) testi[f.esercizio + "|" + r.key] = r.text; for (const [k, g] of Object.entries(f.giudizi || {})) uno(f.esercizio, k.split("|")[1], g); }
+  for (const s of sedute) for (const g of s.giudizi || []) if (g.testo) testi[g.esercizio + "|" + g.errore] = g.testo;
+  const l = Object.values(c).filter(x => testi[x.es + "|" + x.e]).sort((a, b) => b.falso + b.confermato + b.mancato - a.falso - a.confermato - a.mancato).slice(0, 6), v = n => n === 1 ? "una volta" : n + " volte"; box.hidden = !l.length; if (box.hidden) return;
+  box.replaceChildren(el("h2", { textContent: "Che cosa le hai insegnato" }), ...l.map(x => el("p", { textContent: `${ESERCIZI[x.es]?.nome || x.es}, «${testi[x.es + "|" + x.e]}»: ${[x.falso ? `le hai detto no ${v(x.falso)}` : "", x.confermato ? `le hai dato ragione ${v(x.confermato)}` : "", x.mancato ? `non l'aveva visto ${v(x.mancato)}` : ""].filter(Boolean).join(", ")}.` })));
+}
 async function copia(b, testo) { const t = b.textContent; try { await navigator.clipboard.writeText(testo); b.textContent = "Copiato"; } catch { getSelection().selectAllChildren($("invito")); b.textContent = "Non riesco: copialo a mano"; } setTimeout(() => (b.textContent = t), 2500); }
 $("copia").onclick = e => copia(e.currentTarget, indirizzo());
 $("copiaMessaggio").onclick = e => copia(e.currentTarget, chi ? `Ciao! Questo è il tuo link, sempre lo stesso: ${indirizzo()} Ci trovi i tuoi esercizi di ogni giorno e, all'ora dell'appuntamento, la seduta insieme a me. Conservalo.` : `Ciao! Per la seduta insieme tocca questo link: ${indirizzo()}`);
@@ -73,11 +91,26 @@ $("entra").onclick = async () => {
   catch { try { mio = await navigator.mediaDevices.getUserMedia({ audio }); } catch { mio = new MediaStream(); } }   // senza permessi può comunque guardare e toccare
   const mic = mio.getAudioTracks()[0], cam = mio.getVideoTracks()[0]; $("bMic").hidden = !mic; $("bCam").hidden = !cam;
   if (cam) { $("io").srcObject = new MediaStream([cam]); $("io").hidden = false; }
-  $("conChi").textContent = chi ? chi.nome : "Prova"; $("prima").hidden = true; $("sala").hidden = false; stato("attesa"); inizio = 0;
+  $("bRec").hidden = !(chi?.consenso && chi.consensoVideo && puoRegistrare()); $("conChi").textContent = chi ? chi.nome : "Prova"; $("prima").hidden = true; $("sala").hidden = false; stato("attesa"); inizio = 0;
   rete = new Diretta({ codice, ruolo: "fisio", chiave: $("chiave").value.trim(), tracce: mio.getTracks(), suStato: stato, suMessaggio: arrivo,
     suTraccia: t => { if (t.kind === "video") { paz.srcObject = new MediaStream([t]); paz.play().catch(() => {}); } else { $("voce").srcObject = new MediaStream([t]); $("voce").play().catch(() => {}); } } });
+  rete.suPulita = t => { limpida = t; t.onunmute = () => nastro?.immagine(t); t.onmute = () => nastro?.ferma(); nastro?.immagine(t); };
   requestAnimationFrame(disegna);
 };
+let nastro = null;
+/** Il video degli esercizi: solo con il suo consenso. Si può spegnere in ogni momento. */
+function registra(si) {
+  if (si && !nastro && chi?.consensoVideo) { nastro = new Registratore({ paziente: chi.id, seduta: seduta?.d.id || "", voce: mio?.getAudioTracks()[0], suStato: () => comeRegistra(), suErrore: () => { registra(false); $("bRec").textContent = "Non riesco a salvare il video"; } }); nastro.immagine(limpida); if (ultimeRegole) nastro.errori(ultimeRegole); }
+  if (!si && nastro) { const n = nastro; nastro = null; n.chiudi(); }
+  comeRegistra(); rete?.manda({ t: "registra", si: !!nastro });
+}
+/** Il pulsante dice sempre che cosa succede davvero, anche quando il video manca per scelta o per impostazioni del paziente. */
+function comeRegistra() {
+  const b = $("bRec"), vivo = !!nastro?.ora; b.classList.toggle("vivo", vivo); b.setAttribute("aria-pressed", !!nastro); b.disabled = !!info.ospite;
+  b.textContent = info.ospite ? "Non registro: app non ancora impostata" : !nastro ? "Video non registrato" : vivo ? "Sto registrando" : info.video === false ? "Non registro: si vede solo la figura" : "Registro gli esercizi";
+}
+let limpida = null, ultimeRegole = null, spento = false; $("bRec").onclick = () => { spento = !!nastro; registra(!spento); };
+scaduti().catch(e => console.warn("video scaduti", e));
 const tutte = () => archivio.tutte("sedute").catch(() => []);
 const STATI = { attesa: "Aspetto il paziente", collegata: "In diretta", incerta: "Collegamento debole", chiuso: "Senza rete, riprovo", uscito: "Il paziente è uscito" };
 let fermo = null;   // il paziente sta ancora entrando: a che passaggio è, e da quando
@@ -91,19 +124,19 @@ setInterval(soccorri, 5000);
 function stato(s, perche) {
   if (s === "passo") { if (fermo?.p !== perche.p) fermo = { p: String(perche.p), d: String(perche.d), da: Date.now() }; viva = false; $("stato").textContent = "Sta entrando"; $("stato").className = "spia"; soccorri(); return; }
   if (s !== "dati") { fermo = null; soccorri(); }
-  if (s === "dati") { rete.manda({ t: "seduta", salva: !!chi?.consenso }); mostrami(); return; }
+  if (s === "dati") { rete.manda({ t: "seduta", salva: !!chi?.consenso }); if (!$("bRec").hidden) registra(!spento); mostrami(); return; }
   if (s === "rifiutato") { esci(); $("chiediChiave").hidden = locale; avvisa(perche || "Il servizio non ti ha fatto entrare. Controlla la chiave."); return; }
   if (s === "collegata" && !viva && !locale) archivio.metti("altro", { id: "chiave", valore: $("chiave").value.trim() }).then(() => ($("chiediChiave").hidden = true), () => {});   // ha funzionato: non la si chiede più
   viva = s === "collegata" || (viva && s === "incerta"); if (s === "collegata") { inizio ||= Date.now(); if (chi?.consenso) seduta ??= new Seduta(chi.id); }
   $("stato").textContent = STATI[s] || s; $("stato").className = "spia" + (s === "collegata" ? " viva" : s === "attesa" ? "" : " male");
   $("attesa").textContent = s === "attesa" ? "Il paziente non ha ancora aperto il link. Appena lo apre vedi qui a che punto è, e che cosa dirgli se si ferma." : s === "uscito" ? "Il paziente è uscito. Se riapre il link vi ricollegate." : ""; $("attesa").hidden = viva;
-  conta(); if (!viva) { foto = null; $("sola").hidden = true; scelta = null; }
+  conta(); if (!viva) { nastro?.ferma(); foto = null; $("sola").hidden = true; scelta = null; }
 }
 const PASSI = { appoggia: "Sta appoggiando il telefono. Aiutalo a voce, se serve.", passi: "Sta facendo tre passi indietro. Digli quando lo vedi tutto." };
 function arrivo(m) {
   if (m.t === "info") {
-    info = m; const fuori = m.fisio && !m.inEsercizio; chiamata = fuori && m.chiamata; if (fuori) { foto = null; scelta = null; esercizio = ""; inCorso(""); }
-    $("sola").textContent = PASSI[m.passo] || (m.video ? "" : "Il paziente mostra solo la figura"); $("sola").hidden = !$("sola").textContent;
+    info = m; const fuori = m.fisio && !m.inEsercizio; chiamata = fuori && m.chiamata; if (fuori) { nastro?.ferma(); $("pensa").hidden = true; foto = null; scelta = null; esercizio = ""; inCorso(""); }
+    comeRegistra(); $("sola").textContent = PASSI[m.passo] || (m.video ? "" : "Il paziente mostra solo la figura"); $("sola").hidden = !$("sola").textContent;
     $("attesa").textContent = fuori && !chiamata ? "Il paziente non mostra il video. Vi sentite comunque, e nell'esercizio vedi la sua figura." : ""; $("attesa").hidden = !$("attesa").textContent;
     $("ferma").hidden = fuori || !m.fisio; $("numeri").hidden = fuori; $("esercizi").hidden = !fuori && !!m.fisio; if (fuori) $("titoloEs").textContent = "Fai partire un esercizio";
   }
@@ -114,14 +147,15 @@ function arrivo(m) {
     if (m.ricevuto && m.ricevuto === chi.daDire?.id) { delete chi.daDire; tieni(); }
     if (registro) registro.arrivate(m);
     else {
-      registro = new Registro({ codice: chi.id, attive: m.attive, obiettivo: m.obiettivo || chi.obiettivo, tiene: m.tiene, microfono: mio?.getAudioTracks()[0], suCambio: conta, suEffetto: servita, abitudini: chi.abitudini || {} }); registro.messaggio = m.messaggio || null; if (m.tiene) consegna(); const r = registro, traccia = mio?.getAudioTracks()[0];
+      registro = new Registro({ codice: chi.id, attive: m.attive, obiettivo: m.obiettivo || chi.obiettivo, tiene: m.tiene, microfono: mio?.getAudioTracks()[0], suCambio: conta, suEffetto: servita, abitudini: chi.abitudini || {} }); registro.suCorrezione = c => nastro?.corretto(c); registro.messaggio = m.messaggio || null; if (m.tiene) consegna(); const r = registro, traccia = mio?.getAudioTracks()[0];
       if (traccia) ascolta(traccia, sentito).then(basta => { if (registro === r) orecchio = basta; else basta(); }, e => console.warn("ascolto", e));
     }
     conta();
   }
   if (m.t === "prova") giudicata(m);
-  if (m.t === "errori") registro?.errori(m.r);
-  if (m.t !== "p") return; registro?.dati(m); seduta?.dati(m); if (m.e && m.e !== esercizio) { esercizio = m.e; serie = []; $("nomeMisura").textContent = ESERCIZI[m.e]?.misura || "Angolo"; } if (info.fisio) $("titoloEs").textContent = nomeEsercizio({ id: m.e, lato: m.l }); inCorso(unLato.includes(m.e) ? m.e + ":" + m.l : m.e);
+  if (m.t === "imparato") { if (chi?.daGiudicare) { chi.daGiudicare = chi.daGiudicare.filter(x => !m.id.includes(x.id)); tieni(); } return; }
+  if (m.t === "errori") { ultimeRegole = m.r; registro?.errori(m.r); nastro?.errori(m.r); $("pensieri").replaceChildren(); pensato = 0; $("pensa").hidden = true; }
+  if (m.t !== "p") return; registro?.dati(m); seduta?.dati(m); nastro?.dati(m); pensa(m); if (m.e && m.e !== esercizio) { esercizio = m.e; serie = []; $("nomeMisura").textContent = ESERCIZI[m.e]?.misura || "Angolo"; } if (info.fisio) $("titoloEs").textContent = nomeEsercizio({ id: m.e, lato: m.l }); inCorso(unLato.includes(m.e) ? m.e + ":" + m.l : m.e);
   foto = { w: m.w, h: m.h, m: m.m, p: m.p && Array.from({ length: m.p.length / 3 }, (_, i) => [m.p[3 * i], m.p[3 * i + 1], m.p[3 * i + 2] / 100]) };
   const gradi = x => x === undefined ? "–" : x + "°", e = ESERCIZI[esercizio] || { misura: "Angolo", valore: x => x.principale }, v = e.valore(m.m), k = e.misura.toLowerCase(), t = performance.now();
   $("adesso").textContent = gradi(v); $("rip").textContent = m.r; $("ripNome").textContent = m.f === "Setup" ? "si sta posizionando" : m.r === 1 ? "ripetizione" : "ripetizioni"; $("ultima").textContent = gradi(m.u); $("busto").textContent = gradi(m.m.busto);
@@ -152,8 +186,18 @@ async function rivedi(chiude) {
 }
 /** Il messaggio personale resta qui finché l'app del paziente non conferma di averlo: se è già uscito, gli arriva alla prossima seduta. */
 function consegna() {
+  // i giudizi dati sui video: spariscono da qui solo quando l'app risponde di averli
+  if (chi?.daGiudicare?.length && registro?.tiene) { for (let i = 0; i < chi.daGiudicare.length; i += 20) rete?.manda({ t: "giudizi", l: chi.daGiudicare.slice(i, i + 20) }); }
   const d = chi?.daDire; if (!d) return false; let ok = true; for (let i = 0; ok && d.audio && i < d.audio.length; i += 12000) ok = !!rete?.manda({ t: "voce", id: "messaggio", d: d.audio.slice(i, i + 12000) });
   return ok && !!rete?.manda({ t: "correzioni", togli: [], aggiungi: [], messaggio: { id: d.id, testo: d.testo } });
+}
+/** Che cosa pensa l'app dell'ultima ripetizione, anche quando con il paziente sta zitta. Il «No» vale subito, solo per questo paziente. */
+let pensato = 0;
+function pensa(m) {
+  if (!registro || !m.n || m.n === pensato) return; pensato = m.n; const regole = registro.regole[m.e] || [], lato = registro.lato || "", l = (m.y || (m.z || []).map(error => ({ error }))).filter(x => regole.some(r => r.key === x.error)); $("pensa").hidden = false;
+  $("pensieri").replaceChildren(...(l.length ? l.slice(0, 2).map(x => {
+    const testo = regole.find(r => r.key === x.error).text, no = el("button", { type: "button", textContent: "No, andava bene", onclick: () => { const g = { esercizio: m.e, errore: x.error, lato, giudizio: "falso", angoli: m.g || {}, picco: Math.round(m.u || 0) }; if (!rete?.manda({ t: "giudizio", g })) return; registro?.negati.add([m.e, lato, x.error].join()); if (!nastro?.giudicato(m.n, x.error, "falso") && seduta) seduta.d.giudizi = [...(seduta.d.giudizi || []), { ...g, testo }]; no.replaceWith(el("small", { textContent: "Ho capito: con questo paziente sarò più prudente." })); } });
+    return el("div", {}, el("p", {}, `Ripetizione ${m.n}: «${testo}»`, ...(x.sure === undefined ? [] : [el("small", { textContent: x.sure >= .75 ? "È sicura" : x.sure >= .5 ? "Abbastanza sicura" : "Non è sicura" })])), no); }) : [el("p", { textContent: `Ripetizione ${m.n}: va bene.` })]));
 }
 let date = [];   // correzioni di questa seduta già riviste
 $("bRiv").onclick = () => rivedi(false);
@@ -243,11 +287,12 @@ $("bMic").onclick = () => { const t = mio.getAudioTracks()[0]; t.enabled = !t.en
 $("bCam").onclick = () => { const t = mio.getVideoTracks()[0]; t.enabled = !t.enabled; $("bCam").setAttribute("aria-pressed", t.enabled); $("bCam").textContent = t.enabled ? "Mi vede" : "Non mi vede"; $("io").hidden = !t.enabled; mostrami(); };
 function mostrami() { rete?.manda({ t: "fisio", video: !!mio?.getVideoTracks()[0]?.enabled }); }
 function esci() {
+  nastro?.chiudi(); nastro = limpida = ultimeRegole = null; spento = false; pensato = 0; $("pensa").hidden = true; $("bRec").classList.remove("vivo");
   orecchio?.(); orecchio = null; registro?.chiudi(); registro = seduta = null; date = []; prove = []; bottoni = {}; sala = ""; righe.clear(); attive = []; fermo = null; soccorri(); rete?.chiudi(); rete = null; viva = false; mio?.getTracks().forEach(t => t.stop()); mio = null; foto = scelta = punto = null; esercizio = "";
   $("sala").hidden = true; $("prima").hidden = false; $("entra").disabled = false; $("storia").replaceChildren(); $("sezStoria").hidden = $("numeri").hidden = $("ferma").hidden = $("riepilogo").hidden = $("bRiep").hidden = $("revisione").hidden = $("sola").hidden = true; inCorso("");
 }
 $("esci").onclick = async () => {
   if (registro && $("revisione").hidden && (registro.lista.length || registro.dubbi().length || seduta?.d.esercizi.length) && !await rivedi(true)) return;
-  await annota(); const p = chi; esci(); if (p) scheda(p); else casa();
+  const n = nastro; await annota(); const p = chi; esci(); await n?.finita; if (p) scheda(p); else casa();
 };
 addEventListener("pagehide", () => rete?.chiudi());

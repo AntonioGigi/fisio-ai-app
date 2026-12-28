@@ -52,6 +52,14 @@
   #elenco { display: grid; } #elenco button { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: none; border: 0; border-top: 1px solid var(--riga); border-radius: 0; padding: 16px 4px; text-align: left; font-size: 20px; } #elenco small { font-size: 16px; font-weight: 400; color: var(--tenue); } #elenco button:hover { background: var(--piano); }
   #delPaziente { display: grid; gap: 24px; } .lavoro { display: grid; gap: 12px; }
   #tempo { display: grid; gap: 12px; } #tempo button { justify-self: start; } #tempo th { font-size: 16px; } .prova { display: grid; gap: 10px; border-top: 1px solid var(--riga); padding: 14px 0; } .prova p { margin: 0; }
+  #bRec.vivo { background: var(--errore); color: var(--inchiostro); border-color: var(--errore); }
+  .video { margin: 12px 0; padding: 0; list-style: none; } .video li { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--riga); } .video small { display: block; color: var(--tenue); font-size: 15px; }
+  #pensa { display: grid; gap: 8px; } #pensieri { display: grid; gap: 10px; } #pensieri p { margin: 0 0 6px; } #pensieri small { display: block; color: var(--tenue); font-size: 15px; }
+  #cinema { position: fixed; inset: 0; z-index: 9; overflow: auto; background: var(--fondo); display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) 400px; }
+  #cinema header { grid-column: 1 / -1; } #cinema h1 { font-size: 24px; } #cinema .schermo { position: relative; display: grid; place-items: center; background: #000; min-height: 0; overflow: hidden; } #cinema video, #cinema canvas { grid-area: 1 / 1; max-width: 100%; max-height: 100%; aspect-ratio: var(--forma, 4/3); width: 100%; height: 100%; object-fit: contain; } #cinema canvas { position: relative; z-index: 1; pointer-events: none; }
+  #cinema .sotto { overflow: auto; padding: 18px 20px; display: grid; gap: 20px; align-content: start; border-left: 1px solid var(--riga); } .strisce { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; } .strisce button { border-radius: 14px; padding: 8px 6px; display: grid; } .strisce small { font-weight: 500; font-size: 15px; color: var(--tenue); } .strisce .ora { background: #1d4238; }
+  .cartella { display: grid; gap: 14px; } .cartella p { margin: 0; } .cartella label { display: grid; gap: 6px; } .domanda { display: grid; gap: 10px; border-top: 1px solid var(--riga); padding-top: 14px; } .numeri { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--riga); padding-top: 14px; } .numeri small { display: block; color: var(--tenue); font-size: 15px; } .numeri b { font-size: 21px; }
+  @media (max-width: 860px) { #cinema { grid-template-columns: 1fr; grid-template-rows: auto 50vh auto; } #cinema .sotto { border-left: 0; } }
   form { display: grid; gap: 12px; } #invito { margin-bottom: 12px; } #sicuro { margin-top: 12px; display: grid; gap: 12px; } details > :not(summary) { margin-top: 8px; }
   #storico article { border-top: 1px solid var(--riga); padding: 12px 0; display: grid; gap: 2px; } #storico h3 { margin: 0; font-size: 17px; }
   #grafico { width: 100%; height: 84px; display: block; }
@@ -79,10 +87,11 @@
     <button id="entra" class="primo">Entra nella seduta</button>
     <div><h2 id="titoloInvito"></h2><p id="invito"></p><div class="riga"><button id="copia">Copia il link</button><button id="copiaMessaggio">Copia il messaggio pronto</button></div></div>
     <div id="delPaziente">
-      <label class="spunta"><input id="consenso" type="checkbox"><span>Ha firmato il consenso a salvare storico e correzioni</span></label><p id="senza" class="tenue">Senza consenso la seduta si fa lo stesso, ma non resta niente.</p>
+      <label class="spunta"><input id="consenso" type="checkbox"><span>Ha firmato il consenso a salvare storico e correzioni</span></label><label class="spunta"><input id="consensoVideo" type="checkbox"><span>Ha firmato il consenso a registrare il video degli esercizi</span></label><p class="tenue">Per ora solo per le prove con te stesso: il testo da far firmare non è ancora pronto. Si registrano la sua fotocamera e la tua voce, mai la sua. Usa le cuffie: senza, il tuo microfono può prendere anche la sua voce.</p><div id="senzaVideo" class="avviso" role="status" hidden></div><p id="senza" class="tenue">Senza consenso la seduta si fa lo stesso, ma non resta niente.</p>
       <div id="lavoro"><h2>La cosa su cui lavorare</h2><p id="obiettivo"></p></div>
       <div id="frasi" hidden></div><div id="somiglianza" hidden></div>
       <div id="suoTempo" hidden></div>
+      <div id="video" hidden></div><div id="imparato" hidden></div>
       <div><h2>Storico</h2><div id="storico"></div></div>
       <details><summary>Altro</summary><div class="riga"><button id="cambiaInvito">Cambia link</button><button id="rimuovi">Rimuovi il paziente</button></div>
         <div id="sicuro" hidden><p id="sicuroTesto"></p><div class="riga"><button id="si"></button><button id="no">No</button></div></div></details>
@@ -93,13 +102,14 @@
 
 <div id="sala" hidden>
   <header><span id="stato" class="spia" role="status"></span><span id="conChi"></span><span id="durata" class="tenue"></span>
-    <div class="riga"><button id="bRiep" hidden>Com'è andata a casa</button><button id="bRiv" hidden></button><button id="bMic" aria-pressed="true">Microfono acceso</button><button id="bCam" aria-pressed="true">Mi vede</button><button id="esci">Chiudi la seduta</button></div></header>
+    <div class="riga"><button id="bRiep" hidden>Com'è andata a casa</button><button id="bRiv" hidden></button><button id="bRec" aria-pressed="false" hidden></button><button id="bMic" aria-pressed="true">Microfono acceso</button><button id="bCam" aria-pressed="true">Mi vede</button><button id="esci">Chiudi la seduta</button></div></header>
   <div id="quadro"><canvas id="tela" aria-label="Lo schermo del paziente. Tocca una parte del corpo per accenderla, trascina per aggiungere una freccia."></canvas>
     <p id="sola" hidden></p><p id="attesa"></p><section id="soccorso" hidden aria-live="polite"><div><p id="socTempo"></p><h2 id="socDove"></h2><p class="tenue">Chiamalo al telefono e digli:</p><p id="socDigli"></p></div><div><p class="tenue">Quello che ha davanti</p><div id="socSchermo" aria-hidden="true"></div></div></section><section id="riepilogo" aria-labelledby="rT" hidden></section><section id="revisione" aria-labelledby="revT" hidden></section><video id="io" playsinline autoplay muted hidden></video></div>
   <aside>
     <section><h2 id="titoloEs">Fai partire un esercizio</h2><div id="esercizi"></div><button id="ferma" hidden>Ferma l'esercizio</button></section>
     <section id="numeri" hidden><p><span id="rip" class="numero">0</span> <span id="ripNome"></span></p><p><span id="nomeMisura"></span> <b id="adesso">–</b>, ultima fino a <b id="ultima">–</b></p>
       <details><summary>Tutte le misure</summary><canvas id="grafico" aria-hidden="true"></canvas><table><thead><tr><th></th><th>Sinistra</th><th>Destra</th></tr></thead><tbody id="lati"></tbody></table><table><tbody><tr><td>Busto inclinato</td><td id="busto">–</td></tr></tbody></table></details></section>
+    <section id="pensa" hidden aria-live="polite"><h2>Che cosa pensa l'app</h2><div id="pensieri"></div><p class="tenue">Lo vedi solo tu.</p></section>
     <section id="sezStoria" hidden><h2>Le tue correzioni</h2><ul id="storia"></ul><p id="salvo" class="tenue"></p></section>
   </aside>
 </div>

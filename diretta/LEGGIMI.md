@@ -25,6 +25,17 @@ Se il paziente cambia dispositivo l'indirizzo resta valido; lo storico è del fi
 `ascolto.js` usa lo stesso Vosk dei comandi, sul computer del fisioterapista, con un elenco chiuso di parole: non trascrive la conversazione. Sulle 65 frasi di correzione registrate con la voce di Matteo ne lega 59 all'errore giusto, 4 non le capisce e 2 valgono per due errori; su 6 frasi neutre nessun falso.
 L'elenco è stato messo a punto sulle stesse frasi: nel parlato vero andrà peggio, da misurare.
 
+## Video degli esercizi (`video.js`)
+
+- Si registra solo con la spunta "Ha firmato il consenso a registrare il video degli esercizi", spenta di partenza e possibile solo se c'è già quella di storico e correzioni. **Con pazienti veri resta spenta finché informativa e consenso non sono definitivi.**
+- Entrano nel video la fotocamera del paziente (senza figure sopra) e il microfono del fisioterapista. La voce del paziente non viene mai registrata; servono le cuffie, altrimenti può entrare dal microfono del fisioterapista.
+- La fotocamera pulita viaggia su una seconda traccia video, vuota finché non si registra. Esce solo durante gli esercizi e solo se il paziente mostra il video; il paziente vede "Ti sta registrando". Con un ospite, o con l'app non ancora impostata, non si registra.
+- Resta tutto nel browser del fisioterapista: `filmati` (dati della registrazione, uno per esercizio) e `pezzi` (video e punti del corpo), cifrati. Non entrano in Esporta. "Scarica" crea un file **non** cifrato, con avviso.
+- Dopo `GIORNI` (30, confermati da Matteo il 27/12) si cancellano video e punti; restano ripetizioni, angoli ed errori. La scadenza si controlla quando si apre la pagina: va aperta almeno una volta a settimana.
+- Rivedendo una ripetizione si può dire "Aveva ragione" (`confermato`), "No, andava bene" (`falso`) o indicare un errore non visto (`mancato`). I giudizi aspettano in `paziente.daGiudicare`, partono al collegamento dopo (`giudizi`) e si tolgono solo quando l'app risponde (`imparato`).
+- In diretta il riquadro "Che cosa pensa l'app" mostra solo al fisioterapista gli errori dell'ultima ripetizione, anche quelli taciuti (`Host.Live().think`; se manca si usa `repErrors`). Il suo "No" parte subito.
+- Non provato: due dispositivi veri, iPhone e Safari, sedute lunghe, spazio del disco esaurito.
+
 ## Privacy
 - Al fisioterapista arriva sempre una tela disegnata: a video spento le immagini non escono dal dispositivo.
 - Video, voce e dati sono cifrati da WebRTC. Nessuna registrazione. Il codice sta dopo il `#`, quindi non arriva al sito.

@@ -37,3 +37,5 @@
 #diretta.d-solo:has(.d-mio:not([hidden])) .d-sala { background: none; z-index: 4; pointer-events: none; }
 #diretta.d-fuori .d-faccia { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-fit: contain; background: #030d0b; }
 #diretta.d-fuori .d-barra { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); width: 190px; }
+/* si vede per tutto il tempo in cui il fisioterapista può registrare */
+#diretta .d-registra { display: flex; align-items: center; gap: 9px; padding: 9px 14px; border-radius: 14px; background: #ff4a45; color: #06140f; font-weight: 600; line-height: 1.25; } .d-registra::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #06140f; }

@@ -4,7 +4,7 @@ import { dotnet } from "./_framework/dotnet.js";
 
 // dentro l'app Android la pagina è la stessa: la finestra che la ospita (FisioContenitore) presta le funzioni del telefono
 const APP = window.FisioApp ?? null;
-const VERSION = (APP ? "app" : "web") + " 0.30.3";
+const VERSION = (APP ? "app" : "web") + " 0.31";
 // l'indirizzo di prova di prima porta al link unico, con lo stesso codice
 if (location.hostname.endsWith(".workers.dev")) location.replace("https://antoniogigi.github.io/fisio-ai-app/" + location.hash.replace("#diretta=", "#paziente=").replace(/^#paziente=(\w+)&ospite$/, "#diretta=$1&ospite"));
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
@@ -413,7 +413,7 @@ function onFrame() {
         const res = landmarker.detectForVideo(toDetect(w, h), taken), ms = performance.now() - taken, seg = res.segmentationMasks?.[0];
         const pts = flat(res.landmarks?.[0]?.map(q => [q.x, q.y, q.visibility ?? 0.9]), w, h);
         H.Frame(rgba, w, h, pts, solid(res.worldLandmarks?.[0]?.map(q => [q.x, q.y, q.z])), 0.75, ms, age(), true); stat.pose += ms; stat.nf++;
-        diretta?.immagine(work, w, h, pts);
+        diretta?.immagine(work, w, h, pts, performance.now() - taken);
         // mentre ci si prepara il contorno della persona dà al corpo a puntini la sua corporatura (una volta ogni 4 immagini basta)
         if (seg && maskTurn++ % 4 === 0 && H.WantsOutline()) {
           const a = seg.getAsFloat32Array(), sw = seg.width, sh = seg.height, st = Math.max(1, Math.round(Math.max(sw, sh) / 320)), mw = Math.floor(sw / st), mh = Math.floor(sh / st), m = new Uint8Array(mw * mh);
@@ -440,7 +440,7 @@ function answered(e) {
   answered.bad = 0; if (!wantCamera) return;
   const pts = flat(m.points, q.w, q.h);
   H.Frame(q.rgba, q.w, q.h, pts, solid(m.world), 0.75, m.ms, (performance.now() - q.taken) / 1000, false); stat.pose += m.ms; stat.nf++;
-  diretta?.immagine(work, q.w, q.h, pts);
+  diretta?.immagine(work, q.w, q.h, pts, performance.now() - q.taken);
   if (m.mask) H.Outline(m.mask.d, m.mask.w, m.mask.h, q.w, q.h);
 }
 answered.bad = 0;

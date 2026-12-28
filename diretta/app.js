@@ -49,7 +49,7 @@ export async function apri({ codice, H, ospite, camera, parla, versione, scelta,
   vesti();
   const el = Object.assign(document.createElement("div"), { id: "diretta" });
   el.innerHTML = `<div class="d-sala" hidden><p></p><button class="d-si d-finito" hidden>Ho finito</button></div><canvas class="d-segno" aria-hidden="true"></canvas><video class="d-mio" playsinline autoplay muted hidden></video>
-    <div class="d-barra" hidden><video class="d-faccia" playsinline autoplay muted hidden></video><p class="d-stato" role="status"></p><button class="d-altro" aria-expanded="false">Altro</button><button class="d-video"></button><button class="d-voce"></button><button class="d-esci">Esci dalla seduta</button></div>
+    <div class="d-barra" hidden><video class="d-faccia" playsinline autoplay muted hidden></video><p class="d-stato" role="status"></p><p class="d-registra" role="status" hidden>Ti sta registrando</p><button class="d-altro" aria-expanded="false">Altro</button><button class="d-video"></button><button class="d-voce"></button><button class="d-esci">Esci dalla seduta</button></div>
     <div class="d-guida"></div><audio autoplay></audio>`;
   document.body.append(el); H.Deaf(true);
   const $ = s => el.querySelector(s), guida = new Guida($(".d-guida"), parla), via = () => { H.Deaf(false); el.remove(); if (ospite) location.reload(); else H.Unfollow(); suFine(); return null; };
@@ -70,7 +70,7 @@ export async function apri({ codice, H, ospite, camera, parla, versione, scelta,
     $(".d-stato").textContent = STATI[s.stato] || ""; $(".d-stato").dataset.viva = s.stato === "collegata";
     $(".d-video").textContent = s.mostraVideo ? "Nascondi il video" : "Mostra il video";
     $(".d-voce").textContent = s.microfono ? "Spegni il microfono" : "Accendi il microfono"; $(".d-voce").hidden = !mic;
-    $(".d-barra").hidden = s.stato === "uscito"; $(".d-finito").hidden = s.stato !== "uscito"; $(".d-faccia").hidden = s.stato !== "collegata" || !s.fisioVideo; el.classList.toggle("d-solo", s.stato !== "collegata");
+    $(".d-barra").hidden = s.stato === "uscito"; $(".d-finito").hidden = s.stato !== "uscito"; $(".d-registra").hidden = !(s.registra && seduta?.inEsercizio !== false && s.stato === "collegata" && s.mostraVideo); $(".d-faccia").hidden = s.stato !== "collegata" || !s.fisioVideo; el.classList.toggle("d-solo", s.stato !== "collegata");
     $(".d-sala p").textContent = s.stato === "collegata" ? (s.fisioVideo ? "" : "Il fisioterapista ti sente. Il suo video è spento.") : s.stato === "attesa" ? "Resta qui. Il fisioterapista sta arrivando." : STATI[s.stato] || "";
     if (s.punto !== punto) { punto = s.punto; if (punto) punto.via = performance.now(); }
     const chiave = s.indicazione ? s.indicazione.parte : null; if (chiave === accesa) return; accesa = chiave; H.Mark(chiave ? PARTI[chiave].segmento : -1, "");
@@ -89,6 +89,7 @@ export async function apri({ codice, H, ospite, camera, parla, versione, scelta,
     if (H.Where() === "Live" !== live) { live = !live; el.classList.toggle("d-fuori", !live); $(".d-sala").hidden = live; seduta.dove(live); }
     // la fotocamera della chiamata: ci si vede già mentre si aspetta, così si capisce se si è inquadrati
     const v = seduta.s.mostraVideo; if (v !== vuole) { vuole = v; camera(v).then(c => { if (vuole === v) cam = c; }, e => { console.warn("fotocamera", e); H.Notice("Il fisioterapista ti sente, ma non ti vede: la fotocamera non si apre."); }); }
+    seduta.fotocamera(cam?.srcObject?.getVideoTracks()[0]);
     const mio = $(".d-mio"); if (mio.srcObject !== (cam?.srcObject || null)) mio.srcObject = cam?.srcObject || null; mio.hidden = !cam || live;
   }, 250);
   const immagini = setInterval(() => { if (cam && !live && cam.readyState >= 2) seduta?.chiamata(cam, cam.videoWidth, cam.videoHeight); }, 50);
@@ -107,12 +108,12 @@ export async function apri({ codice, H, ospite, camera, parla, versione, scelta,
     segna.sporco = true; g.clearRect(0, 0, W, H2); const e = seduta.puntiSchermo; if (i && e) disegnaIndicazione(g, e.map(q => [q[0] * W, q[1] * H2, q[2]]), i, ora / 1000); if (p) disegnaPunto(g, p.x * W, p.y * H2, Math.max(W, H2), (ora - p.via) / 1000);
   }
   return {
-    /** Chiamata da main.js dopo ogni immagine analizzata. punti: 17 x (x, y, sicurezza) in fila, vuoto se non si vede nessuno. */
-    immagine(img, w, h, punti) {
+    /** Chiamata da main.js dopo ogni immagine analizzata. punti: 17 x (x, y, sicurezza) in fila, vuoto se non si vede nessuno. ritardo: da quanti millisecondi è stata presa quell'immagine. */
+    immagine(img, w, h, punti, ritardo = 0) {
       if (!seduta) return; const t = H.Live(), v = t ? JSON.parse(t) : null, m = H.OnScreen(); if (!v) return;
       if (v.exercise + v.side !== seduta.quale) { seduta.quale = v.exercise + v.side; seduta.errori(JSON.parse(H.Rules())); }
       const su = m.length && punti.length ? Array.from({ length: 17 }, (_, i) => { const x = punti[3 * i], y = punti[3 * i + 1], d = m[6] * x + m[7] * y + m[8]; return [(m[0] * x + m[1] * y + m[2]) / d, (m[3] * x + m[4] * y + m[5]) / d, punti[3 * i + 2]]; }) : null;
-      seduta.daFisio(su, { misure: misureDaFisio(v), ripetizioni: v.reps, esercizio: v.exercise, lato: v.side, fase: v.stage, errori: v.errors, tentativi: v.tries, erroriUltima: v.repErrors, picco: v.peak, angoli: v.angles });
+      seduta.daFisio(su, { misure: misureDaFisio(v), ripetizioni: v.reps, esercizio: v.exercise, lato: v.side, fase: v.stage, errori: v.errors, tentativi: v.tries, erroriUltima: v.repErrors, picco: v.peak, angoli: v.angles, dubbi: v.think, ritardo: Math.round(ritardo), camera: punti.length ? Array.from({ length: 51 }, (_, i) => Math.round(i % 3 === 0 ? punti[i] / w * 1000 : i % 3 === 1 ? punti[i] / h * 1000 : punti[i] * 100)) : undefined });
     },
     /** Chiamata da main.js subito dopo aver disegnato lo schermo dell'app: è quello che vede anche il fisioterapista. */
     schermo(tela) { if (!seduta) return; if (H.Where() === "Live") seduta.schermo(tela); segna(tela); },
