@@ -4,7 +4,7 @@ import { dotnet } from "./_framework/dotnet.js";
 
 // dentro l'app Android la pagina è la stessa: la finestra che la ospita (FisioContenitore) presta le funzioni del telefono
 const APP = window.FisioApp ?? null;
-const VERSION = (APP ? "app" : "web") + " 0.31.2";
+const VERSION = (APP ? "app" : "web") + " 0.31.3";
 // l'indirizzo di prova di prima porta al link unico, con lo stesso codice
 if (location.hostname.endsWith(".workers.dev")) location.replace("https://antoniogigi.github.io/fisio-ai-app/" + location.hash.replace("#diretta=", "#paziente=").replace(/^#paziente=(\w+)&ospite$/, "#diretta=$1&ospite"));
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
@@ -42,20 +42,28 @@ function speak(text, clip, live) {
   // a esercizio finito l'app non parla più
   if (!live) return;
   hush(); clip = clip.replace(".ogg", ".mp3");
-  if (clips.has(clip)) { player.src = clips.get(clip); player.play().catch(() => tts(text)); return; }
-  tts(text);
+  if (clips.has(clip)) play(clips.get(clip), `voce/${clip}`); else tts(text);
+}
+/**
+ * Una voce sola alla volta. Quando una frase ne interrompe un'altra, il browser segnala la prima come "non riuscita": non va letta dalla voce del dispositivo,
+ * altrimenti si sente sopra quella nuova. Se una registrazione non parte davvero si riprova una volta dal sito, poi si tace: la frase resta scritta sullo schermo.
+ */
+let turn = 0;
+function play(src, again) {
+  const mine = ++turn; player.src = src;
+  player.play().catch(e => { if (mine === turn && e.name !== "AbortError" && e.name !== "NotAllowedError" && again) play(again); });
 }
 /** La voce del fisioterapista, registrata in diretta e salvata su questo dispositivo. */
 let clipUrl = "";
 function speakClip(text, wav, live) {
   if (!live) return;
   hush(); URL.revokeObjectURL(clipUrl); clipUrl = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
-  player.src = clipUrl; player.play().catch(() => tts(text));
+  play(clipUrl);
 }
 /** Volume e velocità scelti dal paziente: valgono per le frasi registrate e per la voce del dispositivo. */
 let loud = 1, pace = 1;
 function tuneVoice(volume, rate) { loud = volume; pace = rate; player.volume = volume; player.defaultPlaybackRate = player.playbackRate = rate; player.preservesPitch = true; }
-function hush() { player.pause(); APP?.hush(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+function hush() { turn++; player.pause(); APP?.hush(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 function tts(text) {
   if (APP) { APP.speak(text, pace, loud); return; }
   if (!("speechSynthesis" in window)) return;
