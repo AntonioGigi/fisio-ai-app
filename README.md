@@ -6,6 +6,6 @@ La posa viene stimata sul dispositivo con MediaPipe e le immagini non escono dal
 
 iPhone: apri il link con Safari, poi Condividi > Aggiungi alla schermata Home.
 
-Voce sintetica Kokoro (Apache 2.0). Il codice sorgente è in un archivio privato.
+Le frasi dell'app sono registrate; la voce del dispositivo legge solo i testi senza registrazione. Il codice sorgente è in un archivio privato.
 
-Versione 0.18. Versioni precedenti nella cronologia: 0.17 al commit e1c264e, 0.14 al commit c006931 (cartella demo), 0.13.3 al commit bb7e523, 0.16 con la voce di Antonio al commit cfbb8b3.
+Versione 0.31.3. Per tornare indietro: 0.31.1 al commit ffc5354, 0.30.3 al commit a160c78. Le altre versioni sono nella cronologia.
