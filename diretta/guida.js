@@ -20,7 +20,7 @@ const schermate = d => ({
   casa: { titolo: "Ciao! Che cosa facciamo?", testo: "", si: "Seduta con il fisioterapista" },
   codice: { titolo: "Incolla qui il tuo link.", testo: "È quello che ti ha mandato il fisioterapista.", si: "Continua" },
   ciao: { titolo: "Ciao! Il tuo fisioterapista ti aspetta qui.", testo: "Vi vedete e vi parlate. Ti guida lui.", si: "Comincia" },
-  consenti: { n: 1, titolo: "Ora tocca «Consenti».", testo: "Serve per farti vedere e sentire. Non si registra niente.", si: "Va bene", disegno: "consenti" },
+  consenti: { n: 1, titolo: "Ora tocca «Consenti».", testo: "Serve per farti vedere e sentire.", si: "Va bene", disegno: "consenti" },
   bloccata: { n: 1, titolo: "La fotocamera è bloccata.", testo: SBLOCCA[d], si: "Riprova" },
   appoggia: { n: 2, titolo: d === "computer" ? "Gira lo schermo verso di te." : "Appoggia il telefono in piedi.", testo: d === "computer" ? "Lascia il computer sul tavolo." : "Su un tavolo, contro qualcosa che non scivola.", si: "Fatto", disegno: d === "computer" ? "computer" : "telefono" },
   passi: { n: 3, titolo: "Fai tre passi indietro.", testo: "Il fisioterapista ti dirà se va bene.", si: "Ho capito", disegno: "passi" },

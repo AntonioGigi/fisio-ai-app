@@ -4,7 +4,7 @@ import { dotnet } from "./_framework/dotnet.js";
 
 // dentro l'app Android la pagina è la stessa: la finestra che la ospita (FisioContenitore) presta le funzioni del telefono
 const APP = window.FisioApp ?? null;
-const VERSION = (APP ? "app" : "web") + " 0.31.1";
+const VERSION = (APP ? "app" : "web") + " 0.31.2";
 // l'indirizzo di prova di prima porta al link unico, con lo stesso codice
 if (location.hostname.endsWith(".workers.dev")) location.replace("https://antoniogigi.github.io/fisio-ai-app/" + location.hash.replace("#diretta=", "#paziente=").replace(/^#paziente=(\w+)&ospite$/, "#diretta=$1&ospite"));
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
