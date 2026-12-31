@@ -1,10 +1,11 @@
 // Fisio nel browser: avvia il codice di Fisio (C# compilato in WebAssembly), gli dà schermo, tocchi, fotocamera, voce e memoria.
 // Il riconoscimento del corpo lo fa MediaPipe sul telefono; a Fisio arrivano gli stessi 17 punti che gli darebbe YOLO.
 import { dotnet } from "./_framework/dotnet.js";
+import { Area, chiama, leggiCodice, persona, ricordo, salva } from "./area/dati.js";
 
 // dentro l'app Android la pagina è la stessa: la finestra che la ospita (FisioContenitore) presta le funzioni del telefono
 const APP = window.FisioApp ?? null;
-const VERSION = (APP ? "app" : "web") + " 0.31.3";
+const VERSION = (APP ? "app" : "web") + " 0.32";
 // l'indirizzo di prova di prima porta al link unico, con lo stesso codice
 if (location.hostname.endsWith(".workers.dev")) location.replace("https://antoniogigi.github.io/fisio-ai-app/" + location.hash.replace("#diretta=", "#paziente=").replace(/^#paziente=(\w+)&ospite$/, "#diretta=$1&ospite"));
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
@@ -164,6 +165,14 @@ async function loadModel() {
 // il processo a parte non va: si continua nella pagina, senza fermare la seduta
 function dropHelper(why) { console.warn("riconoscimento a parte", why); helper?.terminate(); helper = null; asked = null; loadingModel = loadHere(); loadingModel.catch(e => { loadingModel = null; console.warn("modello", e); }); }
 
+// ------------------------------------------------------------------ link creato in PhysioMind (#area=…): il programma si chiede mentre l'app si apre
+let primo = null;
+function prendiArea() {
+  const c = leggiCodice(); if (c && c !== ricordo().codice) salva({ ...ricordo(), codice: c });
+  return ricordo().codice ? chiama("get_patient_app") : null;
+}
+primo = prendiArea(); primo?.catch(() => {});
+
 // ------------------------------------------------------------------ avvio di .NET
 bootText("Apro Fisio...");
 // i file del riconoscimento si scaricano appena finiti quelli dell'app (insieme si rallentano a vicenda) e si accendono dopo la prima schermata
@@ -183,7 +192,7 @@ setModuleImports("fisio", {
   shareFile: (name, content) => shareFile(name, content),
   pickFile: () => $("file").click(),
   canRemind: () => !!APP, remind: (on, hour, minute) => { APP?.remind(on, hour, minute); tellWeek(); }, openSettings: () => APP?.settings(),
-  openLive: () => seduta(),
+  openLive: () => seduta(), openArea: () => apriArea(),
   tick: () => { try { navigator.vibrate?.(8); } catch {} },
 });
 const exp = await getAssemblyExports(getConfig().mainAssemblyName);
@@ -195,25 +204,33 @@ await runMain();
 const leggiLink = () => { const m = location.hash.match(/^#(?:paziente|diretta)=([A-HJ-NP-Z2-9]{10})(&ospite)?$/); return m && { codice: m[1], ospite: !!m[2] }; };
 const link = leggiLink(); let ospite = !!link?.ospite;
 const FILES = "fisio_files_014";
+// la prima volta si aspetta il programma, così si parte già con i dati della persona giusta; dopo no, perché l'ultimo è già qui
+if (!ospite && leggiCodice() && primo) await Promise.race([primo.then(p => { if (p?.status === "open") persona(p.ref); }, () => {}), new Promise(r => setTimeout(r, 6000))]);
 let stored = {};
 if (!ospite) try { stored = JSON.parse(localStorage.getItem(FILES) || "{}"); } catch {}
 for (const [rel, b64] of Object.entries(stored)) { try { H.PutFile(rel, b64); } catch (e) { console.warn("file", rel, e); } }
+let cambiata = false;   // sono arrivati i dati di un'altra persona: si riparte senza salvare sopra i suoi
 /** Al promemoria dell'app Android bastano le date delle sedute fatte: così tace quando non serve. */
 function tellWeek() { if (APP && !ospite) try { const [days, done] = H.Week().split("|"); APP.progress(+days, done); } catch (e) { console.warn("promemoria", e); } }
 function persist() {
-  if (ospite) return;
+  if (ospite || cambiata) return;
   let changed;
   try { changed = H.ChangedFiles(); } catch { return; }
   if (!changed) return;
   const parts = changed.split("\n");
   for (let i = 0; i + 1 < parts.length; i += 2) { if (parts[i + 1]) stored[parts[i]] = parts[i + 1]; else delete stored[parts[i]]; }
-  try { localStorage.setItem(FILES, JSON.stringify(stored)); tellWeek(); } catch (e) { console.warn("memoria piena", e); }
+  try { localStorage.setItem(FILES, JSON.stringify(stored)); tellWeek(); area?.invia(); } catch (e) { console.warn("memoria piena", e); }
 }
+let area = null;
+const CODICE = "fisio_paziente";   // il codice della seduta in diretta
+const codice = () => { try { return localStorage.getItem(CODICE); } catch { return null; } };
+function ricorda(c) { try { localStorage.setItem(CODICE, c); } catch {} H.LiveReady(true); }
 setInterval(persist, 2000);
 document.addEventListener("visibilitychange", () => { if (document.hidden) { persist(); stopCameraTracks(); } else if (wantCamera) startCamera(camFront); else if (callCam) cameraForCall(true).catch(() => {}); });
 
 const dots = /iPhone|Android/.test(navigator.userAgent) ? 7000 : 9000;
 H.Start(VERSION, dots, desktop);
+if (!ospite && ricordo().codice) await collegaArea(primo);
 // la scheda grafica disegna direttamente sullo schermo (come su Android); altrimenti si copia l'immagine
 let gpu = false;
 try {
@@ -230,9 +247,7 @@ loadVoice().catch(() => {});
 
 // ------------------------------------------------------------------ un solo link: l'app, gli esercizi del paziente e la seduta in diretta
 // #paziente=CODICE è il link fisso del paziente, #diretta=CODICE&ospite quello per far provare. Il codice resta su questo dispositivo, così la diretta si apre anche dalla prima schermata.
-const CODICE = "fisio_paziente"; let diretta = null, occupata = false;
-const codice = () => { try { return localStorage.getItem(CODICE); } catch { return null; } };
-function ricorda(c) { try { localStorage.setItem(CODICE, c); } catch {} H.LiveReady(true); }
+let diretta = null, occupata = false;
 // nell'app installata il link può essersi aperto nel browser: lì il pulsante c'è sempre, e chiede di incollarlo
 H.LiveReady(!ospite && (!!codice() || matchMedia("(display-mode: standalone)").matches || !!window.FisioApp));
 /** Apre la seduta. scelta: come entra, se l'ha già detto. */
@@ -252,9 +267,25 @@ async function entra(l) {
 }
 let moduli = null; import("./diretta/app.js").then(m => (moduli = m), () => {});
 /** Tasto Indietro: prima chiude ciò che ha aperto la diretta, poi torna indietro nell'app. Falso se si è già alla prima schermata. */
-window.fisioBack = () => (!!document.getElementById("diretta") && !!moduli?.indietro()) || H.Back();
-addEventListener("hashchange", () => entra(leggiLink()));   // link toccato con l'app già aperta, o passato dall'app Android
+window.fisioBack = () => (!!document.getElementById("diretta") && !!moduli?.indietro()) || chiudiArea() || H.Back();
+function chiudiArea() { const b = document.querySelector("#area .a-indietro"); b?.click(); return !!b; }
+addEventListener("hashchange", () => { if (leggiCodice()) { prendiArea()?.catch(() => {}); persist(); cambiata = true; location.reload(); return; } entra(leggiLink()); });   // link toccato con l'app già aperta, o passato dall'app Android
 entra(link);
+
+// ------------------------------------------------------------------ l'area del paziente, gestita da PhysioMind (vedi area/)
+/** Aspetta il primo programma al massimo qualche secondo: senza rete si parte con l'ultimo. */
+async function collegaArea(risposta) {
+  area ??= new Area({ H, ricorda, suPersona: () => { cambiata = true; location.reload(); } }); area.segna();
+  await Promise.race([area.aggiorna(risposta).then(() => area.invia()), new Promise(r => setTimeout(r, leggiCodice() ? 3000 : 1200))]);
+}
+async function apriArea() {
+  if (occupata) return;
+  try { (await import("./area/area.js")).apri({ area, app: APP, condividi: shareFile, inizia: () => { if (!H.Press("start")) H.Notice("Tocca «Inizia» quando sei pronto."); } }); } catch (e) { console.warn("area", e); H.Notice("Non riesco ad aprire la tua area. Controlla internet e riprova."); }
+}
+addEventListener("online", () => { area?.invia(); if (area && !area.dati) area.aggiorna(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && area && Date.now() - area.quando > 60000) area.aggiorna().then(() => area.invia()); });
+// lo studio vede quanto tempo il paziente usa l'app, come faceva con la pagina di prima
+setInterval(() => { if (area?.aperto && !document.hidden) chiama("portal_track", { p_kind: "time", p_item: null, p_seconds: 30 }).catch(() => {}); }, 30000);
 
 // ------------------------------------------------------------------ disegno
 const probe = document.createElement("div");
@@ -324,7 +355,7 @@ if (!APP) window.addEventListener("popstate", () => { fisioBack(); history.pushS
 // file di programma scelto dal paziente
 $("file").addEventListener("change", async e => { const f = e.target.files?.[0]; H.Picked(f ? await f.text() : ""); e.target.value = ""; });
 async function shareFile(name, content) {
-  const type = name.endsWith(".html") ? "text/html" : name.endsWith(".csv") ? "text/csv" : "application/json";
+  const type = name.endsWith(".ics") ? "text/calendar" : name.endsWith(".html") ? "text/html" : name.endsWith(".csv") ? "text/csv" : "application/json";
   if (APP) { APP.share(name, type, content); return; }
   const file = new File([content], name, { type });
   try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e.name === "AbortError") return; }

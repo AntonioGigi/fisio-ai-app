@@ -15,7 +15,10 @@ const el = (n, dati = {}, ...dentro) => { const x = Object.assign(document.creat
 const avvisa = t => { $("avviso").textContent = t || ""; $("avviso").hidden = !t; };
 
 // ------------------------------------------------------------------ pazienti
-let chi = null, codice = "";   // chi: il paziente aperto, null per una prova
+let chi = null, codice = "", pass = null;   // pass: il biglietto di PhysioMind, { stanza, biglietto, paziente, prima }; sta solo in memoria. paziente: da salvare quando il servizio accetta il biglietto
+// chi: il paziente aperto, null per una prova
+const daPhysio = () => !!chi?.physio;   // il link di questo paziente si crea e si cambia in PhysioMind
+const conBiglietto = () => pass?.stanza === codice ? pass.biglietto : undefined;
 const indirizzo = () => new URL("../", location.href).href + (chi ? "#paziente=" + codice : "#diretta=" + codice + "&ospite");
 async function casa() {
   chi = null; avvisa(); $("scheda").hidden = true; $("casa").hidden = false; const pazienti = await archivio.tutte("pazienti"), sedute = await archivio.tutte("sedute");
@@ -26,13 +29,17 @@ async function casa() {
 async function scheda(p) {
   chi = p; codice = p ? p.codice : nuovoCodice(); avvisa(); $("casa").hidden = true; $("scheda").hidden = false; $("sicuro").hidden = true;
   $("chi").textContent = p ? p.nome : "Una prova"; $("invito").textContent = indirizzo(); $("titoloInvito").textContent = p ? "Il suo link, sempre lo stesso" : "Link per questa prova"; $("delPaziente").hidden = !p; $("chi").focus();
+  // il paziente che arriva da PhysioMind ha già il suo link, che si manda e si cambia da lì
+  for (const id of ["invito", "copia", "copiaMessaggio", "cambiaInvito"]) $(id).hidden = daPhysio() && id !== "invito"; if (daPhysio()) { $("titoloInvito").textContent = "Il suo link"; $("invito").textContent = "È quello che hai creato in PhysioMind: il paziente entra da lì."; } if (conBiglietto()) $("chiediChiave").hidden = true;
   if (!p) return; $("consenso").checked = !!p.consenso; $("senza").hidden = !!p.consenso; $("consensoVideo").checked = !!p.consensoVideo; $("consensoVideo").disabled = !p.consenso; $("senzaVideo").hidden = true; $("lavoro").hidden = !p.obiettivo; $("obiettivo").textContent = p.obiettivo || "";
   const sue = (await archivio.tutte("sedute")).filter(s => s.paziente === p.id); disegnaStorico($("storico"), sue); disegnaFrasi($("frasi"), sue); disegnaSomiglianza($("somiglianza"), sue);
   const filmati = (await archivio.tutte("filmati")).filter(f => f.paziente === p.id); if (chi !== p) return; disegnaVideo($("video"), filmati, { nomePaziente: p.nome, suGiudizio: g => insegna(p, g), consegnato: id => !(p.daGiudicare || []).some(x => x.id === id), suCambio: () => chi === p && !rete && scheda(p) }); disegnaImparato($("imparato"), sue, filmati);
   const l = (await minuti.tutti()).filter(x => x.paziente === p.id), s = minuti.somma(l), frase = (q, x) => el("p", { textContent: `${q}: ${x.tutto ? `${minuti.inMinuti(x.tutto)}${x.tutto >= 60 && x.diretta && x.scheda ? `, di cui ${minuti.inMinuti(x.diretta)} in diretta` : x.scheda && x.diretta ? "" : x.diretta ? " in diretta" : " sulla scheda"}` : "niente"}.` });
   if (chi !== p) return; $("suoTempo").hidden = !s.mese.tutto && !s.settimana.tutto; $("suoTempo").replaceChildren(el("h2", { textContent: "Il tuo tempo per questo paziente" }), frase("Questa settimana", s.settimana), frase("Questo mese", s.mese));
 }
-const tieni = () => archivio.metti("pazienti", chi);
+/** Salva un paziente. Finché il biglietto non è accettato il suo codice resta quello di prima, e un paziente nuovo aspetta: un link falso non cambia l'archivio. */
+const salva = async p => { const { prima } = pass?.paziente?.id === p.id ? pass : {}; if (prima === null) return; await archivio.metti("pazienti", prima ? { ...p, codice: prima.codice, physio: prima.physio } : p); };
+const tieni = () => salva(chi);
 $("nuovo").onsubmit = async e => { e.preventDefault(); const nome = $("nome").value.trim(); if (!nome) return; const p = { v: 1, id: archivio.nuovoId(), nome, codice: nuovoCodice(), consenso: "", obiettivo: "", quando: new Date().toISOString() }; await archivio.metti("pazienti", p); $("nome").value = ""; scheda(p); };
 $("prova").onclick = () => scheda(null); $("indietro").onclick = casa;
 $("consenso").onchange = async () => { chi.consenso = $("consenso").checked ? new Date().toISOString() : ""; $("senza").hidden = !!chi.consenso; $("consensoVideo").disabled = !chi.consenso; if (!chi.consenso) { $("consensoVideo").checked = false; chi.consensoVideo = ""; } await tieni(); offriCancella(); };
@@ -43,7 +50,7 @@ async function offriCancella() {
   $("senzaVideo").replaceChildren(el("p", { textContent: `Hai tolto il consenso ai video. ${l.length === 1 ? "C'è ancora un video salvato" : `Ci sono ancora ${l.length} video salvati`}.` }), el("button", { type: "button", textContent: "Cancella i video", onclick: async () => { await svuotaTutti(l); $("senzaVideo").hidden = true; if (chi === p) scheda(p); } }));
 }
 /** I suoi sì e i suoi no dati rivedendo un video: restano qui finché l'app del paziente non conferma di averli. */
-async function insegna(p, x) { p.daGiudicare = [...(p.daGiudicare || []).filter(y => y.id !== x.id), x]; await archivio.metti("pazienti", p); }
+async function insegna(p, x) { p.daGiudicare = [...(p.daGiudicare || []).filter(y => y.id !== x.id), x]; await salva(p); }
 /** Che cosa ha detto il fisioterapista delle correzioni dell'app, contato su dirette e video. */
 function disegnaImparato(box, sedute, filmati) {
   const c = {}, uno = (es, e, g) => { if (!["falso", "confermato", "mancato"].includes(g)) return; const x = c[es + "|" + e] ??= { es, e, falso: 0, confermato: 0, mancato: 0 }; x[g]++; };
@@ -70,7 +77,19 @@ if (location.hostname.endsWith(".workers.dev")) (async () => {   // il primo ind
   const NUOVA = "https://antoniogigi.github.io/fisio-ai-app/diretta/fisioterapista.html"; if (!(await archivio.tutte("pazienti")).length) { location.replace(NUOVA); return; }
   avvisa("Questa pagina si è spostata nel link unico. Apri Archivio, tocca Esporta, poi nella pagina nuova tocca Importa."); $("avviso").append(" ", el("a", { href: NUOVA, textContent: "Vai alla pagina nuova" }));
 })().catch(() => {});
-casa().catch(e => { console.warn("archivio", e); avvisa("Questo browser non lascia salvare l'archivio: usa una finestra normale, non in incognito."); });
+/** Arrivo da PhysioMind (#stanza=…&biglietto=…&paziente=…&nome=P3): si apre quel paziente, senza chiedere la chiave. Il biglietto sparisce subito dall'indirizzo. */
+async function daPhysioMind(inSeduta = false) {
+  const q = new URLSearchParams(location.hash.slice(1)), stanza = q.get("stanza") || "", biglietto = q.get("biglietto") || "", physio = q.get("paziente") || "", nome = (q.get("nome") || "P").slice(0, 12);
+  if (!q.has("biglietto")) return false; history.replaceState(null, "", location.pathname + location.search); if (inSeduta) return false;   // a seduta aperta si toglie soltanto dall'indirizzo
+  if (!/^[A-HJ-NP-Z2-9]{10}$/.test(stanza) || !/^[0-9a-f]{48}$/.test(biglietto) || !/^[0-9a-f-]{36}$/.test(physio)) return false;
+  const pazienti = await archivio.tutte("pazienti"); let p = pazienti.find(x => x.physio === physio) ?? pazienti.find(x => x.codice === stanza);
+  const prima = p ?? null;
+  // stesso paziente con un link nuovo: cambia il codice, lo storico resta. I consensi li segna sempre il fisioterapista, qui
+  if (!p) p = { v: 1, id: archivio.nuovoId(), nome, codice: stanza, physio, consenso: "", obiettivo: "", quando: new Date().toISOString() }; else p = { ...p, physio, codice: stanza };
+  pass = { stanza, biglietto, paziente: p, prima }; await scheda(p); return true;
+}
+addEventListener("hashchange", () => { daPhysioMind(!!rete).catch(e => console.warn("PhysioMind", e)); });
+daPhysioMind().then(si => si || casa()).catch(e => { console.warn("archivio", e); avvisa("Questo browser non lascia salvare l'archivio: usa una finestra normale, non in incognito."); });
 
 // ------------------------------------------------------------------ seduta
 let rete = null, mio = null, viva = false, inizio = 0, info = { video: true }, foto = null, scelta = null, preso = null, punto = null, esercizio = "", serie = [], ultimaVista = "", registro = null, seduta = null, orecchio = null, chiamata = false;
@@ -85,14 +104,14 @@ function inCorso(id) { for (const b of $("esercizi").querySelectorAll("button"))
 $("ferma").onclick = () => avvia("");
 
 $("entra").onclick = async () => {
-  if (!locale && !$("chiave").value.trim()) { $("chiediChiave").hidden = false; $("chiave").focus(); avvisa("Scrivi la tua chiave: serve solo la prima volta."); return; }
+  if (!locale && !conBiglietto() && !$("chiave").value.trim()) { $("chiediChiave").hidden = false; $("chiave").focus(); avvisa(daPhysio() ? "Riapri «Seduta in diretta» da PhysioMind, oppure scrivi la tua chiave." : "Scrivi la tua chiave: serve solo la prima volta."); return; }
   $("entra").disabled = true; avvisa(); const audio = { echoCancellation: true, noiseSuppression: true };
   try { mio = await navigator.mediaDevices.getUserMedia({ audio, video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 20 } } }); }
   catch { try { mio = await navigator.mediaDevices.getUserMedia({ audio }); } catch { mio = new MediaStream(); } }   // senza permessi può comunque guardare e toccare
   const mic = mio.getAudioTracks()[0], cam = mio.getVideoTracks()[0]; $("bMic").hidden = !mic; $("bCam").hidden = !cam;
   if (cam) { $("io").srcObject = new MediaStream([cam]); $("io").hidden = false; }
   $("bRec").hidden = !(chi?.consenso && chi.consensoVideo && puoRegistrare()); $("conChi").textContent = chi ? chi.nome : "Prova"; $("prima").hidden = true; $("sala").hidden = false; stato("attesa"); inizio = 0;
-  rete = new Diretta({ codice, ruolo: "fisio", chiave: $("chiave").value.trim(), tracce: mio.getTracks(), suStato: stato, suMessaggio: arrivo,
+  rete = new Diretta({ codice, ruolo: "fisio", chiave: $("chiave").value.trim() || undefined, biglietto: conBiglietto(), tracce: mio.getTracks(), suStato: stato, suMessaggio: arrivo,
     suTraccia: t => { if (t.kind === "video") { paz.srcObject = new MediaStream([t]); paz.play().catch(() => {}); } else { $("voce").srcObject = new MediaStream([t]); $("voce").play().catch(() => {}); } } });
   rete.suPulita = t => { limpida = t; t.onunmute = () => nastro?.immagine(t); t.onmute = () => nastro?.ferma(); nastro?.immagine(t); };
   requestAnimationFrame(disegna);
@@ -122,11 +141,13 @@ function soccorri() {
 }
 setInterval(soccorri, 5000);
 function stato(s, perche) {
+  // il servizio ha accettato il biglietto: adesso il paziente si può salvare
+  if (rete && pass?.paziente && pass.paziente === chi && ["attesa", "passo", "collegata"].includes(s)) { pass.paziente = null; tieni().catch(e => console.warn("archivio", e)); }
   if (s === "passo") { if (fermo?.p !== perche.p) fermo = { p: String(perche.p), d: String(perche.d), da: Date.now() }; viva = false; $("stato").textContent = "Sta entrando"; $("stato").className = "spia"; soccorri(); return; }
   if (s !== "dati") { fermo = null; soccorri(); }
   if (s === "dati") { rete.manda({ t: "seduta", salva: !!chi?.consenso }); if (!$("bRec").hidden) registra(!spento); mostrami(); return; }
   if (s === "rifiutato") { esci(); $("chiediChiave").hidden = locale; avvisa(perche || "Il servizio non ti ha fatto entrare. Controlla la chiave."); return; }
-  if (s === "collegata" && !viva && !locale) archivio.metti("altro", { id: "chiave", valore: $("chiave").value.trim() }).then(() => ($("chiediChiave").hidden = true), () => {});   // ha funzionato: non la si chiede più
+  if (s === "collegata" && !viva && !locale && $("chiave").value.trim()) archivio.metti("altro", { id: "chiave", valore: $("chiave").value.trim() }).then(() => ($("chiediChiave").hidden = true), () => {});   // ha funzionato: non la si chiede più
   viva = s === "collegata" || (viva && s === "incerta"); if (s === "collegata") { inizio ||= Date.now(); if (chi?.consenso) seduta ??= new Seduta(chi.id); }
   $("stato").textContent = STATI[s] || s; $("stato").className = "spia" + (s === "collegata" ? " viva" : s === "attesa" ? "" : " male");
   $("attesa").textContent = s === "attesa" ? "Il paziente non ha ancora aperto il link. Appena lo apre vedi qui a che punto è, e che cosa dirgli se si ferma." : s === "uscito" ? "Il paziente è uscito. Se riapre il link vi ricollegate." : ""; $("attesa").hidden = viva;

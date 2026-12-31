@@ -8,19 +8,20 @@ export function nuovoCodice() { return Array.from(crypto.getRandomValues(new Uin
 export const pulisciCodice = t => (t || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
 
 /** Messaggi fra i due prima che siano collegati. */
-function incontro(codice, ruolo, chiave, ricevi, stato) {
+function incontro(codice, ruolo, chiave, biglietto, ricevi, stato) {
   if (locale) {
     const c = new BroadcastChannel("fisio-diretta-" + codice); c.onmessage = e => { if (e.data.da !== ruolo) ricevi(e.data.m); };
     queueMicrotask(() => stato("aperto")); return { manda: m => c.postMessage({ da: ruolo, m }), chiudi: () => c.close() };
   }
   const chi = nuovoCodice();   // riconosce questo dispositivo se la rete cade e rientra
-  let ws, vivo = true, attesa = 1000, coda = [];
+  let ws, vivo = true, dentro = false, attesa = 1000, coda = [];
   const apri = () => {
     ws = new WebSocket(`${SERVIZIO.replace(/^http/, "ws")}/stanza/${codice}?ruolo=${ruolo}`); let ping;
-    // la chiave del fisioterapista viaggia nel primo messaggio, mai nell'indirizzo
-    ws.onopen = () => { ws.send(JSON.stringify({ t: "entra", chi, chiave })); ping = setInterval(() => ws.send("ping"), 30000); };
-    ws.onmessage = e => { if (e.data === "pong") return; const m = JSON.parse(e.data); if (m.t === "entrato") { attesa = 1000; stato("aperto"); coda.splice(0).forEach(x => ws.send(x)); } else ricevi(m); };
-    ws.onclose = e => { clearInterval(ping); if (!vivo) return; if (e.code >= 4000) { vivo = false; stato("rifiutato", e.reason); return; } stato("chiuso"); setTimeout(apri, attesa); attesa = Math.min(15000, attesa * 2); };
+    // la chiave del fisioterapista (o il biglietto di PhysioMind) viaggia nel primo messaggio, mai nell'indirizzo
+    ws.onopen = () => { ws.send(JSON.stringify({ t: "entra", chi, chiave, biglietto })); ping = setInterval(() => ws.send("ping"), 30000); };
+    ws.onmessage = e => { if (e.data === "pong") return; const m = JSON.parse(e.data); if (m.t === "entrato") { dentro = true; attesa = 1000; stato("aperto"); coda.splice(0).forEach(x => ws.send(x)); } else ricevi(m); };
+    ws.onclose = e => { clearInterval(ping); if (!vivo) return; if (e.code >= 4000 && !(dentro && e.code === 4004)) {   // 4004: PhysioMind non risponde. Chi era già entrato riprova, come quando cade la rete
+      vivo = false; stato("rifiutato", e.reason); return; } stato("chiuso"); setTimeout(apri, attesa); attesa = Math.min(15000, attesa * 2); };
   };
   apri();
   return { manda: m => { const s = JSON.stringify(m); if (ws.readyState === 1) ws.send(s); else coda.push(s); }, chiudi: () => { vivo = false; ws.close(); } };
@@ -33,9 +34,9 @@ function incontro(codice, ruolo, chiave, ricevi, stato) {
  * passo: il paziente è ancora nell'ingresso guidato. Il fisioterapista sa solo a che punto è, per aiutarlo al telefono; si collega con pronto().
  */
 export class Diretta {
-  constructor({ codice, ruolo, chiave, tracce, suTraccia, suMessaggio, suStato, passo = null }) {
+  constructor({ codice, ruolo, chiave, biglietto, tracce, suTraccia, suMessaggio, suStato, passo = null }) {
     Object.assign(this, { ruolo, tracce, fermo: passo, suTraccia, suMessaggio, suStato }); this.n = 0; this.ice = locale ? [] : [{ urls: "stun:stun.cloudflare.com:3478" }]; this.chiusa = false;
-    this.inc = incontro(codice, ruolo, chiave, m => this.lavori = (this.lavori || Promise.resolve()).then(() => this.#ricevi(m)).catch(e => console.warn("diretta", e)), (s, perche) => {
+    this.inc = incontro(codice, ruolo, chiave, biglietto, m => this.lavori = (this.lavori || Promise.resolve()).then(() => this.#ricevi(m)).catch(e => console.warn("diretta", e)), (s, perche) => {
       if (s === "aperto") { if (this.collegata) return; if (this.fermo) { this.#presente(); return; } this.suStato("attesa"); this.inc.manda({ t: ruolo === "fisio" ? "eccomi" : "pronto" }); }
       else if (!this.collegata) this.suStato(s, perche);
     });

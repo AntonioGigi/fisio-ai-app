@@ -21,7 +21,7 @@ export const daCasa = (paziente, r) => r.sessions.map(s => ({ v: 1, id: `casa-${
 
 const LATI = { L: ", sinistra", R: ", destra" };
 /** Esercizi con un lato: li si avvia a sinistra o a destra. */
-export const unLato = ["shoulder_abduction", "shoulder_flexion", "knee_extension", "hip_abduction"];
+export const unLato = ["shoulder_abduction", "shoulder_flexion", "knee_extension", "hip_abduction", "lunge"];
 export const nomeEsercizio = e => (ESERCIZI[e.id]?.nome || e.id) + (unLato.includes(e.id) ? LATI[e.lato] || "" : "");
 export const giorno = q => new Date(q).toLocaleDateString("it-IT", { day: "numeric", month: "long" });
 const el = (n, dati = {}, ...dentro) => { const x = Object.assign(document.createElement(n), dati); x.append(...dentro); return x; };

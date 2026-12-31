@@ -52,6 +52,7 @@ export const ESERCIZI = {
   shoulder_flexion: { nome: "Alzare il braccio davanti", misura: "Spalla", valore: m => m.principale, alto: 60, basso: 30, soloFisio: true },
   knee_extension: { nome: "Stendere il ginocchio", misura: "Ginocchio", valore: m => m.principale, alto: 45, basso: 24, soloFisio: true },
   hip_abduction: { nome: "Gamba di lato", misura: "Anca", valore: m => m.principale, alto: 18, basso: 10, soloFisio: true },
+  lunge: { nome: "Affondo", misura: "Ginocchia", valore: m => m.principale, alto: 60, basso: 50, soloFisio: true },
   marching: { nome: "Marcia sul posto", misura: "Anca", valore: m => m.principale, alto: 35, basso: 15, soloFisio: true },
 };
 
