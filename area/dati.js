@@ -10,7 +10,7 @@ export const leggiCodice = (h = location.hash) => h.match(/^#area=([0-9a-f]{64})
 const impronta = t => { let a = 0x811c9dc5, b = 0; for (let i = 0; i < t.length; i++) { a = Math.imul(a ^ t.charCodeAt(i), 0x01000193) >>> 0; b = (Math.imul(b, 31) + t.charCodeAt(i)) >>> 0; } return a.toString(36) + b.toString(36); };
 
 // ------------------------------------------------------------------ che cosa si ricorda su questo dispositivo
-// { codice, ref: di chi è il programma, da: da quando si mandano le sedute, inviate: { seduta: impronta }, visto: impronta del messaggio già letto }
+// { link: codice del link di PhysioMind, codice: quello che apre l'area (lo stesso, o quello ricevuto scrivendo la password), ref: di chi è il programma, da: da quando si mandano le sedute, inviate: { seduta: impronta }, visto: impronta del messaggio già letto }
 export function ricordo() { try { return JSON.parse(localStorage.getItem(POSTO) || "null") ?? {}; } catch { return {}; } }
 export function salva(r) { try { localStorage.setItem(POSTO, JSON.stringify(r)); } catch (e) { console.warn("area", e); } }
 
@@ -22,10 +22,10 @@ export function persona(ref) {
   const r = ricordo(); if (!ref || r.ref === ref) return false;
   if (!r.ref) { salva({ ...r, ref, da: oraLocale() }); return false; }   // primo link su questo dispositivo: ciò che c'era resta, ma non si manda
   try {
-    const ora = localStorage.getItem(FILES), suoi = localStorage.getItem(`${FILES}:${ref}`), { codice, ...mio } = r;
+    const ora = localStorage.getItem(FILES), suoi = localStorage.getItem(`${FILES}:${ref}`), { codice, link, ...mio } = r;
     if (ora) localStorage.setItem(`${FILES}:${r.ref}`, ora); localStorage.setItem(`${POSTO}:${r.ref}`, JSON.stringify(mio));
     if (suoi) localStorage.setItem(FILES, suoi); else localStorage.removeItem(FILES); localStorage.removeItem(`${FILES}:${ref}`);
-    const suo = JSON.parse(localStorage.getItem(`${POSTO}:${ref}`) || "null") ?? { ref, da: oraLocale() }; localStorage.removeItem(`${POSTO}:${ref}`); salva({ ...suo, codice }); return true;
+    const suo = JSON.parse(localStorage.getItem(`${POSTO}:${ref}`) || "null") ?? { ref, da: oraLocale() }; localStorage.removeItem(`${POSTO}:${ref}`); salva({ ...suo, codice, link }); return true;
   } catch (e) { console.warn("cambio di persona", e); return false; }
 }
 
@@ -40,6 +40,19 @@ async function posta(via, corpo, limite = 12000) {
   } catch (e) { throw e instanceof Fuori ? e : new Fuori(e.name); } finally { clearTimeout(t); }
 }
 export const chiama = (nome, dati) => posta("/rest/v1/rpc/" + nome, { p_token: ricordo().codice, ...dati });
+/** Tiene il codice del link appena aperto. Se è quello di prima, chi ha già scritto la password non la riscrive. */
+export function prendiLink(c) { const r = ricordo(); if (c && c !== r.link && c !== r.codice) salva({ ...r, codice: c, link: c }); }
+/** Il programma. Se la password è cambiata il codice di questo telefono non vale più: si torna al link, che la chiede. */
+export async function leggiProgramma() {
+  const p = await chiama("get_patient_app"), r = ricordo();
+  if (p?.status !== "not_found" || !r.link || r.link === r.codice) return p;
+  salva({ ...r, codice: r.link }); return chiama("get_patient_app");
+}
+/** Manda la password. { status: ok, wrong (left), wait (minutes), blocked, expired, not_found }. La password non si salva: resta il codice di questo telefono. */
+export async function sblocca(password) {
+  const r = ricordo(), link = r.link ?? r.codice, x = await posta("/rest/v1/rpc/portal_unlock", { p_token: link, p_password: password });
+  if (x?.status === "ok" && /^[0-9a-f]{64}$/.test(x.key)) salva({ ...ricordo(), link, codice: x.key }); return x;
+}
 /** Un collegamento temporaneo a un documento o al video di un esercizio. */
 export async function file(dati) {
   const { url } = await posta("/functions/v1/portal-file", { token: ricordo().codice, ...dati });
@@ -63,11 +76,11 @@ export function programma(p) {
 export class Area {
   constructor({ H, ricorda, suPersona, suCambio }) { Object.assign(this, { H, ricorda, suPersona, suCambio, dati: null, stato: "vuoto", quando: 0 }); }
   get attiva() { return !!ricordo().codice; }
-  /** Legge il programma. Restituisce lo stato: open, expired, not_found, empty, busy, rete. */
+  /** Legge il programma. Restituisce lo stato: open, password, expired, not_found, empty, busy, rete. */
   async aggiorna(risposta) {
-    let p; const codice = ricordo().codice; if (!codice) return this.stato = "vuoto";
-    try { p = await (risposta ?? chiama("get_patient_app")); } catch (e) { console.warn("area", e.message); this.segna(); return this.dati ? this.stato : (this.stato = "rete"); }
-    if (codice !== ricordo().codice) return this.stato;   // intanto si è aperto un altro link
+    let p; const chi = () => ricordo().link ?? ricordo().codice, prima = chi(); if (!prima) return this.stato = "vuoto";
+    try { p = await (risposta ?? leggiProgramma()); } catch (e) { console.warn("area", e.message); this.segna(); return this.dati ? this.stato : (this.stato = "rete"); }
+    if (prima !== chi()) return this.stato;   // intanto si è aperto un altro link
     this.stato = p?.status ?? "not_found"; this.quando = Date.now();
     if (this.stato !== "open") { if (this.stato !== "busy") this.dati = null; this.studio = p; this.segna(); return this.stato; }
     if (persona(p.ref)) { this.suPersona(); return this.stato; }
@@ -77,12 +90,12 @@ export class Area {
   /** Mette il programma nell'app; durante una seduta aspetta che finisca. */
   metti() { clearTimeout(this.poi); if (!this.dati) return; const r = this.H.AreaPlan(JSON.stringify(programma(this.dati))); if (r === "dopo") this.poi = setTimeout(() => this.metti(), 5000); if (r === "errore") console.warn("programma non letto"); }
   get messaggio() { return testo(this.dati?.content?.message, 1000); }
-  get novita() { return this.stato === "open" && (!!this.messaggio && ricordo().visto !== impronta(this.messaggio) || this.dati?.checkin_due === true) || ["expired", "not_found"].includes(this.stato); }
+  get novita() { return this.stato === "open" && (!!this.messaggio && ricordo().visto !== impronta(this.messaggio) || this.dati?.checkin_due === true) || ["expired", "not_found", "password"].includes(this.stato); }
   segna() { this.H.AreaReady(this.attiva, this.novita); this.suCambio?.(); }
   letto() { if (this.messaggio) salva({ ...ricordo(), visto: impronta(this.messaggio) }); this.H.AreaReady(this.attiva, this.novita); }
   /** Manda le sedute nuove o cambiate. Quello che non parte resta qui e si riprova: la stessa seduta mandata due volte aggiorna la riga. */
   async invia() {
-    const r = ricordo(); if (!r.codice || !r.ref || this.invio || navigator.onLine === false || ["Prep", "Place", "Live", "Rest", "Commands"].includes(this.H.Where())) return;
+    const r = ricordo(); if (!r.codice || !r.ref || this.stato === "password" || this.invio || navigator.onLine === false || ["Prep", "Place", "Live", "Rest", "Commands"].includes(this.H.Where())) return;
     const limite = oraLocale(new Date(Date.now() - 80 * GIORNO)); let sedute = []; try { sedute = JSON.parse(this.H.Results(r.da > limite ? r.da : limite)); } catch (e) { console.warn("sedute", e); }
     this.invio = true; const fatte = {}; let mandate = 0;
     try {

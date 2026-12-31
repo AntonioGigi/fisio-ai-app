@@ -1,11 +1,11 @@
 // Fisio nel browser: avvia il codice di Fisio (C# compilato in WebAssembly), gli dà schermo, tocchi, fotocamera, voce e memoria.
 // Il riconoscimento del corpo lo fa MediaPipe sul telefono; a Fisio arrivano gli stessi 17 punti che gli darebbe YOLO.
 import { dotnet } from "./_framework/dotnet.js";
-import { Area, chiama, leggiCodice, persona, ricordo, salva } from "./area/dati.js";
+import { Area, chiama, leggiCodice, leggiProgramma, persona, prendiLink, ricordo } from "./area/dati.js";
 
 // dentro l'app Android la pagina è la stessa: la finestra che la ospita (FisioContenitore) presta le funzioni del telefono
 const APP = window.FisioApp ?? null;
-const VERSION = (APP ? "app" : "web") + " 0.33.3";
+const VERSION = (APP ? "app" : "web") + " 0.33.4";
 // l'indirizzo di prova di prima porta al link unico, con lo stesso codice
 if (location.hostname.endsWith(".workers.dev")) location.replace("https://antoniogigi.github.io/fisio-ai-app/" + location.hash.replace("#diretta=", "#paziente=").replace(/^#paziente=(\w+)&ospite$/, "#diretta=$1&ospite"));
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
@@ -168,8 +168,7 @@ function dropHelper(why) { console.warn("riconoscimento a parte", why); helper?.
 // ------------------------------------------------------------------ link creato in PhysioMind (#area=…): il programma si chiede mentre l'app si apre
 let primo = null;
 function prendiArea() {
-  const c = leggiCodice(); if (c && c !== ricordo().codice) salva({ ...ricordo(), codice: c });
-  return ricordo().codice ? chiama("get_patient_app") : null;
+  prendiLink(leggiCodice()); return ricordo().codice ? leggiProgramma() : null;
 }
 primo = prendiArea(); primo?.catch(() => {});
 
@@ -205,7 +204,12 @@ const leggiLink = () => { const m = location.hash.match(/^#(?:paziente|diretta)=
 const link = leggiLink(); let ospite = !!link?.ospite;
 const FILES = "fisio_files_014";
 // la prima volta si aspetta il programma, così si parte già con i dati della persona giusta; dopo no, perché l'ultimo è già qui
-if (!ospite && leggiCodice() && primo) await Promise.race([primo.then(p => { if (p?.status === "open") persona(p.ref); }, () => {}), new Promise(r => setTimeout(r, 6000))]);
+if (!ospite && leggiCodice() && primo) {
+  let p = await Promise.race([primo.catch(() => null), new Promise(r => setTimeout(r, 6000))]);
+  // il link chiede la password prima di tutto il resto, così l'app parte già con il programma della persona giusta
+  if (p?.status === "password") try { if (await (await import("./area/area.js")).chiediPassword(p)) { primo = leggiProgramma(); p = await primo.catch(() => null); } } catch (e) { console.warn("password", e); }
+  if (p?.status === "open") persona(p.ref);
+}
 let stored = {};
 if (!ospite) try { stored = JSON.parse(localStorage.getItem(FILES) || "{}"); } catch {}
 for (const [rel, b64] of Object.entries(stored)) { try { H.PutFile(rel, b64); } catch (e) { console.warn("file", rel, e); } }
@@ -280,7 +284,7 @@ async function collegaArea(risposta) {
 }
 async function apriArea() {
   if (occupata) return;
-  try { (await import("./area/area.js")).apri({ area, app: APP, condividi: shareFile, inizia: () => { if (!H.Press("start")) H.Notice("Tocca «Inizia» quando sei pronto."); } }); } catch (e) { console.warn("area", e); H.Notice("Non riesco ad aprire la tua area. Controlla internet e riprova."); }
+  try { const m = await import("./area/area.js"); if (area?.stato === "password") { if (!(await m.chiediPassword(area.studio))) return; await area.aggiorna(); } m.apri({ area, app: APP, condividi: shareFile, inizia: () => { if (!H.Press("start")) H.Notice("Tocca «Inizia» quando sei pronto."); } }); } catch (e) { console.warn("area", e); H.Notice("Non riesco ad aprire la tua area. Controlla internet e riprova."); }
 }
 addEventListener("online", () => { area?.invia(); if (area && !area.dati) area.aggiorna(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && area && Date.now() - area.quando > 60000) area.aggiorna().then(() => area.invia()); });

@@ -1,6 +1,6 @@
 // La tua area: messaggio, esercizi, consigli, «Come va?», appuntamenti e documenti preparati dal fisioterapista in PhysioMind.
 // Una cosa per schermata, scritte grandi e un solo pulsante bianco: la usano anche persone di 80 anni.
-import { chiama, file, Fuori } from "./dati.js";
+import { chiama, file, Fuori, sblocca } from "./dati.js";
 
 const ROMA = "Europe/Rome", quando = (d, o) => new Intl.DateTimeFormat("it-IT", { timeZone: ROMA, ...o }).format(new Date(d));
 const giornoIso = d => new Intl.DateTimeFormat("sv-SE", { timeZone: ROMA }).format(new Date(d)), maiuscola = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -41,17 +41,42 @@ const SENZA = {
   rete: ["Non riesco a leggere la tua area.", "Controlla internet e riprova. Gli esercizi con la fotocamera funzionano lo stesso."],
   expired: ["Questo link non è più valido.", "Chiedi allo studio di mandartene uno nuovo."],
   not_found: ["Questo link non funziona.", "Aprilo dal messaggio che ti è arrivato, oppure chiedi allo studio un link nuovo."],
+  password: ["Serve la password.", "Chiudi e riapri «La tua area» per scriverla."],
   empty: ["Il programma non è ancora pronto.", "Riprova più tardi."], busy: ["Per oggi basta così.", "Ci sono state troppe richieste: riprova domani."],
 };
 
 let vestita = false, aperta = null;
+const vesti = () => { if (vestita) return; vestita = true; document.head.append(el("link", { rel: "stylesheet", href: new URL("area.css", import.meta.url).href })); };
+
+/** La password che il fisioterapista dà al paziente: una volta sola su ogni telefono. Vero se è entrato, falso se torna all'app senza scriverla. */
+export function chiediPassword(studio) {
+  vesti(); if (aperta) return Promise.resolve(false);
+  return new Promise(fine => {
+    const box = el("div", { id: "area", role: "dialog" }), campo = el("input", { type: "text", inputMode: "numeric", autocomplete: "off", autocapitalize: "off", spellcheck: false, maxLength: 80 }), esito = el("div"), entra = el("button", { type: "submit", className: "a-si", textContent: "Entra" });
+    campo.id = "aPassword"; box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Password"); campo.setAttribute("aria-describedby", "aEsito"); esito.id = "aEsito";
+    const chiudi = v => { aperta = null; removeEventListener("keydown", tasti, true); box.remove(); fine(v); }, tasti = e => { if (e.key === "Escape") chiudi(false); if (e.key !== "Tab") e.stopPropagation(); };
+    const dice = (t, chiama) => { esito.replaceChildren(...[avviso(t, "male"), chiama && contatti(studio)].filter(Boolean)); };
+    const modulo = el("form", { onsubmit: async e => {
+      e.preventDefault(); if (entra.ariaBusy === "true") return; if (!campo.value.trim()) { dice("Scrivi la password."); campo.focus(); return; }
+      entra.ariaBusy = "true"; let r; try { r = await sblocca(campo.value); } catch (x) { console.warn("password", x.message); } entra.ariaBusy = "false"; if (!box.isConnected) return;
+      if (["ok", "open"].includes(r?.status)) { chiudi(true); return; }
+      if (!r) dice("Non riesco a controllare la password. Guarda se internet funziona e riprova.");
+      else if (r.status === "wrong") { dice(`Password sbagliata. Controlla i numeri e riprova: ${r.left === 1 ? "hai ancora 1 tentativo" : `hai ancora ${r.left} tentativi`}.`); campo.focus(); campo.select(); }
+      else if (r.status === "wait") dice(`Troppi tentativi. Riprova fra ${quanti(r.minutes, "minuto", "minuti")}, oppure chiama lo studio.`, true);
+      else if (r.status === "blocked") dice("Troppi tentativi sbagliati. Chiedi allo studio una password nuova.", true);
+      else dice("Questo link non è più valido. Chiedi allo studio di mandartene uno nuovo.", true);
+    } }, el("label", { htmlFor: "aPassword", textContent: "Password" }), campo, esito, entra);
+    box.append(el("header", {}, el("button", { type: "button", className: "a-indietro", onclick: () => chiudi(false) }, segno("indietro"), "Più tardi")), el("main", {}, titolo("Scrivi la tua password", "Te l'ha data il tuo fisioterapista. Su questo telefono la scrivi solo la prima volta."), modulo));
+    document.body.append(box); addEventListener("keydown", tasti, true); aperta = () => chiudi(false); campo.focus();
+  });
+}
 /** Tasto Indietro del telefono: prima torna alla schermata precedente dell'area, poi la chiude. Falso se l'area non è aperta. */
 export const indietro = () => aperta ? (aperta(), true) : false;
 
 /** area: vedi dati.js. inizia(): torna all'app e fa partire la seduta con la fotocamera. condividi(nome, testo, tipo): salva un file sul telefono. */
 export function apri({ area, inizia, condividi, app }) {
   if (aperta) return;
-  if (!vestita) { vestita = true; document.head.append(el("link", { rel: "stylesheet", href: new URL("area.css", import.meta.url).href })); }
+  vesti();
   const box = el("div", { id: "area", role: "dialog" }), foglio = el("main"), barra = el("header"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "La tua area"); box.append(barra, foglio); document.body.append(box);
   let pagina = "casa", d = area.dati, documenti = null, vecchio = document.activeElement; const locali = { feel: {}, risposte: null, errore: {} };
   const chiudi = () => { aperta = null; removeEventListener("keydown", tasti); area.suCambio = null; box.remove(); vecchio?.focus?.(); };
