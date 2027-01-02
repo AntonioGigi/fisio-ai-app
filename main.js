@@ -5,7 +5,7 @@ import { Area, chiama, leggiCodice, leggiProgramma, persona, prendiLink, ricordo
 
 // dentro l'app Android la pagina è la stessa: la finestra che la ospita (FisioContenitore) presta le funzioni del telefono
 const APP = window.FisioApp ?? null;
-const VERSION = (APP ? "app" : "web") + " 0.33.4";
+const VERSION = (APP ? "app" : "web") + " 0.33.5";
 // l'indirizzo di prova di prima porta al link unico, con lo stesso codice
 if (location.hostname.endsWith(".workers.dev")) location.replace("https://antoniogigi.github.io/fisio-ai-app/" + location.hash.replace("#diretta=", "#paziente=").replace(/^#paziente=(\w+)&ospite$/, "#diretta=$1&ospite"));
 const T0 = performance.now(), log = (...a) => { if (location.search.includes("prova")) console.log(`[${((performance.now() - T0) / 1000).toFixed(1)} s]`, ...a); };
@@ -246,7 +246,7 @@ if (!gpu) ctx = canvas.getContext("2d", { alpha: false });
 if (location.search.includes("prova")) window.__fisio = H;   // solo per le prove automatiche
 $("boot").remove(); log("prima schermata");
 // il riconoscimento blocca lo schermo qualche secondo mentre si prepara: si accende quando il paziente comincia, non quando apre l'app
-const TRAIN = new Set(["Prep", "Place", "Live"]), watch = setInterval(() => { if (!TRAIN.has(H.Where())) return; clearInterval(watch); loadModel().catch(e => { loadingModel = null; console.warn("modello", e); }); }, 250);
+const TRAIN = new Set(["Prep", "Place", "Why", "Live"]), watch = setInterval(() => { if (!TRAIN.has(H.Where())) return; clearInterval(watch); loadModel().catch(e => { loadingModel = null; console.warn("modello", e); }); }, 250);
 loadVoice().catch(() => {});
 
 // ------------------------------------------------------------------ un solo link: l'app, gli esercizi del paziente e la seduta in diretta

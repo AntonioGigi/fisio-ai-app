@@ -95,7 +95,7 @@ export class Area {
   letto() { if (this.messaggio) salva({ ...ricordo(), visto: impronta(this.messaggio) }); this.H.AreaReady(this.attiva, this.novita); }
   /** Manda le sedute nuove o cambiate. Quello che non parte resta qui e si riprova: la stessa seduta mandata due volte aggiorna la riga. */
   async invia() {
-    const r = ricordo(); if (!r.codice || !r.ref || this.stato === "password" || this.invio || navigator.onLine === false || ["Prep", "Place", "Live", "Rest", "Commands"].includes(this.H.Where())) return;
+    const r = ricordo(); if (!r.codice || !r.ref || this.stato === "password" || this.invio || navigator.onLine === false || ["Prep", "Place", "Why", "Live", "Rest", "Commands"].includes(this.H.Where())) return;
     const limite = oraLocale(new Date(Date.now() - 80 * GIORNO)); let sedute = []; try { sedute = JSON.parse(this.H.Results(r.da > limite ? r.da : limite)); } catch (e) { console.warn("sedute", e); }
     this.invio = true; const fatte = {}; let mandate = 0;
     try {
